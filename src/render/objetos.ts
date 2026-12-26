@@ -102,6 +102,24 @@ export function crearObjeto(o: Objeto, cat: Catalogo): BufferGeometry {
     case 'capa':
       t.pieza(new CylinderGeometry(0.1, 0.24, 0.42, 8), M(0, -0.12, 0.05, [1, 1, 0.5]), de(cuerpo));
       break;
+    case 'pez': {
+      const c = cuerpo;
+      t.pieza(new IcosahedronGeometry(1, 1), M(0, 0.06, 0, [0.03, 0.17, 0.06]), (y) => (y > 0.16 ? c.clone().multiplyScalar(0.8) : c));
+      t.pieza(new ConeGeometry(0.06, 0.09, 4), M(0, -0.13, 0, [0.3, 1, 1]), de(cuerpo, 0.65));
+      t.pieza(bola(), M(0.024, 0.16, 0.02, [0.009, 0.011, 0.011]), de(new Color('#201812')));
+      t.pieza(bola(), M(-0.024, 0.16, 0.02, [0.009, 0.011, 0.011]), de(new Color('#201812')));
+      break;
+    }
+    case 'anzuelo':
+      t.pieza(new TorusGeometry(0.03, 0.008, 4, 8, Math.PI), M(0, 0, 0, [1, 1, 1], 0, 0, Math.PI), de(cuerpo));
+      t.pieza(new CylinderGeometry(0.008, 0.008, 0.06, 4), M(-0.03, 0.03, 0), de(cuerpo));
+      break;
+    case 'sedal':
+      t.pieza(new TorusGeometry(0.075, 0.016, 4, 9), M(0, 0.02, 0), de(ata));
+      t.pieza(new TorusGeometry(0.06, 0.014, 4, 8), M(0, 0.02, 0.02, [1, 1, 1], 0.3), de(ata, 0.85));
+      t.pieza(bola(), M(0.02, -0.1, 0.03, [0.035, 0.045, 0.03]), de(cuerpo));
+      t.pieza(new TorusGeometry(0.022, 0.006, 4, 7, Math.PI), M(0.03, -0.17, 0.03, [1, 1, 1], 0, 0, Math.PI), de(cab));
+      break;
     case 'cesta':
       t.pieza(new CylinderGeometry(0.2, 0.14, 0.2, 9, 1), M(0, -0.12, 0.05), de(cuerpo));
       t.pieza(new CylinderGeometry(0.175, 0.175, 0.01, 9), M(0, -0.018, 0.05), de(cuerpo, 0.4));

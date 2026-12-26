@@ -1,4 +1,5 @@
 import type { Epoca, Objeto, RolPieza, RolTecnica, TecnicaDef, TipoLugar } from '../datos/tipos';
+import type { Labor } from '../faena';
 import type { Mochila, Monton } from './mochila';
 
 /** Lo que el personaje ha tenido en las manos y lo que ya sabe hacer. */
@@ -8,6 +9,18 @@ export const saberVacio = (): Saber => ({ vistos: [], hechas: [], ensayos: [] })
 export type EstadoTecnica = 'oculta' | 'pista' | 'posible' | 'sabida';
 export type Eleccion = Partial<Record<RolTecnica, string>>;
 export interface Resultado { bien: boolean; texto: string; objetos: Objeto[]; nueva: boolean; lugar?: TipoLugar }
+
+/** Cómo se trabaja una técnica con las manos, según lo que pide. */
+export function laborDe(t: TecnicaDef, epoca: Epoca): Labor {
+  const util = t.piezas.find((p) => p.rol === 'util');
+  if (util && epoca.objetos.find((o) => o.id === util.objeto)?.prende) return 'frotar';
+  if (t.resultado.lugar) return 'montar';
+  if (t.cerca) return 'asar';
+  if (t.piezas.some((p) => p.rol === 'percutor')) return 'picar';
+  return util ? 'raspar' : 'atar';
+}
+/** Segundos de trabajo: cuantas más piezas, más rato. */
+export const duraDe = (t: TecnicaDef): number => Math.min(6.5, 1.9 + 0.24 * t.piezas.reduce((s, p) => s + (p.conserva ? 0 : p.cuantos), 0));
 
 /** Transformar y montar. El resultado depende de las propiedades de lo que se usa. */
 export class Taller {
@@ -36,7 +49,7 @@ export class Taller {
   /** Qué se puede poner en cada hueco, lo mejor primero. */
   candidatos(t: TecnicaDef, rol: RolTecnica): Monton[] {
     const p = t.piezas.find((x) => x.rol === rol)!;
-    return this.mochila.montones().filter((m) => m.def.id === p.objeto);
+    return this.mochila.montones(this.mochila.disponible).filter((m) => m.def.id === p.objeto);
   }
 
   /** Elección por defecto: la primera combinación que alcanza. */
@@ -69,9 +82,18 @@ export class Taller {
     return !!this.repartir(t, e);
   }
 
+  /** Cuántas veces seguidas se puede hacer con lo que hay. */
+  veces(t: TecnicaDef, tope = 9): number {
+    const gasta = new Map<string, number>(), fijo = new Map<string, number>();
+    for (const p of t.piezas) (p.conserva ? fijo : gasta).set(p.objeto, ((p.conserva ? fijo : gasta).get(p.objeto) ?? 0) + p.cuantos);
+    let n = tope;
+    for (const [o, k] of gasta) n = Math.min(n, Math.floor((this.mochila.disponible.filter((q) => q.def === o).length - (fijo.get(o) ?? 0)) / k));
+    return Math.max(0, n);
+  }
+
   /** De qué montones sale cada pieza: primero lo elegido y, si no llega, se mezcla con otras clases de lo mismo. */
   private repartir(t: TecnicaDef, e: Eleccion): Map<RolTecnica, [clave: string, n: number][]> | null {
-    const quedan = new Map(this.mochila.montones().map((m) => [m.clave, m.objetos.length]));
+    const quedan = new Map(this.mochila.montones(this.mochila.disponible).map((m) => [m.clave, m.objetos.length]));
     const r = new Map<RolTecnica, [string, number][]>();
     const tomar = (rol: RolTecnica, k: string, quiere: number): number => {
       const n = Math.min(quiere, quedan.get(k) ?? 0);
@@ -98,7 +120,7 @@ export class Taller {
   faltan(t: TecnicaDef): { objeto: string; hay: number; hacen: number }[] {
     const hacen = new Map<string, number>();
     for (const p of t.piezas) hacen.set(p.objeto, (hacen.get(p.objeto) ?? 0) + p.cuantos);
-    return [...hacen].map(([objeto, n]) => ({ objeto, hacen: n, hay: this.mochila.inv.carga.filter((o) => o.def === objeto).length })).filter((q) => q.hay < q.hacen);
+    return [...hacen].map(([objeto, n]) => ({ objeto, hacen: n, hay: this.mochila.disponible.filter((o) => o.def === objeto).length })).filter((q) => q.hay < q.hacen);
   }
 
   intentar(t: TecnicaDef, e: Eleccion, alLado = false): Resultado | null {
@@ -106,7 +128,7 @@ export class Taller {
     const reparto = this.repartir(t, e);
     if (!reparto) return null;
     const usados = new Map<RolTecnica, Objeto[]>();
-    for (const p of t.piezas) if (!p.conserva) usados.set(p.rol, reparto.get(p.rol)!.flatMap(([k, n]) => this.mochila.sacar(k, n)));
+    for (const p of t.piezas) if (!p.conserva) usados.set(p.rol, reparto.get(p.rol)!.flatMap(([k, n]) => this.mochila.tomar(k, n)));
     if (t.exige && !this.cumple(t, usados.get(t.exige.rol)![0])) {
       if (!this.saber.ensayos.includes(t.id)) this.saber.ensayos.push(t.id);
       return { bien: false, texto: t.fallo!, objetos: [], nueva: false };

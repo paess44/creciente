@@ -59,6 +59,11 @@ Dos hallazgos útiles para más adelante (`friesem-2019`):
 | Animales | Las especies son de la zona y la época; cuántos hay, lo que ven y lo que corren está puesto a ojo | Solo existen los que tienes cerca, y vuelven a los pocos días |
 | Lobos que atacan | Un lobo sano casi nunca ataca a una persona | De noche rondan y pueden atacar; el fuego los aleja |
 | Cuerpo | Se aguantan semanas sin comer y unos días sin beber | Hambre, sed y frío van mucho más deprisa, a ojo, para que importen en días de 20 minutos |
+| Fabricar | Tallar bien, tejer una cesta o levantar una choza lleva horas o días | De 2 a 6,5 segundos |
+| Pescar con lanza | En Ohalo II se pescaba mucho, seguramente con redes o nasas (`zohar-2018`). De arpones en la zona y la época no he encontrado prueba | Vale la misma lanza que para cazar |
+| Peces | Las dos especies son de Ohalo II, en el Jordán. Se dibujan casi el doble de grandes para que se vean | Nadan por todos los ríos del mapa |
+| Cesto y hoyo para guardar | Hay hoyos natufienses que podrían ser silos, sin seguridad; los primeros graneros claros son de hacia el 9300 a. C. (`kuijt-finlayson-2009`) | Se guarda desde el primer día, y a salvo de ratones y humedad |
+| Comida que se pasa | Depende de la temperatura, la humedad y las moscas | Un plazo fijo por comida, puesto a ojo; el hoyo lo alarga dos veces y media |
 | Primera noche suave | La noche era fría y peligrosa desde la primera | Hasta el primer amanecer nada mata: es para aprender a jugar |
 | Humo que se ve de lejos | Un fuego pequeño echa mucho menos humo | Columna de casi 200 m para que se vea por encima de los árboles |
 | Sin muerte definitiva | — | Si caes, despiertas más tarde y débil, con tus cosas |
@@ -208,6 +213,19 @@ La fragilidad de las piedras, la dureza del basalto, la resistencia de cada made
 | Técnica | Tuétano | Demostrado | `munro-grosman-2010` | En Hilazon Tachtit abrieron todos los huesos de uro que tenían tuétano. |
 | Técnica | Harina gruesa | Demostrado | `piperno-2004`, `arranz-otaegui-2018` |  |
 | Técnica | Torta de pan | Demostrado | `arranz-otaegui-2018` |  |
+| Material | Pescado | Demostrado | `zohar-2018` |  |
+| Material | Pescado asado | Probable | `zohar-2018` | Los peces se comían; que se asaran así es una deducción. |
+| Objeto | Pescado crudo | Demostrado | `zohar-2018` |  |
+| Objeto | Pescado asado | Probable | `zohar-2018` | Los peces se comían; que se asaran así es una deducción. |
+| Objeto | Anzuelo de hueso | Demostrado | `pedergnana-2021` |  |
+| Objeto | Sedal con anzuelo | Demostrado | `pedergnana-2021` | Anzuelos de hueso con restos de fibra y piedras con surco que hacían de peso. |
+| Pez | Barbo | Demostrado | `zohar-2018` | Sus huesos salen en Ohalo II, y vive en aguas someras de grava. En el Éufrates y el Tigris hay otros barbos parecidos. |
+| Pez | Capoeta | Demostrado | `zohar-2018` | Sus huesos salen en Ohalo II. |
+| Técnica | Pescado asado | Probable | `zohar-2018` | Se comía mucho pescado; cómo se cocinaba no se sabe seguro. |
+| Técnica | Anzuelos de hueso | Demostrado | `pedergnana-2021` |  |
+| Técnica | Sedal con anzuelo | Demostrado | `pedergnana-2021` | Los anzuelos salieron junto a piedras con surco y restos de fibra. |
+| Técnica | Cesto grande | Hipótesis | `solazzo-2016` | Hay cestería del Neolítico precerámico. Un cesto fijo de este tamaño y tan antiguo es una deducción: las fibras casi nunca se conservan. |
+| Técnica | Hoyo con tapa | Hipótesis | `kuijt-finlayson-2009` | Hay hoyos que suelen llamarse silos, pero no está claro para qué servían. Los primeros graneros seguros son de hacia 9300 a. C., en Dhra'. |
 
 ## Fuentes
 
@@ -266,3 +284,6 @@ Las de las etapas futuras están en `CRONOLOGIA.md`.
 | `munro-grosman-2010` | N. D. Munro, L. Grosman (2010). [Early evidence (ca. 12,000 B.P.) for feasting at a burial cave in Israel](https://www.pnas.org/doi/10.1073/pnas.1001809107). *PNAS* | resumen |
 | `groman-2020` | I. Groman-Yaroslavski et al. (2020). [Versatile use of microliths as a technological advantage in the miniaturization of Late Pleistocene toolkits: The case study of Neve David, Israel](https://pmc.ncbi.nlm.nih.gov/articles/PMC7269238/). *PLoS ONE* | resumen |
 | `gilligan-2024` | I. Gilligan et al. (2024). [Paleolithic eyed needles and the evolution of dress](https://pmc.ncbi.nlm.nih.gov/articles/PMC11212769/). *Science Advances* | resumen |
+| `kuijt-finlayson-2009` | I. Kuijt y B. Finlayson (2009). [Evidence for food storage and predomestication granaries 11,000 years ago in the Jordan Valley](https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/). *PNAS* | texto |
+| `pedergnana-2021` | A. Pedergnana et al. (2021). [Early line and hook fishing at the Epipaleolithic site of Jordan River Dureijat (Northern Israel)](https://pubmed.ncbi.nlm.nih.gov/34613991/). *PLoS ONE* | resumen |
+| `zohar-2018` | I. Zohar et al. (2018). [Opportunism or aquatic specialization? Evidence of freshwater fish exploitation at Ohalo II - A waterlogged Upper Paleolithic site](https://pmc.ncbi.nlm.nih.gov/articles/PMC6005578/). *PLoS ONE 13 (6)* | texto |

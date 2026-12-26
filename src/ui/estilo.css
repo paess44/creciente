@@ -16,7 +16,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 #mandos, #zona { position: fixed; inset: 0; }
 #mandos.tapado > :not(#aviso):not(#ganado) { visibility: hidden; }
 #mandos.tapado { pointer-events: none; }
-#mandos.tapado #ganado, #mandos.tapado #aviso { left: 18vw; max-width: 33vw; }
+#mandos.tapado #ganado, #mandos.tapado #aviso { left: 16vw; max-width: 33vw; }
 .zurdo #ganado { left: 62%; }
 .zurdo #mandos.tapado #ganado, .zurdo #mandos.tapado #aviso { left: 82vw; }
 #zona { touch-action: none; }
@@ -91,6 +91,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 @keyframes gana { 0% { transform: translateY(14px) scale(.8); opacity: 0; } 9% { transform: scale(1.08); opacity: 1; } 15%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 .cosa { stroke: none; stroke-width: 2; }
 
+/* Lo que se está haciendo, con el panel recogido para que se vea. */
+#mandos.obra :is(#consejo, #cerca, #botones, #abajo) { visibility: hidden; }
+#trabajo { position: absolute; left: calc(var(--izq) + 102px); top: calc(var(--sup) + 46px); display: grid; gap: 5px; min-width: 170px; padding: 7px 16px 9px; border-radius: 18px; background: #1c130ed8; text-align: center; font-weight: 600; font-size: 14px; pointer-events: none; }
+#trabajo b { height: 6px; border-radius: 3px; background: #fff3; overflow: hidden; }
+#trabajo i { display: block; height: 100%; background: #ffc65a; transform: scaleX(0); transform-origin: 0 50%; }
+
 #abajo { position: absolute; left: 50%; bottom: calc(var(--inf) - 4px); transform: translateX(-50%); display: grid; gap: 5px; pointer-events: none; }
 #energia { height: 7px; border-radius: 4px; background: #0007; overflow: hidden; opacity: 0; transition: opacity .4s; }
 #energia.ver { opacity: 1; }
@@ -129,6 +135,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 #opciones-accion, #cerca { position: absolute; right: calc(var(--der) + 160px * var(--t)); bottom: calc(var(--inf) + 84px * var(--t)); display: grid; gap: 6px; }
 #opciones-accion button, #cerca button { min-height: 48px; padding: 0 20px; border-radius: 24px; background: #1c130eee; border: 2px solid #fff6; font-weight: 600; touch-action: none; }
 #opciones-accion .pulsado, #cerca .pulsado { background: var(--arcilla); }
+#b-golpear.tira { background: #ffc65a !important; color: #2b1f18; animation: late .22s infinite alternate; }
 #cerca button { padding: 0 16px; font-size: 14px; background: #1c130ec0; }
 #mandos:has(#opciones-accion:not([hidden])) #cerca { visibility: hidden; }
 
@@ -141,16 +148,17 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 #mandos.tapado #cerca { visibility: hidden; }
 .zurdo #opciones-accion, .zurdo #cerca { right: auto; left: calc(var(--izq) + 160px * var(--t)); }
 .zurdo #estado { flex-direction: row-reverse; }
-.zurdo #consejo { left: auto; right: calc(var(--der) + 102px); }
+.zurdo #consejo, .zurdo #trabajo { left: auto; right: calc(var(--der) + 102px); }
 
 /* Mochila: ocupa un lado y deja ver al personaje trabajando en el otro. */
 #bolsa { left: auto; width: min(70vw, 700px); display: flex; flex-direction: column; padding: var(--sup) var(--der) 0 14px; background: #2b1f18f2; border-left: 3px solid #ffffff1c; }
 .zurdo #bolsa { left: 0; right: auto; padding: var(--sup) 14px 0 var(--izq); border-left: 0; border-right: 3px solid #ffffff1c; }
 #bolsa header { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; }
-#bolsa header button { height: 48px; padding: 0 clamp(8px, 1.6vw, 14px); font-size: 15px; border-radius: 24px; background: #ffffff14; font-weight: 650; }
+#bolsa header button { flex: 1; display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 0; height: 50px; padding: 0; font-size: 12.5px; line-height: 1.1; border-radius: 14px; background: #ffffff14; font-weight: 650; white-space: nowrap; }
+#bolsa header [data-hoja] svg { width: 21px; height: 21px; }
 #bolsa header .activo { background: var(--arcilla); }
-#bolsa header .cerrar { width: 48px; padding: 12px; flex: none; }
-.carga { position: relative; flex: 1; min-width: 0; height: 24px; border-radius: 12px; overflow: hidden; background: #0006; text-align: center; font-size: 13px; line-height: 24px; white-space: nowrap; }
+#bolsa header .cerrar { width: 50px; padding: 12px; flex: none; border-radius: 50%; }
+.carga { position: relative; min-width: 0; height: 24px; margin: 8px 0; border-radius: 12px; overflow: hidden; background: #0006; text-align: center; font-size: 13px; line-height: 24px; white-space: nowrap; }
 .carga i { position: absolute; inset: 0; background: #7d8f4a; transform-origin: 0 50%; }
 .carga.lleno i { background: #b4482f; }
 .carga span { position: relative; }
@@ -175,6 +183,24 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .vitales i { display: block; height: 6px; margin-top: 2px; border-radius: 3px; background: #0006; overflow: hidden; }
 .vitales b { display: block; height: 100%; background: var(--c); }
 .vitales .mal span { color: #ffb3a3; }
+/* Lo principal de cada ficha se queda siempre a mano, abajo. */
+:is(.fija, .guia + .ficha .acciones) { position: sticky; bottom: calc(-1 * var(--inf)); z-index: 1; margin: 10px -2px calc(-1 * var(--inf)) !important; padding: 8px 2px var(--inf); background: linear-gradient(#2b1f1800, #2b1f18 10px); }
+.acciones .activo { background: #7a4526; box-shadow: inset 0 0 0 2px #ffc65a; }
+.acciones .principal { background: var(--arcilla); }
+.chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 7px; }
+.chips button { display: grid; justify-items: center; align-content: center; gap: 1px; height: 46px; padding: 0; border-radius: 12px; background: #ffffff12; font-size: 11px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.chips svg { width: 20px; }
+.chips .activo { background: #7a4526; box-shadow: inset 0 0 0 2px #ffc65a; }
+.capitulo { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 48px; margin-bottom: 5px; padding: 0 11px; border-radius: 13px; background: #ffffff17; border: 2px solid #0000; text-align: left; font-weight: 700; font-size: 15px; }
+.capitulo svg { width: 24px; flex: none; color: #e9b48f; }
+.capitulo span { flex: 1; min-width: 0; line-height: 1.2; }
+.capitulo em { font-style: normal; font-weight: 600; font-size: 12.5px; color: #fffb; white-space: nowrap; }
+.capitulo.abierto { background: #7a452680; }
+.capitulo.activo { border-color: #ffc65a; }
+.idea.hija { width: calc(100% - 14px); margin-left: 14px; min-height: 46px; }
+.mas { margin-top: 10px; }
+.mas summary { min-height: 46px; padding: 11px 14px; border-radius: 13px; background: #ffffff10; font-weight: 600; font-size: 14.5px; cursor: pointer; }
+.guardar .celda, .guardar + .ficha .celda { min-height: 72px; }
 .vacio { grid-column: 1 / -1; margin: 6px 0; }
 .ideas .edad { display: flex; justify-content: space-between; margin: 10px 2px 5px; font-size: 14px; color: #e9b48f; }
 .ideas .edad:first-child { margin-top: 0; }
@@ -287,18 +313,25 @@ textarea { height: 76px; font: 12px/1.35 ui-monospace, monospace; resize: none; 
 #girar .principal { margin: 14px 0 4px; padding: 0 26px; }
 #girar button:not(.principal) { background: none; text-decoration: underline; min-height: 48px; padding: 0 20px; font-size: 16px; }
 @media (orientation: portrait) and (pointer: coarse) { body:not(.vertical) #girar { display: grid; } }
-@media (max-width: 700px) { #reloj { padding: 0 9px 0 6px; } #bolsa { width: 78vw; } #bolsa header button { padding: 0 10px; font-size: 14px; } }
+@media (max-width: 700px) { #reloj { padding: 0 9px 0 6px; } #bolsa { width: 78vw; } #bolsa header button { font-size: 11.5px; } }
 @media (max-width: 640px) { #rapida button { width: 42px; height: 48px; } }
+@media (max-height: 420px) { .acciones button { min-height: 46px; padding: 0 13px; font-size: 14.5px; } }
 @media (max-height: 330px) {
   :root { --sup: max(env(safe-area-inset-top), 6px); --inf: max(env(safe-area-inset-bottom), 8px); }
   #b-mapa { width: 68px; height: 68px; }
   #b-menu, #b-mochila, #b-completa { width: 46px; height: 46px; padding: 10px; }
   #consejo { left: calc(var(--izq) + 76px); top: calc(var(--sup) + 40px); max-width: min(400px, 48vw); min-height: 40px; padding: 3px 12px 3px 3px; font-size: 14px; line-height: 1.15; }
   .zurdo #consejo { left: auto; right: calc(var(--der) + 76px); }
+  #trabajo { left: calc(var(--izq) + 76px); top: calc(var(--sup) + 40px); }
+  .zurdo #trabajo { left: auto; right: calc(var(--der) + 76px); }
   #consejo i { width: 32px; height: 32px; padding: 6px; }
   #aviso { top: calc(var(--sup) + 86px); padding: 7px 16px; font-size: 14px; line-height: 1.25; }
   #rapida button { width: 44px; height: 44px; }
-  #bolsa header button { min-height: 40px; }
+  #bolsa header button { height: 44px; font-size: 12px; }
+  #bolsa header [data-hoja] svg { width: 19px; height: 19px; }
+  #bolsa header .cerrar { width: 44px; padding: 10px; }
+  .chips button { height: 44px; }
+  #bolsa header { padding-bottom: 5px; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

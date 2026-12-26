@@ -3,6 +3,7 @@
     "id": "tallar-lascas",
     "nombre": "Lascas afiladas",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Tallar",
     "piezas": [
       {
@@ -46,6 +47,7 @@
     "id": "torcer-cordel",
     "nombre": "Cordel",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Torcer",
     "piezas": [
       {
@@ -76,6 +78,7 @@
     "id": "montar-cuchillo",
     "nombre": "Cuchillo",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Montar",
     "piezas": [
       {
@@ -116,6 +119,7 @@
     "id": "montar-hacha",
     "nombre": "Hacha",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Montar",
     "piezas": [
       {
@@ -162,6 +166,7 @@
     "id": "montar-lanza",
     "nombre": "Lanza",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Montar",
     "piezas": [
       {
@@ -202,6 +207,7 @@
     "id": "tejer-cesta",
     "nombre": "Cesta",
     "edad": "piedra",
+    "para": "llevar",
     "verbo": "Tejer",
     "piezas": [
       {
@@ -231,6 +237,7 @@
     "id": "palos-fuego",
     "nombre": "Palos de hacer fuego",
     "edad": "piedra",
+    "para": "campamento",
     "verbo": "Preparar",
     "piezas": [
       {
@@ -261,6 +268,7 @@
     "id": "hoguera",
     "nombre": "Hoguera",
     "edad": "piedra",
+    "para": "campamento",
     "verbo": "Encender",
     "piezas": [
       {
@@ -304,6 +312,7 @@
     "id": "asar-carne",
     "nombre": "Carne asada",
     "edad": "piedra",
+    "para": "comida",
     "verbo": "Asar",
     "piezas": [
       {
@@ -334,6 +343,7 @@
     "id": "cama",
     "nombre": "Cama de hierba",
     "edad": "piedra",
+    "para": "campamento",
     "verbo": "Extender",
     "piezas": [
       {
@@ -363,6 +373,7 @@
     "id": "choza",
     "nombre": "Choza de ramas",
     "edad": "piedra",
+    "para": "campamento",
     "verbo": "Levantar",
     "piezas": [
       {
@@ -398,6 +409,7 @@
     "id": "raspar-piel",
     "nombre": "Piel raspada",
     "edad": "piedra",
+    "para": "llevar",
     "verbo": "Raspar",
     "piezas": [
       {
@@ -434,6 +446,7 @@
     "id": "punzon",
     "nombre": "Punzón de hueso",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Afilar",
     "piezas": [
       {
@@ -471,6 +484,7 @@
     "id": "coser-zurron",
     "nombre": "Zurrón de piel",
     "edad": "piedra",
+    "para": "llevar",
     "verbo": "Coser",
     "piezas": [
       {
@@ -512,6 +526,7 @@
     "id": "coser-odre",
     "nombre": "Odre",
     "edad": "piedra",
+    "para": "llevar",
     "verbo": "Coser",
     "piezas": [
       {
@@ -553,6 +568,7 @@
     "id": "coser-capa",
     "nombre": "Capa de piel",
     "edad": "piedra",
+    "para": "llevar",
     "verbo": "Coser",
     "piezas": [
       {
@@ -596,6 +612,7 @@
     "id": "punta-hueso",
     "nombre": "Punta de hueso",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Afilar",
     "piezas": [
       {
@@ -633,6 +650,7 @@
     "id": "punta-cuerno",
     "nombre": "Punta de cuerno",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Afilar",
     "piezas": [
       {
@@ -670,6 +688,7 @@
     "id": "lanza-punta",
     "nombre": "Lanza de hueso o cuerno",
     "edad": "piedra",
+    "para": "herramientas",
     "verbo": "Montar",
     "piezas": [
       {
@@ -711,6 +730,7 @@
     "id": "sacar-tuetano",
     "nombre": "Tuétano",
     "edad": "piedra",
+    "para": "comida",
     "verbo": "Partir",
     "piezas": [
       {
@@ -747,6 +767,7 @@
     "id": "moler-grano",
     "nombre": "Harina gruesa",
     "edad": "piedra",
+    "para": "comida",
     "verbo": "Moler",
     "piezas": [
       {
@@ -783,6 +804,7 @@
     "id": "cocer-torta",
     "nombre": "Torta de pan",
     "edad": "piedra",
+    "para": "comida",
     "verbo": "Cocer",
     "piezas": [
       {
@@ -807,5 +829,194 @@
       "certeza": "demostrado"
     },
     "cerca": "hoguera"
+  },
+  {
+    "id": "asar-pescado",
+    "nombre": "Pescado asado",
+    "edad": "piedra",
+    "para": "comida",
+    "verbo": "Asar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Pescado",
+        "objeto": "pescado",
+        "cuantos": 1
+      }
+    ],
+    "resultado": {
+      "objeto": "pescado-asado",
+      "cuantos": 1
+    },
+    "pista": "El pescado crudo se pasa enseguida. El fuego lo arregla.",
+    "porque": "El calor seca la carne y mata los parásitos: sienta mejor y aguanta más.",
+    "respaldo": {
+      "fuentes": [
+        "zohar-2018"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, lago Kinneret",
+      "certeza": "probable",
+      "nota": "Se comía mucho pescado; cómo se cocinaba no se sabe seguro."
+    },
+    "cerca": "hoguera"
+  },
+  {
+    "id": "tallar-anzuelo",
+    "nombre": "Anzuelos de hueso",
+    "edad": "piedra",
+    "para": "herramientas",
+    "verbo": "Tallar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Hueso",
+        "objeto": "hueso",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Filo",
+        "objeto": "lasca",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "anzuelo",
+      "cuantos": 2,
+      "materialDe": "cuerpo"
+    },
+    "pista": "Un gancho pequeño que entre fácil y salga mal.",
+    "porque": "El pez tira para soltarse y él solo se lo clava.",
+    "respaldo": {
+      "fuentes": [
+        "pedergnana-2021"
+      ],
+      "epoca": "Hace 15.000-12.000 años",
+      "region": "Jordan River Dureijat, valle del Hula",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "montar-sedal",
+    "nombre": "Sedal con anzuelo",
+    "edad": "piedra",
+    "para": "herramientas",
+    "verbo": "Montar",
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "nombre": "Anzuelo",
+        "objeto": "anzuelo",
+        "cuantos": 1
+      },
+      {
+        "rol": "cuerpo",
+        "nombre": "Peso",
+        "objeto": "piedra",
+        "cuantos": 1
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Sedal",
+        "objeto": "cordel",
+        "cuantos": 3
+      }
+    ],
+    "resultado": {
+      "objeto": "sedal",
+      "cuantos": 1
+    },
+    "pista": "Un anzuelo en la mano no pesca nada. Hay que hacerlo llegar al fondo.",
+    "porque": "La piedra lleva el anzuelo al fondo, donde comen los peces.",
+    "respaldo": {
+      "fuentes": [
+        "pedergnana-2021"
+      ],
+      "epoca": "Hace 15.000-12.000 años",
+      "region": "Jordan River Dureijat, valle del Hula",
+      "certeza": "demostrado",
+      "nota": "Los anzuelos salieron junto a piedras con surco y restos de fibra."
+    }
+  },
+  {
+    "id": "cesto-grande",
+    "nombre": "Cesto grande",
+    "edad": "piedra",
+    "para": "campamento",
+    "verbo": "Tejer",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Fibra",
+        "objeto": "fibra",
+        "cuantos": 8
+      },
+      {
+        "rol": "mango",
+        "nombre": "Armazón",
+        "objeto": "rama",
+        "cuantos": 3
+      }
+    ],
+    "resultado": {
+      "lugar": "cesto",
+      "cuantos": 1
+    },
+    "pista": "No hace falta llevarlo todo encima. Algo grande que se quede en el campamento.",
+    "porque": "Las ramas dan la forma y la fibra cierra: lo de dentro queda seco y a mano.",
+    "respaldo": {
+      "fuentes": [
+        "solazzo-2016"
+      ],
+      "epoca": "c. 8200-7300 a. C. (Nahal Hemar)",
+      "region": "Levante",
+      "certeza": "hipotesis",
+      "nota": "Hay cestería del Neolítico precerámico. Un cesto fijo de este tamaño y tan antiguo es una deducción: las fibras casi nunca se conservan."
+    }
+  },
+  {
+    "id": "hoyo",
+    "nombre": "Hoyo con tapa",
+    "edad": "piedra",
+    "para": "campamento",
+    "verbo": "Cavar",
+    "piezas": [
+      {
+        "rol": "util",
+        "nombre": "Palo de cavar",
+        "objeto": "rama",
+        "cuantos": 1,
+        "conserva": true
+      },
+      {
+        "rol": "cuerpo",
+        "nombre": "Forro de hierba",
+        "objeto": "fibra",
+        "cuantos": 4
+      },
+      {
+        "rol": "percutor",
+        "nombre": "Piedras de la tapa",
+        "objeto": "piedra",
+        "cuantos": 3
+      }
+    ],
+    "resultado": {
+      "lugar": "hoyo",
+      "cuantos": 1
+    },
+    "pista": "Bajo tierra hace fresco. La comida duraría más.",
+    "porque": "A medio metro bajo el suelo casi no se notan el sol ni la noche: la comida se pasa más despacio.",
+    "respaldo": {
+      "fuentes": [
+        "kuijt-finlayson-2009"
+      ],
+      "epoca": "Natufiense",
+      "region": "Ain Mallaha, valle del Jordán",
+      "certeza": "hipotesis",
+      "nota": "Hay hoyos que suelen llamarse silos, pero no está claro para qué servían. Los primeros graneros seguros son de hacia 9300 a. C., en Dhra'."
+    }
   }
 ]

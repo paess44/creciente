@@ -31,6 +31,28 @@ function crearLugar(tipo: TipoLugar): BufferGeometry {
       t.hoja(new Vector3(x, 0.08, z), new Vector3(x + Math.sin(g) * 0.3, 0.12 + r() * 0.13, z + Math.cos(g) * 0.3), 0.07, de(r() > 0.5 ? '#c2b565' : '#9aa24c', 0.8 + r() * 0.35));
     }
     t.pieza(bola(), M(0, 0.16, -0.75, [0.4, 0.12, 0.2]), de('#c9bd72'));
+  } else if (tipo === 'cesto') {
+    // Panza de fibra trenzada en anillos, con las ramas del armazón asomando y una tapa.
+    const anillo = [0.34, 0.41, 0.46, 0.47, 0.44, 0.38];
+    for (let i = 0; i < 5; i++) t.pieza(new CylinderGeometry(anillo[i + 1], anillo[i], 0.135, 14), M(0, 0.07 + i * 0.13, 0), de(i % 2 ? '#a8894a' : '#c2a55c', 0.95 + r() * 0.1));
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * 6.283;
+      t.pieza(new CylinderGeometry(0.018, 0.024, 0.66, 5), M(Math.sin(a) * 0.45, 0.35, Math.cos(a) * 0.45), de('#6a4c33', 0.8 + r() * 0.4));
+    }
+    t.pieza(new CylinderGeometry(0.1, 0.41, 0.09, 14), M(0, 0.72, 0), de('#b5964f'));
+    t.pieza(bola(), M(0, 0.79, 0, [0.07, 0.05, 0.07]), de('#6a4c33'));
+  } else if (tipo === 'hoyo') {
+    // Tierra removida alrededor, forro de hierba que asoma y una tapa de piedras.
+    for (let i = 0; i < 13; i++) {
+      const a = (i / 13) * 6.283;
+      t.pieza(bola(), M(Math.sin(a) * 0.68, 0.02, Math.cos(a) * 0.68, [0.2 + r() * 0.06, 0.09 + r() * 0.05, 0.17], 0, a), de('#7a5a3c', 0.8 + r() * 0.35));
+    }
+    t.pieza(new CylinderGeometry(0.6, 0.62, 0.03, 14), M(0, 0.03, 0), de('#33251a'));
+    for (let i = 0; i < 34; i++) {
+      const a = r() * 6.283;
+      t.hoja(new Vector3(Math.sin(a) * 0.46, 0.04, Math.cos(a) * 0.46), new Vector3(Math.sin(a + 0.2) * 0.68, 0.13 + r() * 0.07, Math.cos(a + 0.2) * 0.68), 0.06, de('#b8ab5e', 0.8 + r() * 0.35));
+    }
+    for (const [x, z, s, g] of [[0.2, 0.06, 0.34, 0.3], [-0.2, 0.16, 0.31, 1.4], [-0.04, -0.24, 0.32, 2.3]]) t.pieza(bola(), M(x, 0.1, z, [s, 0.075, s * 0.8], 0.05, g), de('#94897a', 0.85 + r() * 0.25));
   } else {
     // Ramas en círculo que se juntan arriba, con la boca hacia +Z, y manojos de hierba por fuera.
     const R = 1.65, H = 2.3;
@@ -68,6 +90,7 @@ export class LugaresRender {
   // Siempre en escena: encender y apagar luces obligaría a recompilar los materiales.
   private luz = new PointLight('#ff9a4a', 0, 17, 1.5);
   private vuelan: Mesh[] = [];
+  private obra: Mesh | null = null;
 
   constructor(private vitrina: Vitrina) {
     this.grupo.add(this.luz);
@@ -115,6 +138,20 @@ export class LugaresRender {
       this.luz.position.set(cerca.x + Math.sin(t * 9) * 0.05, cerca.y + 0.95, cerca.z);
       this.luz.intensity = l.llama(cerca) * (4 + 20 * oscuro) * (0.92 + Math.sin(t * 13) * 0.05 + Math.sin(t * 7.3) * 0.05);
     } else this.luz.intensity = 0;
+  }
+
+  /** Lo que se está montando crece del suelo según avanza el trabajo. */
+  levantar(l: Lugar | null, avance: number): void {
+    if (!l) { if (this.obra) this.obra.visible = false; return; }
+    if (!this.obra) { this.obra = new Mesh(undefined, this.mat); this.obra.castShadow = true; this.grupo.add(this.obra); }
+    let g = this.formas.get(l.tipo);
+    if (!g) this.formas.set(l.tipo, (g = crearLugar(l.tipo)));
+    this.obra.geometry = g;
+    this.obra.visible = true;
+    this.obra.position.set(l.x, l.y, l.z);
+    this.obra.rotation.y = l.giro;
+    const k = 0.72 + 0.28 * Math.min(1, avance * 1.6);
+    this.obra.scale.set(k, 0.06 + 0.94 * avance, k);
   }
 
   volar(ps: Proyectil[]): void {

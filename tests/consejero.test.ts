@@ -75,8 +75,6 @@ function novato(semilla: number) {
     if (Math.round(s * 10) % 10 === 0) q.cargar();
     const k = c.consejo;
     if (k && `${k.id}${k.texto}` !== ultimo) { ultimo = `${k.id}${k.texto}`; diario.push(`${reloj.dias.toFixed(2)} ${k.texto}`); }
-    // Con los objetivos hace lo que haría cualquiera: elegir los primeros.
-    if (k?.id === 'elegir') for (const o of epoca.guia.objetivos.filter((x) => !c.objetivoHecho(x.id)).slice(0, MAX_ELEGIDOS)) c.elegir(o.id);
     let orden = { x: 0, z: 0, fuerza: 0, esprintar: false, saltar: false };
     let giro = 0;
     if (f.ocupado || !k) { /* espera */ }
@@ -125,6 +123,21 @@ function novato(semilla: number) {
 }
 
 describe('la guía del principio', () => {
+  test('de noche nunca manda a dormir al cesto, y en vela se sigue al amanecer', () => {
+    const q = partida(7);
+    q.reloj.dias = 0.85;
+    const e = q.p.e;
+    q.v.lugares.poner('cesto', e.x + 3, e.y, e.z, 0);
+    const cama = q.v.lugares.poner('cama', e.x + 30, e.y, e.z, 0);
+    q.pasar(1);
+    expect(q.c.consejo?.id).toBe('sueno');
+    expect(q.c.consejo?.destino?.x).toBeCloseTo(cama.x, 3);
+    q.reloj.dias = PRIMER_ALBA;
+    q.pasar(1);
+    expect(q.c.g.humo).not.toBeNull();
+    expect(q.c.g.cuenta['dormir.0']).toBe(1);
+  }, 60000);
+
   test.each([77, 5, 2024, 999, 31337])('quien solo sigue el aviso llega vivo al segundo día y encuentra el humo (semilla %i)', (semilla) => {
     const r = novato(semilla);
     const cuento = r.diario.join('\n');
@@ -214,7 +227,7 @@ describe('la guía del principio', () => {
     expect(q.c.consejo?.id).toBe('paso:mover');
     q.c.saltar();
     q.pasar(0.5);
-    expect(q.c.consejo?.id).toBe('elegir');
+    expect(q.c.consejo?.id).toBe('objetivo:guardar');
     q.c.activar(false);
     q.v.cuerpo.e.agua = 5;
     q.pasar(0.5);
@@ -226,19 +239,47 @@ describe('la guía del principio', () => {
     expect(q.c.consejo?.id).toBe('paso:mover');
   });
 
-  test('hasta tres objetivos; el cumplido se celebra y deja sitio', () => {
+  test('los objetivos van en orden; uno se puede adelantar y al cumplirlo se vuelve al orden', () => {
     const q = partida(77, guiaVeterana());
     (q.v.fauna as any).poblar = () => {};
-    for (const id of ['cama', 'cargar', 'techo']) expect(q.c.elegir(id)).toBe(true);
-    expect(q.c.elegir('pan')).toBe(false);
+    q.pasar(0.5);
+    expect(q.c.consejo).toMatchObject({ id: 'objetivo:guardar', tecnica: 'cesto-grande' });
+    expect(q.c.consejo?.texto).toMatch(/Falta manojo de fibra: 0 de 8/);
+    for (const id of ['techo', 'cama']) expect(q.c.elegir(id)).toBe(true);
+    expect(q.c.g.elegidos).toEqual(['cama']);
     expect(q.c.g.elegidos).toHaveLength(MAX_ELEGIDOS);
     q.dar('fibra', 'fibra-vegetal', 6);
     q.pasar(0.5);
     expect(q.c.consejo).toMatchObject({ id: 'objetivo:cama', tecnica: 'cama', senala: 'mochila' });
     q.taller.intentar(q.c.tecnica('cama'), q.taller.sugerir(q.c.tecnica('cama')));
     q.pasar(0.5);
-    expect(q.c.g.elegidos).toEqual(['cargar', 'techo']);
+    expect(q.c.g.elegidos).toEqual([]);
+    expect(q.c.objetivo?.id).toBe('guardar');
     expect(q.sucesos).toContainEqual(expect.objectContaining({ tipo: 'guia', que: 'objetivo' }));
     expect(q.c.elegir('cama')).toBe(false);
+  });
+
+  test('si lo que falta está guardado, dice dónde y lleva hasta allí', () => {
+    const q = partida(77, guiaVeterana());
+    (q.v.fauna as any).poblar = () => {};
+    const e = q.p.e;
+    const l = q.v.lugares.poner('cesto', e.x + 30, e.y, e.z, 0);
+    l.guarda = Array.from({ length: 6 }, () => cat.simple('fibra', 'fibra-vegetal'));
+    q.c.elegir('cama');
+    q.pasar(0.5);
+    expect(q.c.consejo?.texto).toMatch(/cesto grande/);
+    expect(q.c.consejo?.destino).toMatchObject({ x: l.x, z: l.z });
+    l.x = e.x + 1;
+    q.pasar(0.5);
+    expect(q.c.consejo).toMatchObject({ senala: 'mochila', tecnica: 'cama' });
+  });
+
+  test('todos los objetivos abiertos llevan a algo que se puede hacer', () => {
+    for (const o of epoca.guia.objetivos) {
+      const { tarea: t } = o;
+      if (t.tipo === 'sabe') expect(epoca.tecnicas.some((q) => q.id === t.tecnica), o.id).toBe(true);
+      else expect(t.clave, o.id).toBeTruthy();
+    }
+    for (const c of epoca.guia.capitulos) expect(c.cerrado || epoca.guia.objetivos.some((o) => o.capitulo === c.id), c.id).toBeTruthy();
   });
 });

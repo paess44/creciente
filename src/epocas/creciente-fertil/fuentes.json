@@ -457,5 +457,32 @@
     "publicacion": "Science Advances",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11212769/",
     "comprobado": "resumen"
+  },
+  {
+    "id": "kuijt-finlayson-2009",
+    "autores": "I. Kuijt y B. Finlayson",
+    "anio": 2009,
+    "titulo": "Evidence for food storage and predomestication granaries 11,000 years ago in the Jordan Valley",
+    "publicacion": "PNAS",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/",
+    "comprobado": "texto"
+  },
+  {
+    "id": "pedergnana-2021",
+    "autores": "A. Pedergnana et al.",
+    "anio": 2021,
+    "titulo": "Early line and hook fishing at the Epipaleolithic site of Jordan River Dureijat (Northern Israel)",
+    "publicacion": "PLoS ONE",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34613991/",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "zohar-2018",
+    "autores": "I. Zohar et al.",
+    "anio": 2018,
+    "titulo": "Opportunism or aquatic specialization? Evidence of freshwater fish exploitation at Ohalo II - A waterlogged Upper Paleolithic site",
+    "publicacion": "PLoS ONE 13 (6)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6005578/",
+    "comprobado": "texto"
   }
 ]

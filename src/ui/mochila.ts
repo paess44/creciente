@@ -1,13 +1,13 @@
 import type { Juego } from '../juego';
-import type { AnimalDef, Ficha, TareaDef, MaterialDef, Objeto, PlantaDef, RolTecnica, TecnicaDef, Uso } from '../sim/datos/tipos';
-import { MAX_ELEGIDOS } from '../sim/consejero';
+import type { AnimalDef, Ficha, TareaDef, MaterialDef, Objeto, Para, PezDef, PlantaDef, RolTecnica, TecnicaDef, Uso } from '../sim/datos/tipos';
 import { Guia } from '../sim/guia';
 import { LUGARES } from '../sim/lugares';
-import { masaDe, type Monton } from '../sim/objetos/mochila';
+import { Deposito } from '../sim/objetos/deposito';
+import { claveDe, masaDe, type Monton } from '../sim/objetos/mochila';
 import type { Eleccion, Resultado } from '../sim/objetos/taller';
-import { GUIA, iconoAnimal, iconoLugar, iconoObjeto, siluetaForma, trazo, VITALES } from './iconos';
+import { GUIA, iconoAnimal, iconoPez, iconoLugar, PARAS, iconoObjeto, siluetaForma, trazo, VITALES } from './iconos';
 
-export type Hoja = 'guia' | 'cosas' | 'taller' | 'cuaderno';
+export type Hoja = 'guia' | 'cosas' | 'taller' | 'cuaderno' | 'guardar';
 
 const crear = <K extends keyof HTMLElementTagNameMap>(t: K, clase = '', texto = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(t);
@@ -24,7 +24,7 @@ const ROLES = { cabeza: 'Cabeza', mango: 'Mango', atadura: 'Atadura', adhesivo: 
 const BIOMAS_NOMBRE: Record<string, string> = { valle: 'valle del río', bosque: 'bosque', estepa: 'estepa', marisma: 'marisma', colinas: 'colinas', montana: 'montaña' };
 const mucho = (v: number) => (v >= 30 ? 'Muchísimo' : v >= 15 ? 'Bastante' : v >= 6 ? 'Un poco' : v > 0 ? 'Casi nada' : 'Nada');
 
-/** Panel con tres hojas: lo que se lleva, lo que se puede fabricar y lo que se va aprendiendo. */
+/** Panel con sus hojas: qué toca, lo que se lleva, lo que se puede fabricar, lo aprendido y lo guardado aquí al lado. */
 export class MochilaUI {
   hoja: Hoja = 'cosas';
   private elegida: string | null = null;
@@ -34,18 +34,23 @@ export class MochilaUI {
   private eleccion: Eleccion = {};
   private ultimo: { id: string; r: Resultado } | null = null;
   private vista = '';
+  /** Lo que se enseña en la hoja de fabricar. */
+  private filtro: 'ya' | Para = 'ya';
+  private capitulo: string | null = null;
+  private masAbierto = false;
+  private monton = true;
 
-  constructor(private juego: Juego, private caja: HTMLElement, private avisar: (t: string) => void, private alProbar: (r: Resultado) => void) {}
+  constructor(private juego: Juego, private caja: HTMLElement, private avisar: (t: string) => void, private alProbar: (r: Resultado) => void, private alTrabajar: () => void, private cerrar: () => void) {}
 
   get abierta(): boolean {
     return !this.caja.hidden;
   }
 
   abrir(hoja = this.hoja, tecnica?: string): void {
-    if (hoja === 'guia' && (this.hoja !== 'guia' || !this.abierta)) this.meta = null;
+    if (hoja === 'guia' && (this.hoja !== 'guia' || !this.abierta)) this.meta = this.capitulo = null;
     this.hoja = hoja;
     this.ultimo = null;
-    if (tecnica) this.elegirTecnica(tecnica);
+    if (tecnica) { this.elegirTecnica(tecnica); if (this.filtro !== 'ya' && this.filtro !== this.juego.consejero.tecnica(tecnica).para) this.filtro = 'ya'; }
     this.caja.hidden = false;
     this.pintar();
   }
@@ -57,14 +62,9 @@ export class MochilaUI {
 
   pintar(): void {
     if (!this.abierta) return;
-    const m = this.juego.mochila;
-    const c = m.capacidad();
-    const o = m.ocupado();
-    const porPeso = o.kg / c.kg >= o.litros / c.litros;
-    const lleno = Math.max(o.kg / c.kg, o.litros / c.litros);
-    const cuenta = this.caja.querySelector('.carga') as HTMLElement;
-    cuenta.innerHTML = `<i style="transform:scaleX(${Math.min(1, lleno)})"></i><span>${porPeso ? `${coma(o.kg)} de ${c.kg} kg` : `${coma(o.litros, 0)} de ${c.litros} litros`}</span>`;
-    cuenta.classList.toggle('lleno', lleno > 0.92);
+    const cerca = this.deposito;
+    if (this.hoja === 'guardar' && !cerca) this.hoja = 'cosas';
+    this.caja.querySelector<HTMLElement>('[data-hoja=guardar]')!.hidden = !cerca;
     this.caja.querySelectorAll<HTMLElement>('[data-hoja]').forEach((b) => b.classList.toggle('activo', b.dataset.hoja === this.hoja));
     const lista = this.caja.querySelector('.lista') as HTMLElement;
     const ficha = this.caja.querySelector('.ficha') as HTMLElement;
@@ -72,6 +72,7 @@ export class MochilaUI {
     if (this.hoja === 'guia') this.pintarGuia(lista, ficha);
     else if (this.hoja === 'cosas') this.pintarCosas(lista, ficha);
     else if (this.hoja === 'taller') this.pintarTaller(lista, ficha);
+    else if (this.hoja === 'guardar') this.pintarGuardar(lista, ficha, cerca!);
     else this.pintarCuaderno(lista, ficha);
     // Al elegir otra cosa la ficha empieza por arriba; si solo se refresca, se queda donde estaba.
     const vista = `${this.hoja}/${this.hoja === 'cosas' ? this.elegida : this.hoja === 'taller' ? this.tecnica : this.hoja === 'guia' ? this.meta : this.apunte}`;
@@ -80,7 +81,35 @@ export class MochilaUI {
     this.vista = vista;
   }
 
+  /** Vuelve a salir donde estaba después de trabajar. */
+  volver(): void {
+    this.caja.hidden = false;
+    this.pintar();
+  }
+  private get deposito(): Deposito | null {
+    const { vida, personaje: { e }, mochila } = this.juego;
+    const l = vida.lugares.guardar(e.x, e.z, e.y)[0];
+    return l ? new Deposito(l, mochila) : null;
+  }
+
   // ── Piezas comunes ──
+  /** Cuánto cabe y cuánto hay, de lo que antes se vaya a llenar. */
+  private carga(o: { kg: number; litros: number }, c: { kg: number; litros: number }): HTMLElement {
+    const lleno = Math.max(o.kg / c.kg, o.litros / c.litros);
+    const d = crear('div', 'carga');
+    d.innerHTML = `<i style="transform:scaleX(${Math.min(1, lleno)})"></i><span>${o.kg / c.kg >= o.litros / c.litros ? `${coma(o.kg)} de ${coma(c.kg, 0)} kg` : `${coma(o.litros, 0)} de ${coma(c.litros, 0)} litros`}</span>`;
+    d.classList.toggle('lleno', lleno > 0.92);
+    return d;
+  }
+  /** Lo que se lee solo si se quiere. */
+  private mas(ficha: HTMLElement, titulo = 'Saber más'): HTMLElement {
+    const d = crear('details', 'mas');
+    d.open = this.masAbierto;
+    d.append(crear('summary', '', titulo));
+    d.ontoggle = () => { this.masAbierto = d.open; };
+    ficha.append(d);
+    return d;
+  }
   private seccion(caja: HTMLElement, titulo: string, ...dentro: (HTMLElement | string)[]): void {
     caja.append(crear('h4', '', titulo));
     for (const d of dentro) caja.append(typeof d === 'string' ? crear('p', 'menor', d) : d);
@@ -131,24 +160,48 @@ export class MochilaUI {
   // ── La guía ──
   private pintarGuia(lista: HTMLElement, ficha: HTMLElement): void {
     const { consejero: k } = this.juego;
-    const { pasos, principal, objetivos } = k.def;
-    const actual = k.g.primerDia ? pasos.find((p) => `paso:${p.id}` === k.consejo?.id) ?? pasos.find((p) => !k.pasoHecho(p)) : undefined;
-    const claves = k.g.primerDia && !k.libre ? pasos.map((p) => p.id) : [...(k.libre ? pasos.map((p) => p.id) : []), principal.id, ...objetivos.map((o) => o.id)];
-    if (!this.meta || !claves.includes(this.meta)) this.meta = k.g.primerDia && !k.libre ? actual?.id ?? pasos[0].id : k.g.elegidos[0] ?? objetivos.find((o) => !k.objetivoHecho(o.id))?.id ?? principal.id;
+    const { pasos, principal, objetivos, capitulos } = k.def;
+    const enPrimerDia = k.g.primerDia && !k.libre;
+    const paso = enPrimerDia ? pasos.find((p) => `paso:${p.id}` === k.consejo?.id) ?? pasos.find((p) => !k.pasoHecho(p)) : undefined;
+    const ahora = paso?.id ?? k.objetivo?.id ?? principal.id;
+    this.meta ??= ahora;
+    const deMeta = objetivos.find((o) => o.id === this.meta)?.capitulo ?? (pasos.some((p) => p.id === this.meta) ? 'primero' : null);
+    this.capitulo ??= deMeta ?? '';
     lista.className = 'lista guia';
     lista.replaceChildren();
-    const fila = (x: { id: string; nombre: string; icono: string }, hecho: boolean, pie = '') => {
-      const b = crear('button', 'idea');
+    const fila = (x: { id: string; nombre: string; icono: string }, hecho: boolean) => {
+      const b = crear('button', 'idea hija');
       b.innerHTML = trazo(GUIA[hecho ? 'hecho' : x.icono].trazo);
-      const s = crear('span', '', x.nombre);
-      if (pie) s.append(crear('small', '', pie));
-      b.append(s);
+      const t = crear('span', '', x.nombre);
+      if (x.id === ahora) t.append(crear('small', '', 'Ahora'));
+      b.append(t);
       b.classList.toggle('sabida', hecho);
       b.classList.toggle('activo', x.id === this.meta);
       b.onclick = () => { this.meta = x.id; this.pintar(); };
       lista.append(b);
-      return b;
     };
+    /** Un capítulo se abre y enseña sus pasos; los demás quedan en una línea. */
+    const capitulo = (c: { id: string; nombre: string; icono: string; cerrado?: boolean }, cosas: { id: string; nombre: string; icono: string }[], hecha: (id: string) => boolean) => {
+      const van = cosas.filter((x) => hecha(x.id)).length;
+      const b = crear('button', 'capitulo');
+      b.innerHTML = trazo(GUIA[cosas.length && van === cosas.length ? 'hecho' : c.icono].trazo);
+      b.append(crear('span', '', c.nombre), crear('em', '', c.cerrado ? 'Más adelante' : cosas.length ? `${van} de ${cosas.length}` : ''));
+      const abierto = this.capitulo === c.id;
+      b.classList.toggle('abierto', abierto);
+      b.classList.toggle('activo', this.meta === c.id);
+      b.onclick = () => {
+        this.capitulo = abierto ? '' : c.id;
+        if (!abierto) this.meta = cosas.find((x) => x.id === ahora)?.id ?? cosas.find((x) => !hecha(x.id))?.id ?? cosas[0]?.id ?? c.id;
+        this.pintar();
+      };
+      lista.append(b);
+      if (abierto) for (const x of cosas) fila(x, hecha(x.id));
+    };
+    const pasoHecho = (id: string) => k.pasoHecho(pasos.find((p) => p.id === id)!);
+    if (k.g.primerDia) capitulo({ id: 'primero', nombre: 'Tu primer día', icono: 'andar' }, pasos, pasoHecho);
+    for (const c of capitulos) capitulo(c, objetivos.filter((o) => o.capitulo === c.id), (id) => k.objetivoHecho(id));
+    capitulo(principal, [], () => false);
+
     ficha.replaceChildren();
     const c = k.consejo;
     if (c?.urgente) {
@@ -157,52 +210,32 @@ export class MochilaUI {
       ficha.append(p);
       if (c.tecnica) ficha.append(this.falta(k.tecnica(c.tecnica)));
     }
-    const dia = () => {
-      lista.append(crear('h4', '', 'Tu primer día'));
-      for (const p of pasos) fila(p, k.pasoHecho(p), p === actual && !k.libre ? 'Ahora' : '');
-      lista.append(crear('p', 'menor', 'El orden da igual.'));
-    };
-    const mando = () => {
-      const m = crear('div', 'acciones');
-      const b = crear('button', '', k.g.primerDia ? 'Saltar el primer día' : 'Repetir el primer día');
-      b.onclick = () => { if (k.g.primerDia) k.saltar(); else k.repetir(); this.meta = null; this.pintar(); };
-      m.append(b);
-      lista.append(m);
-    };
-    const paso = k.g.primerDia ? pasos.find((q) => q.id === this.meta) : undefined;
-    if (paso) {
-      ficha.append(crear('h3', '', paso.nombre));
-      const hechas = k.tareasDe(paso);
-      ficha.append(...hechas.map((q) => this.tarea(q.t, q.lleva)));
+    const p = pasos.find((q) => q.id === this.meta);
+    if (p) {
+      const hechas = k.tareasDe(p);
+      ficha.append(crear('h3', '', p.nombre), crear('p', '', p.texto), ...hechas.map((q) => this.tarea(q.t, q.lleva)));
       const t = hechas.find((q) => !q.hecha && q.t.tecnica)?.t;
       if (t) ficha.append(this.falta(k.tecnica(t.tecnica!)));
-    }
-    if (k.g.primerDia && !k.libre) { dia(); mando(); return; }
-    lista.append(crear('h4', '', 'Lo grande'));
-    fila(principal, k.objetivoHecho(principal.id));
-    lista.append(crear('h4', '', `Lo tuyo: ${k.g.elegidos.length} de ${MAX_ELEGIDOS}`));
-    const orden = [...objetivos].sort((a, b) => (k.g.elegidos.includes(b.id) ? 1 : 0) - (k.g.elegidos.includes(a.id) ? 1 : 0) || (k.objetivoHecho(a.id) ? 1 : 0) - (k.objetivoHecho(b.id) ? 1 : 0));
-    for (const o of orden) fila(o, k.objetivoHecho(o.id), k.g.elegidos.includes(o.id) ? 'Elegido' : '');
-    if (k.g.primerDia) dia();
-    mando();
-    if (paso) return;
-    if (this.meta === principal.id) {
-      ficha.append(crear('h3', '', principal.nombre), crear('p', '', principal.texto), ...principal.tareas.map((t) => this.tarea(t, k.lleva(t))));
       return;
     }
-    const o = objetivos.find((q) => q.id === this.meta)!;
-    ficha.append(crear('h3', '', o.nombre), crear('p', '', o.texto));
-    if (k.objetivoHecho(o.id)) { ficha.append(crear('p', 'bien', 'Conseguido.')); return; }
-    if (o.tarea.n > 1) ficha.append(this.tarea({ ...o.tarea, texto: 'Llevas' }, k.lleva(o.tarea)));
-    const botones = crear('div', 'acciones');
-    const suyo = k.g.elegidos.includes(o.id);
-    const b = crear('button', suyo ? '' : 'principal', suyo ? 'Dejarlo' : 'Ir a por ello');
-    b.disabled = !suyo && k.g.elegidos.length >= MAX_ELEGIDOS;
-    b.onclick = () => { k.elegir(o.id); this.pintar(); };
-    botones.append(b);
-    ficha.append(botones);
-    if (b.disabled) ficha.append(crear('p', 'menor', `Ya tienes ${MAX_ELEGIDOS}. Deja uno para coger este.`));
-    if (o.tarea.tecnica) ficha.append(this.falta(k.tecnica(o.tarea.tecnica)));
+    const o = objetivos.find((q) => q.id === this.meta);
+    if (o) {
+      ficha.append(crear('h3', '', o.haz), crear('p', '', o.texto));
+      if (k.objetivoHecho(o.id)) { ficha.append(crear('p', 'bien', 'Conseguido.')); return; }
+      if (o.tarea.n > 1) ficha.append(this.tarea({ ...o.tarea, texto: 'Llevas' }, k.lleva(o.tarea)));
+      if (o.tarea.tecnica) ficha.append(this.falta(k.tecnica(o.tarea.tecnica)));
+      if (o.id !== k.objetivo?.id && !enPrimerDia) {
+        const b = crear('button', '', 'Hacer esto ahora');
+        b.onclick = () => { k.elegir(o.id); this.pintar(); };
+        const d = crear('div', 'acciones');
+        d.append(b);
+        ficha.append(d);
+      }
+      return;
+    }
+    const g = capitulos.find((q) => q.id === this.meta) ?? principal;
+    ficha.append(crear('h3', '', g.nombre), crear('p', '', g.texto));
+    if (g === principal) ficha.append(...principal.tareas.map((t) => this.tarea(t, k.lleva(t))));
   }
   /** Una casilla con lo que hay que hacer y cuánto se lleva. */
   private tarea(t: TareaDef, lleva: number): HTMLElement {
@@ -219,11 +252,7 @@ export class MochilaUI {
   private falta(t: TecnicaDef): HTMLElement {
     const { consejero: k, taller, catalogo: cat } = this.juego;
     const caja = crear('div', 'falta-de');
-    if (taller.estado(t) === 'oculta') {
-      caja.append(crear('p', 'pista', t.pista));
-      return caja;
-    }
-    caja.append(crear('h4', '', `Qué hace falta: ${t.nombre.toLowerCase()}`));
+    caja.append(crear('h4', '', 'Qué hace falta'));
     for (const p of k.piezas(t)) {
       const d = cat.objetos.get(p.objeto)!;
       const e = crear('div', 'tarea');
@@ -231,8 +260,9 @@ export class MochilaUI {
       e.classList.toggle('hecha', bien);
       e.innerHTML = siluetaForma(d.forma);
       e.append(crear('span', '', d.nombre), crear('em', bien ? '' : 'falta', `${Math.min(p.hay, 99)} de ${p.hacen}`));
-      if (!bien && p.con && taller.estado(p.con) !== 'oculta') {
-        const b = crear('button', '', 'Fabricar');
+      if (!bien) e.querySelector('span')!.append(crear('small', '', this.juego.guia.origen(p.objeto)[0] ?? ''));
+      if (!bien && p.con) {
+        const b = crear('button', '', 'Hacer');
         b.onclick = () => this.abrir('taller', p.con!.id);
         e.append(b);
       }
@@ -264,7 +294,7 @@ export class MochilaUI {
       d.classList.toggle('mal', n < 25);
       cuerpo.append(d);
     }
-    lista.replaceChildren(cuerpo);
+    lista.replaceChildren(cuerpo, this.carga(m.ocupado(), m.capacidad()));
     for (const [g, nombre] of Object.entries(GRUPOS)) {
       const suyos = montones.filter((x) => guia.categoria(x.def) === g);
       if (!suyos.length) continue;
@@ -280,9 +310,8 @@ export class MochilaUI {
     this.fichaObjeto(ficha, x, m.uno(x.clave)!, cat.nombre(x.objetos[0]));
   }
 
-  private celda(x: Monton): HTMLElement {
+  private celda(x: Monton, o = this.juego.mochila.uno(x.clave)!): HTMLElement {
     const { mochila: m, catalogo: cat } = this.juego;
-    const o = m.uno(x.clave)!;
     const b = crear('button', 'celda');
     b.innerHTML = iconoObjeto(o, cat) + (x.objetos.length > 1 ? `<em>${x.objetos.length}</em>` : '') + (o.desgaste > 0.01 ? `<i><b style="width:${Math.round((1 - o.desgaste) * 100)}%"></b></i>` : '');
     b.append(crear('span', '', cat.nombre(o)));
@@ -312,13 +341,13 @@ export class MochilaUI {
       fila.append(b);
       return b;
     };
-    if (def.comestible) boton('Comer', () => { if (m.inv.mano !== x.clave) m.empunar(x.clave); faena.comer(); }, true);
-    if (def.bebida) boton('Beber', () => vida.beberDe(obj), true).disabled = obj.desgaste > 0.99;
+    if (def.comestible) boton('Comer', () => { if (m.inv.mano !== x.clave) m.empunar(x.clave); faena.comer(); this.alTrabajar(); }, true);
+    if (def.bebida) boton('Beber', () => { faena.gesticular('comer', () => vida.beberDe(obj)); this.alTrabajar(); }, true).disabled = obj.desgaste > 0.99;
     if (def.abrigo) boton(m.inv.puesto === x.clave ? 'Quitarse' : 'Ponerse', () => m.vestir(x.clave), true);
     if (!def.abrigo && !def.contenedor && !def.comestible) boton(m.inv.mano === x.clave ? 'Guardar' : 'Coger en la mano', () => m.empunar(x.clave), !def.bebida);
     boton(n > 1 ? 'Soltar 1' : 'Soltar', () => faena.soltar(x.clave, 1));
     if (n > 1) boton('Soltar todo', () => faena.soltar(x.clave, n));
-    ficha.append(fila);
+    fila.classList.add('fija');
 
     // Qué tal lo hace
     const filas: [string, string, number?][] = [];
@@ -327,14 +356,15 @@ export class MochilaUI {
       if (v >= 0.4) filas.push([USOS[u], Guia.palabra(v), v / 2.6]);
     }
     if (def.lanzable) filas.push(['Lanzar', `Hasta ${def.lanzable.alcance} metros`]);
-    if (def.vida) filas.push(['Aguanta', `Unos ${Math.max(1, Math.round((1 - obj.desgaste) / cat.gastoPorGolpe(obj)))} golpes`, 1 - obj.desgaste]);
+    if (def.vida) filas.push(['Aguanta', def.pesca ? `Unos ${Math.max(1, Math.round((1 - obj.desgaste) * def.vida))} peces` : `Unos ${Math.max(1, Math.round((1 - obj.desgaste) / cat.gastoPorGolpe(obj)))} golpes`, 1 - obj.desgaste]);
     if (def.comestible) {
       filas.push(['Quita hambre', mucho(def.comestible.comida), def.comestible.comida / 40]);
-      if (def.comestible.energia) filas.push(['Aliento', def.comestible.energia > 0 ? mucho(def.comestible.energia) : 'Te lo quita']);
+      if (def.comestible.aguanta) filas.push(['Se pasa en', this.dias((1 - obj.desgaste) * def.comestible.aguanta), 1 - obj.desgaste]);
       if (def.comestible.salud) filas.push(['Salud', def.comestible.salud > 0 ? 'Te sienta bien' : 'Te sienta mal']);
     }
     if (def.bebida) filas.push(['Agua', guia.estado(obj), 1 - obj.desgaste]);
     if (def.abrigo) filas.push(['Abriga', `Como ${def.abrigo} °C más`]);
+    if (def.pesca) filas.push(['Llega a', `${def.pesca.alcance} metros`]);
     if (def.contenedor) filas.push(['Añade', `${def.contenedor.pesoMaxKg} kg y ${def.contenedor.volumenL} L`]);
     if (def.combustible) filas.push(['En el fuego', `Arde unas ${coma(def.combustible * 24, 0)} horas`]);
     if (filas.length) this.seccion(ficha, 'Qué tal va', this.filas(filas));
@@ -355,10 +385,62 @@ export class MochilaUI {
       });
       this.seccion(ficha, 'Ponerlo en la barra rápida', barra);
     }
-    this.seccion(ficha, 'De dónde sale', ...guia.origen(def.id));
-    ficha.append(crear('h4', '', obj.piezas.length > 1 ? 'De qué está hecho' : 'El material'));
-    for (const p of obj.piezas) ficha.append(this.material(cat.materiales.get(p.material)!, obj.piezas.length > 1 ? ROLES[p.rol] : ''));
-    this.deVerdad(ficha, epoca.objetos.find((q) => q.id === def.id)!);
+    const mas = this.mas(ficha);
+    this.seccion(mas, 'De dónde sale', ...guia.origen(def.id));
+    mas.append(crear('h4', '', obj.piezas.length > 1 ? 'De qué está hecho' : 'El material'));
+    for (const p of obj.piezas) mas.append(this.material(cat.materiales.get(p.material)!, obj.piezas.length > 1 ? ROLES[p.rol] : ''));
+    this.deVerdad(mas, epoca.objetos.find((q) => q.id === def.id)!);
+    ficha.append(fila);
+  }
+
+  private dias(d: number): string {
+    return d >= 1.75 ? `${Math.round(d)} días` : d >= 0.9 ? '1 día' : `${Math.max(1, Math.round(d * 24))} horas`;
+  }
+
+  // ── Lo guardado aquí al lado ──
+  private pintarGuardar(lista: HTMLElement, ficha: HTMLElement, d: Deposito): void {
+    const { mochila: m } = this.juego;
+    const n = () => (this.monton ? Infinity : 1);
+    const mover = (f: () => number, porque: string) => {
+      if (!f()) this.avisar(porque);
+      this.juego.faena.revisar();
+      this.pintar();
+    };
+    const reja = (ms: Monton[], tocar: (x: Monton) => void) => {
+      const g = crear('div', 'rejas');
+      for (const x of ms) {
+        const c = this.celda(x, x.objetos.reduce((a, b) => (b.desgaste > a.desgaste ? b : a)));
+        c.classList.remove('activo');
+        c.onclick = () => tocar(x);
+        g.append(c);
+      }
+      return g;
+    };
+    const orden = (ms: Monton[]) => ms.sort((a, b) => this.orden(a.objetos[0]) - this.orden(b.objetos[0]));
+    const boton = (texto: string, f: () => void, principal = false) => {
+      const b = crear('button', principal ? 'principal' : '', texto);
+      b.onclick = f;
+      return b;
+    };
+    const nombre = LUGARES[d.lugar.tipo].nombre;
+    lista.className = 'lista guardar';
+    lista.replaceChildren(crear('h4', '', 'Llevas encima'), this.carga(m.ocupado(), m.capacidad()));
+    const mios = orden(m.montones()), suyos = orden(d.montones());
+    lista.append(mios.length ? reja(mios, (x) => mover(() => d.meter(x.clave, n()), `No cabe más en el ${nombre.toLowerCase()}.`)) : crear('p', 'vacio', 'No llevas nada.'));
+    const pieA = crear('div', 'acciones fija');
+    const sobra = d.sobrante().length > 0;
+    const guarda = boton('Guardar lo que sobra', () => mover(() => d.meterSobrante(), `No cabe más en el ${nombre.toLowerCase()}.`), true);
+    guarda.disabled = !sobra;
+    pieA.append(guarda);
+    lista.append(pieA);
+    ficha.replaceChildren(crear('h4', '', nombre), this.carga(d.ocupado(), d.capacidad));
+    ficha.append(suyos.length ? reja(suyos, (x) => mover(() => d.sacar(x.clave, n()), 'No puedes llevar más.')) : crear('p', 'vacio', 'Vacío. Toca algo de la izquierda para meterlo. Lo que guardes también vale para fabricar aquí al lado.'));
+    const pieB = crear('div', 'acciones fija');
+    if (suyos.length) pieB.append(boton('Sacar todo', () => mover(() => d.sacarTodo(), 'No puedes llevar más.')));
+    const uno = boton('De uno en uno', () => { this.monton = !this.monton; this.pintar(); });
+    uno.classList.toggle('activo', !this.monton);
+    pieB.append(uno);
+    ficha.append(pieB);
   }
 
   private material(m: MaterialDef, rol: string): HTMLElement {
@@ -377,66 +459,63 @@ export class MochilaUI {
 
   // ── Lo que se puede fabricar ──
   private pintarTaller(lista: HTMLElement, ficha: HTMLElement): void {
-    const { taller, epoca } = this.juego;
-    if (!this.tecnica) this.elegirTecnica((taller.siguiente() ?? epoca.tecnicas[0]).id);
+    const { taller, epoca, catalogo: cat, vida, consejero } = this.juego;
+    const guiada = consejero.consejo?.tecnica;
+    const puede = (t: TecnicaDef) => taller.alcanza(t, taller.sugerir(t)) && !vida.faltaLugar(t);
+    const visibles = epoca.tecnicas.filter((t) => t.id === guiada || taller.estado(t) !== 'oculta');
+    // Primero lo que pide la guía y luego lo que aún no se ha hecho nunca.
+    const nota = (t: TecnicaDef) => (t.id === guiada ? -9 : 0) + (puede(t) ? 0 : 4) + (taller.saber.hechas.includes(t.id) ? 1 : 0);
+    const orden = [...visibles].sort((a, b) => nota(a) - nota(b));
+    if (!this.tecnica) this.elegirTecnica((orden[0] ?? epoca.tecnicas[0]).id);
     lista.className = 'lista ideas';
-    lista.replaceChildren();
-    for (const e of epoca.info.edades) {
-      const ts = epoca.tecnicas.filter((t) => t.edad === e.id);
-      const hechas = ts.filter((t) => taller.saber.hechas.includes(t.id)).length;
-      const h = crear('h4', ts.length ? 'edad' : 'edad cerrada', e.nombre);
-      h.append(crear('small', '', ts.length ? `${hechas} de ${ts.length}` : 'más adelante'));
-      lista.append(h);
-      if (!ts.length) continue;
-      const visibles = ts.filter((t) => taller.estado(t) !== 'oculta');
-      const ya = visibles.filter((t) => taller.alcanza(t, taller.sugerir(t)) && !this.juego.vida.faltaLugar(t));
-      const no = visibles.filter((t) => !ya.includes(t));
-      for (const [titulo, grupo] of [['Puedes hacerlo ya', ya], ['Te falta algo', no]] as const) {
-        if (!grupo.length) continue;
-        lista.append(crear('h5', '', titulo));
-        for (const t of grupo) {
-          const b = crear('button', `idea ${taller.estado(t)}`);
-          b.innerHTML = this.iconoTecnica(t);
-          const s = crear('span', '', t.nombre);
-          if (grupo === no) {
-            const f = taller.faltan(t);
-            const sabe = f.filter((q) => taller.saber.vistos.includes(q.objeto)).map((q) => `${q.hacen - q.hay} ${this.juego.catalogo.objetos.get(q.objeto)!.nombre.toLowerCase()}`);
-            const lejos = this.juego.vida.faltaLugar(t);
-            s.append(crear('small', '', `Falta: ${[...sabe, ...(sabe.length < f.length ? ['algo que aún no conoces'] : []), ...(lejos ? [`estar junto a una ${lejos}`] : [])].join(', ')}`));
-          }
-          b.append(s);
-          if (!taller.saber.hechas.includes(t.id)) b.append(crear('i', 'nueva', 'Nuevo'));
-          b.classList.toggle('activo', t.id === this.tecnica);
-          b.onclick = () => { this.ultimo = null; this.elegirTecnica(t.id); this.pintar(); };
-          lista.append(b);
-        }
-      }
-      const ocultas = ts.length - visibles.length;
-      if (ocultas) lista.append(crear('p', 'menor', `Quedan ${ocultas} ideas por descubrir. Salen al coger cosas nuevas: caza, recoge y prueba.`));
+    const chips = crear('div', 'chips');
+    for (const [id, x] of Object.entries(PARAS)) {
+      const b = crear('button');
+      b.innerHTML = trazo(x.trazo);
+      b.append(crear('span', '', x.nombre));
+      b.classList.toggle('activo', this.filtro === id);
+      b.onclick = () => { this.filtro = id as typeof this.filtro; this.vista = ''; this.pintar(); };
+      chips.append(b);
     }
-    const t = epoca.tecnicas.find((q) => q.id === this.tecnica)!;
-    this.fichaTecnica(ficha, t);
+    lista.replaceChildren(chips);
+    const ver = orden.filter((t) => (this.filtro === 'ya' ? puede(t) || t.id === guiada : t.para === this.filtro));
+    for (const t of ver) {
+      const b = crear('button', `idea ${puede(t) ? 'puede' : ''}`);
+      b.innerHTML = this.iconoTecnica(t);
+      const n = crear('span', '', t.nombre);
+      if (!puede(t)) {
+        const f = taller.faltan(t).map((q) => `${cat.objetos.get(q.objeto)!.nombre.toLowerCase()} (${q.hacen - q.hay})`);
+        const lejos = vida.faltaLugar(t);
+        n.append(crear('small', '', `Falta: ${[...f, ...(lejos ? [`una ${lejos} al lado`] : [])].join(', ')}`));
+      }
+      b.append(n);
+      if (t.id === guiada) b.append(crear('i', 'nueva', 'Guía'));
+      else if (!taller.saber.hechas.includes(t.id)) b.append(crear('i', 'nueva', 'Nuevo'));
+      b.classList.toggle('activo', t.id === this.tecnica);
+      b.onclick = () => { this.ultimo = null; this.elegirTecnica(t.id); this.pintar(); };
+      lista.append(b);
+    }
+    if (!ver.length) lista.append(crear('p', 'vacio', this.filtro === 'ya' ? 'Con lo que llevas no sale nada. Mira arriba, por grupos, qué te falta para cada cosa.' : 'Todavía nada. Coge cosas nuevas y se te irá ocurriendo.'));
+    const ocultas = epoca.tecnicas.filter((t) => !visibles.includes(t) && (this.filtro === 'ya' || t.para === this.filtro)).length;
+    if (ocultas && this.filtro !== 'ya') lista.append(crear('p', 'menor', `Quedan ${ocultas} por descubrir. Salen al coger cosas nuevas.`));
+    this.fichaTecnica(ficha, epoca.tecnicas.find((q) => q.id === this.tecnica)!);
   }
 
   private fichaTecnica(ficha: HTMLElement, t: TecnicaDef): void {
     const { taller, catalogo: cat, vida, guia } = this.juego;
     const est = taller.estado(t);
     ficha.replaceChildren();
-    if (est === 'oculta') {
-      ficha.append(crear('h3', '', 'Una idea sin forma'), crear('p', '', t.pista));
-      return;
-    }
     const cab = crear('div', 'titulo');
     cab.innerHTML = this.iconoTecnica(t);
     const da = t.resultado.objeto ? cat.objetos.get(t.resultado.objeto)! : null;
     const lugar = t.resultado.lugar && LUGARES[t.resultado.lugar];
     const c = crear('div');
-    c.append(crear('h3', '', t.nombre + (t.resultado.cuantos > 1 ? ` × ${t.resultado.cuantos}` : '')), crear('small', '', da?.sirve ?? (lugar ? `${lugar.texto} Se queda montada en el suelo.` : '')));
+    c.append(crear('h3', '', t.nombre + (t.resultado.cuantos > 1 ? ` × ${t.resultado.cuantos}` : '')), crear('small', '', da?.sirve ?? (lugar ? `${lugar.texto} Se queda en el sitio.` : '')));
     cab.append(c);
     ficha.append(cab);
     if (this.ultimo?.id === t.id) {
       const r = this.ultimo.r;
-      ficha.append(crear('p', r.bien ? 'bien' : 'mal', (r.bien ? (r.nueva ? '¡Lo has descubierto! ' : '¡Hecho! ') : 'No ha salido. ') + r.texto));
+      ficha.append(crear('p', r.bien ? 'bien' : 'mal', (r.bien ? (r.nueva ? '¡Hecho por primera vez! ' : '¡Hecho! ') : 'No ha salido. ') + r.texto));
     } else if (est !== 'sabida') ficha.append(crear('p', 'pista', t.pista));
 
     const huecos = crear('div', 'huecos');
@@ -452,25 +531,39 @@ export class MochilaUI {
     }
     const b = crear('button', 'principal', t.verbo);
     b.disabled = !taller.alcanza(t, this.eleccion) || this.juego.faena.ocupado || !!lejos;
-    b.onclick = () => {
-      this.juego.fabricar(t, { ...this.eleccion }, (r) => {
+    const hacer = (veces: number) => () => {
+      const va = this.juego.fabricar(t, { ...this.eleccion }, (r) => {
         this.ultimo = { id: t.id, r };
         this.vista = '';
         this.elegirTecnica(t.id);
         this.alProbar(r);
-        this.pintar();
-      });
-      this.pintar();
+      }, veces);
+      // Se aparta para que se vea el trabajo; al acabar, vuelve.
+      if (va) this.alTrabajar();
     };
-    const pie = crear('div', 'acciones');
+    b.onclick = hacer(1);
+    const pie = crear('div', 'acciones fija');
     pie.append(b);
-    ficha.append(huecos, pie);
-    const faltan = taller.faltan(t).filter((f) => taller.saber.vistos.includes(f.objeto));
+    const n = t.resultado.objeto ? taller.veces(t) : 1;
+    if (n > 1 && !b.disabled) {
+      const v = crear('button', '', `${t.verbo} ${n}`);
+      v.onclick = hacer(n);
+      pie.append(v);
+    }
+    if (this.ultimo?.id === t.id && this.ultimo.r.bien) {
+      const c = crear('button', '', 'Seguir jugando');
+      c.onclick = () => this.cerrar();
+      pie.append(c);
+    }
+    ficha.append(huecos);
+    const faltan = taller.faltan(t);
     if (faltan.length) this.seccion(ficha, 'Dónde conseguir lo que falta', ...faltan.map((f) => `${cat.objetos.get(f.objeto)!.nombre}. ${guia.origen(f.objeto).join(' ')}`));
     if (est === 'sabida') {
-      this.seccion(ficha, 'Por qué funciona', t.porque);
-      this.deVerdad(ficha, t);
+      const mas = this.mas(ficha);
+      this.seccion(mas, 'Por qué funciona', t.porque);
+      this.deVerdad(mas, t);
     }
+    ficha.append(pie);
   }
 
   private hueco(caja: HTMLElement, t: TecnicaDef, rol: RolTecnica): void {
@@ -482,12 +575,11 @@ export class MochilaUI {
     // Lo que ya usa otro hueco anterior no se cuenta dos veces. Vale mezclar clases: tres ramas son tres ramas.
     const gastado = t.piezas.slice(0, t.piezas.indexOf(p)).reduce((s, q) => s + (q.objeto === p.objeto ? q.cuantos : 0), 0);
     const hay = Math.max(0, opciones.reduce((s, x) => s + x.objetos.length, 0) - gastado);
-    const o = k ? mochila.uno(k) : null;
-    const conoce = !!o || taller.saber.vistos.includes(p.objeto);
+    const o = k ? mochila.disponible.find((q) => claveDe(q) === k) ?? null : null;
     const def = cat.objetos.get(p.objeto)!;
     b.innerHTML = o ? iconoObjeto(o, cat) : siluetaForma(def.forma);
     const texto = crear('span');
-    texto.append(crear('small', '', p.nombre + (p.conserva ? ' (no se gasta)' : '')), crear('b', '', o ? cat.nombre(o) : conoce ? def.nombre : 'Algo que aún no conoces'));
+    texto.append(crear('small', '', p.nombre + (p.conserva ? ' (no se gasta)' : '')), crear('b', '', o ? cat.nombre(o) : def.nombre));
     b.append(texto);
     if (opciones.length > 1) b.append(crear('u', '', 'Cambiar'));
     b.append(crear('em', hay >= p.cuantos ? '' : 'falta', `${Math.min(hay, 99)} de ${p.cuantos}`));
@@ -499,7 +591,7 @@ export class MochilaUI {
         this.ultimo = null;
         this.pintar();
       };
-    } else b.onclick = () => { if (!o) this.avisar(conoce ? `Te falta: ${def.nombre.toLowerCase()}.` : 'Todavía no has encontrado eso.'); };
+    } else b.onclick = () => { if (!o) this.avisar(`Te falta: ${def.nombre.toLowerCase()}.`); };
     caja.append(b);
   }
 
@@ -511,6 +603,7 @@ export class MochilaUI {
     lista.replaceChildren();
     const grupos: [string, string, (Ficha & { color?: string })[], (f: any) => string, string][] = [
       ['animal', 'Animales', epoca.animales, (f: AnimalDef) => iconoAnimal(f), 'Acércate a uno sin que te oiga.'],
+      ['pez', 'Peces', epoca.peces, (f: PezDef) => iconoPez(f), 'Quédate quieto en la orilla.'],
       ['planta', 'Plantas', epoca.flora, (f: PlantaDef) => `<i class="color" style="background:${f.color}"></i>`, 'Pasa junto a ellas.'],
       ['material', 'Materiales', epoca.materiales, (f: MaterialDef) => `<i class="color" style="background:${f.color}"></i>`, 'Coge algo hecho de él.'],
     ];
@@ -539,6 +632,7 @@ export class MochilaUI {
     }
     const [g, id] = this.apunte.split(':');
     if (g === 'animal') this.fichaAnimal(ficha, epoca.animales.find((a) => a.id === id)!);
+    else if (g === 'pez') this.fichaPez(ficha, epoca.peces.find((a) => a.id === id)!);
     else if (g === 'planta') this.fichaPlanta(ficha, epoca.flora.find((a) => a.id === id)!);
     else this.fichaMaterial(ficha, epoca.materiales.find((a) => a.id === id)!);
   }
@@ -582,6 +676,17 @@ export class MochilaUI {
     ]));
     this.seccion(ficha, 'Qué da', this.botin(a.da));
     this.deVerdad(ficha, a);
+  }
+  private fichaPez(ficha: HTMLElement, p: PezDef): void {
+    this.cabecera(ficha, iconoPez(p), p.nombre, p.cientifico);
+    ficha.append(crear('p', 'sirve', p.texto));
+    this.seccion(ficha, 'Cómo es', this.filas([
+      ['Mide', `De ${Math.round(p.largo[0] * 100)} a ${Math.round(p.largo[1] * 100)} cm`],
+      ['Nada en', `${coma(p.hondo[0])} a ${coma(p.hondo[1])} m de agua`],
+      ['Va', p.grupo[1] <= 2 ? 'Solo o en pareja' : `En grupos de hasta ${p.grupo[1]}`],
+    ]));
+    this.seccion(ficha, 'Qué da', this.botin(p.da));
+    this.deVerdad(ficha, p);
   }
   private fichaPlanta(ficha: HTMLElement, p: PlantaDef): void {
     this.cabecera(ficha, `<i class="color grande" style="background:${p.color}"></i>`, p.nombre, p.cientifico);

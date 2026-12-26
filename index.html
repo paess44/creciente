@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Creciente</title>
-  <meta name="claude:search" content="Juego 3D de mundo abierto en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 4 x 4 km corriendo, nadando y trepando, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se enciende fuego y el mapa se dibuja al andar.">
+  <meta name="claude:search" content="Juego 3D de mundo abierto en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 4 x 4 km corriendo, nadando y trepando, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se pesca, se guarda comida, se enciende fuego y el mapa se dibuja al andar.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
   <meta name="theme-color" content="#2b2018">
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,6 +29,7 @@
     <button id="consejo" hidden><i></i><span></span><em></em></button>
     <div id="mano" aria-hidden="true"></div>
     <div id="aviso" role="status"></div>
+    <div id="trabajo" role="status" hidden><span></span><b><i></i></b></div>
     <div id="ganado" aria-live="polite"></div>
     <div id="abajo"><div id="energia"><i></i></div><div id="rapida"></div></div>
     <div id="botones">
@@ -43,7 +44,13 @@
   </div>
 
   <section id="bolsa" hidden>
-    <header><button data-hoja="guia">Guía</button><button data-hoja="cosas">Mochila</button><button data-hoja="taller">Fabricar</button><button data-hoja="cuaderno">Cuaderno</button><div class="carga"></div><button class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <header>
+      <button data-hoja="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Qué hago</span></button>
+      <button data-hoja="cosas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19zM9 14h6v3H9z"/></svg><span>Mis cosas</span></button>
+      <button data-hoja="taller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500"/></svg><span>Fabricar</span></button>
+      <button data-hoja="cuaderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/></svg><span>Cuaderno</span></button>
+      <button data-hoja="guardar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.500 11h-13zM3 9l2.500-4h13L21 9M12 11.500v5M9.500 14.500l2.500 2.500 2.500-2.500"/></svg><span>Guardar</span></button>
+      <button class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="cuerpo"><div class="lista"></div><div class="ficha"></div></div>
   </section>
 

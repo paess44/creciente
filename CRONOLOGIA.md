@@ -351,7 +351,7 @@ Grupos pequeños que se mueven entre pocos sitios, y algún campamento al que si
 | Lanza | antes de 10.000 | Levante | Probable | `yaroshevich-2010` | Despiece y tuétano |
 | Arco y flechas | antes de 10.000 | Levante | Probable | `yaroshevich-2010`, `groman-2020` | Puntas de flecha con muescas |
 | Lazos y trampas | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | (nada todavía) |
-| Pesca con anzuelo y red | antes de 10.000 | Valle del Jordán | Demostrado | `pedergnana-2021`, `nadel-1994` | (nada todavía) |
+| Pesca con anzuelo y red | antes de 10.000 | Valle del Jordán | Demostrado | `pedergnana-2021`, `nadel-1994`, `zohar-2018` | (nada todavía) |
 | Despiece y tuétano | antes de 10.000 | Hilazon Tachtit | Demostrado | `munro-grosman-2010` | Hueso y asta pulidos, Raspar y trabajar la piel, Convivir con perros |
 | Fuego por fricción | antes de 10.000 | Próximo Oriente | Probable | `goren-inbar-2012`, `piperno-2004` | Asar y cocinar en brasas, Cocer con piedras calientes, Pan plano, Quemar caliza para hacer cal, Pegar con betún, Cobre nativo martillado y recocido, Cocer en hoguera abierta |
 | Asar y cocinar en brasas | antes de 10.000 | Próximo Oriente | Demostrado | `kabukcu-2022`, `piperno-2004` | Secar y guardar comida, Moler y cocinar para muchos |
@@ -489,6 +489,7 @@ Notas:
 - **Fallos:** El sedal se rompe. El anzuelo es demasiado grande.
 - **Pistas:** «Donde el agua se remansa, algo se mueve.»
 - **Coste:** El tramo de río se queda sin peces una temporada.
+- **Ya se juega:** `tallar-anzuelo`, `montar-sedal`
 
 #### Despiece y tuétano
 
@@ -521,7 +522,7 @@ Notas:
 - **Fallos:** Llama en vez de brasa.
 - **Pistas:** «La brasa cocina mejor que la llama.»
 - **Coste:** Algo más de leña.
-- **Ya se juega:** `asar-carne`
+- **Ya se juega:** `asar-carne`, `asar-pescado`
 
 #### Cocer con piedras calientes
 
@@ -564,7 +565,7 @@ Notas:
 - **Fallos:** El carrizo está seco y se quiebra.
 - **Pistas:** «Mojado se dobla; seco se parte.»
 - **Coste:** Se corta carrizo de la orilla.
-- **Ya se juega:** `tejer-cesta`
+- **Ya se juega:** `tejer-cesta`, `cesto-grande`
 
 #### Choza y lecho
 
@@ -658,6 +659,7 @@ Notas:
 - **Fallos:** Se guarda húmeda. Entran ratones.
 - **Pistas:** «Lo que se seca al viento tarda en pudrirse.»
 - **Coste:** Atrae ratones: ya vivían con la gente hace 15.000 años.
+- **Ya se juega:** `hoyo`
 
 </details>
 
@@ -1099,9 +1101,10 @@ Reducir el mineral (quitarle el oxígeno) y fundir el metal (hacerlo líquido, a
 | `munro-grosman-2010` | N. D. Munro, L. Grosman (2010). [Early evidence (ca. 12,000 B.P.) for feasting at a burial cave in Israel](https://www.pnas.org/doi/10.1073/pnas.1001809107). *PNAS* | resumen |
 | `groman-2020` | I. Groman-Yaroslavski et al. (2020). [Versatile use of microliths as a technological advantage in the miniaturization of Late Pleistocene toolkits: The case study of Neve David, Israel](https://pmc.ncbi.nlm.nih.gov/articles/PMC7269238/). *PLoS ONE* | resumen |
 | `gilligan-2024` | I. Gilligan et al. (2024). [Paleolithic eyed needles and the evolution of dress](https://pmc.ncbi.nlm.nih.gov/articles/PMC11212769/). *Science Advances* | resumen |
-| `dietrich-2019` | L. Dietrich et al. (2019). [Cereal processing at Early Neolithic Göbekli Tepe, southeastern Turkey](https://pmc.ncbi.nlm.nih.gov/articles/PMC6493732). *PLoS ONE* | texto |
-| `kuijt-finlayson-2009` | I. Kuijt y B. Finlayson (2009). [Evidence for food storage and predomestication granaries 11,000 years ago in the Jordan Valley](https://doi.org/10.1073/pnas.0812764106). *PNAS* | resumen |
+| `kuijt-finlayson-2009` | I. Kuijt y B. Finlayson (2009). [Evidence for food storage and predomestication granaries 11,000 years ago in the Jordan Valley](https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/). *PNAS* | texto |
 | `pedergnana-2021` | A. Pedergnana et al. (2021). [Early line and hook fishing at the Epipaleolithic site of Jordan River Dureijat (Northern Israel)](https://pubmed.ncbi.nlm.nih.gov/34613991/). *PLoS ONE* | resumen |
+| `zohar-2018` | I. Zohar et al. (2018). [Opportunism or aquatic specialization? Evidence of freshwater fish exploitation at Ohalo II - A waterlogged Upper Paleolithic site](https://pmc.ncbi.nlm.nih.gov/articles/PMC6005578/). *PLoS ONE 13 (6)* | texto |
+| `dietrich-2019` | L. Dietrich et al. (2019). [Cereal processing at Early Neolithic Göbekli Tepe, southeastern Turkey](https://pmc.ncbi.nlm.nih.gov/articles/PMC6493732). *PLoS ONE* | texto |
 | `weissbrod-2017` | L. Weissbrod et al. (2017). [Origins of house mice in ecological niches created by settled hunter-gatherers in the Levant 15,000 y ago](https://pmc.ncbi.nlm.nih.gov/articles/PMC5402403). *PNAS* | resumen, cita por confirmar |
 | `weide-2023` | A. Weide et al. (2023). [The Association of Arable Weeds with Modern Wild Cereal Habitats: Implications for Reconstructing the Origins of Plant Cultivation in the Levant](https://informahealthcare.com/doi/full/10.1080/14614103.2021.1882715). *Environmental Archaeology* | resumen |
 | `willcox-2012` | G. Willcox (2012). [Predomestic cultivation during the late Pleistocene and early Holocene in the northern Levant](https://cambridge.org/core/books/biodiversity-in-agriculture/predomestic-cultivation-during-the-late-pleistocene-and-early-holocene-in-the-northern-levant/64F1E19F69C452F09D649B8B408F745B). *Biodiversity in Agriculture* | resumen, cita por confirmar |

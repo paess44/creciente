@@ -1,4 +1,4 @@
-import { BIOMAS, type Epoca, type Ficha } from './tipos';
+import { BIOMAS, PARA, type Epoca, type Ficha } from './tipos';
 
 const CERTEZAS = ['demostrado', 'probable', 'hipotesis'];
 
@@ -15,7 +15,7 @@ export function validarEpoca(e: Epoca): string[] {
 
   const grupos: [string, Ficha[]][] = [
     ['bioma', e.biomas], ['flora', e.flora], ['roca', e.rocas], ['suelto', e.sueltos],
-    ['material', e.materiales], ['objeto', e.objetos], ['técnica', e.tecnicas], ['animal', e.animales],
+    ['material', e.materiales], ['objeto', e.objetos], ['técnica', e.tecnicas], ['animal', e.animales], ['pez', e.peces],
   ];
   for (const [tipo, fichas] of grupos) {
     const ids = new Set<string>();
@@ -68,10 +68,15 @@ export function validarEpoca(e: Epoca): string[] {
     if (a.caracter !== 'huye' && (!a.enfado || !a.dano)) errores.push(`animal ${a.id}: ataca sin daño o sin distancia`);
     for (const b of Object.keys(a.densidad)) if (!(BIOMAS as readonly string[]).includes(b)) errores.push(`animal ${a.id}: bioma desconocido ${b}`);
   }
+  for (const p of e.peces) {
+    if (!p.da.length || p.hondo[0] >= p.hondo[1]) errores.push(`pez ${p.id}: no da nada o no tiene dónde nadar`);
+    for (const d of p.da) if (!objetos.get(d.objeto)?.piezas[0].materiales.includes(d.material)) errores.push(`pez ${p.id}: ${d.objeto} no puede ser de ${d.material}`);
+  }
   for (const o of e.objetos) if (!o.sirve && !o.futura) errores.push(`objeto ${o.id}: no dice para qué sirve`);
   const edades = new Set(e.info.edades.map((x) => x.id));
   for (const t of e.tecnicas) {
     if (!edades.has(t.edad)) errores.push(`técnica ${t.id}: edad desconocida ${t.edad}`);
+    if (!PARA.includes(t.para)) errores.push(`técnica ${t.id}: no dice para qué es`);
     if (!t.resultado.objeto === !t.resultado.lugar) errores.push(`técnica ${t.id}: debe dar un objeto o un lugar`);
     for (const p of [...t.piezas, t.resultado]) if (p.objeto && !objetos.has(p.objeto)) errores.push(`técnica ${t.id}: objeto desconocido ${p.objeto}`);
     if (t.exige && !t.fallo) errores.push(`técnica ${t.id}: exige algo pero no explica el fallo`);
@@ -80,6 +85,7 @@ export function validarEpoca(e: Epoca): string[] {
   const tecnicas = new Set(e.tecnicas.map((t) => t.id));
   const ids = [...g.pasos, ...g.objetivos, g.principal].map((x) => x.id);
   if (new Set(ids).size < ids.length) errores.push('guía: id repetido');
+  for (const o of g.objetivos) if (!g.capitulos.some((c) => c.id === o.capitulo && !c.cerrado)) errores.push(`guía: ${o.id} no está en ningún capítulo abierto`);
   for (const t of [...g.pasos.flatMap((p) => p.tareas), ...g.objetivos.map((o) => o.tarea), ...g.principal.tareas]) {
     if (t.tecnica && !tecnicas.has(t.tecnica)) errores.push(`guía: técnica desconocida ${t.tecnica}`);
     if (t.objeto && !objetos.has(t.objeto)) errores.push(`guía: objeto desconocido ${t.objeto}`);

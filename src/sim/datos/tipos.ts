@@ -179,6 +179,20 @@ export interface AnimalDef extends Ficha {
   vuelve: number;
 }
 
+/** Un pez de río o de laguna. Medidas en metros. */
+export interface PezDef extends Ficha {
+  cientifico: string;
+  texto: string;
+  largo: [number, number];
+  lomo: string;
+  vientre: string;
+  /** Profundidad de agua en la que se mueve [mín, máx]. */
+  hondo: [number, number];
+  /** Cuántos van juntos. */
+  grupo: [number, number];
+  da: { objeto: string; material: string; min: number; max: number }[];
+}
+
 // ── Materiales, objetos e inventario (estructura; el sistema llega en fases 2 y 3) ──
 
 /** Propiedades físicas. Unidades en el nombre; `null` = desconocida o no aplicable. */
@@ -208,10 +222,11 @@ export interface MaterialDef extends Ficha {
 export type RolPieza = 'cabeza' | 'mango' | 'atadura' | 'adhesivo' | 'cuerpo';
 export type FormaObjeto =
   | 'piedra' | 'rama' | 'tronco' | 'haz' | 'fruto' | 'lasca' | 'cordel' | 'cuchillo' | 'hacha' | 'lanza' | 'cesta'
-  | 'carne' | 'asado' | 'piel' | 'hueso' | 'cuerno' | 'punzon' | 'taladro' | 'monton' | 'torta' | 'zurron' | 'odre' | 'capa';
+  | 'carne' | 'asado' | 'piel' | 'hueso' | 'cuerno' | 'punzon' | 'taladro' | 'monton' | 'torta' | 'zurron' | 'odre' | 'capa'
+  | 'pez' | 'anzuelo' | 'sedal';
 
 /** Lo que se monta en el suelo y se queda ahí. */
-export type TipoLugar = 'hoguera' | 'cama' | 'choza';
+export type TipoLugar = 'hoguera' | 'cama' | 'choza' | 'cesto' | 'hoyo';
 
 export interface ObjetoDef extends Ficha {
   /** Para qué sirve, en una frase. */
@@ -226,10 +241,12 @@ export interface ObjetoDef extends Ficha {
   uso?: Partial<Record<Uso, number>>;
   /** Golpes que aguanta con materiales normales. */
   vida?: number;
-  /** Aliento que da ahora mismo, y cuánto quita el hambre y cambia la salud. */
-  comestible?: { energia: number; texto: string; comida: number; salud?: number };
+  /** Aliento que da ahora mismo, cuánto quita el hambre y cambia la salud, y días que `aguanta` sin pasarse (sin él, no se pasa). */
+  comestible?: { energia: number; texto: string; comida: number; salud?: number; aguanta?: number };
   /** Se puede lanzar: alcance en metros y daño por punto de eficacia. */
   lanzable?: { alcance: number; dano: number };
+  /** Se echa al agua para pescar: metros de sedal. */
+  pesca?: { alcance: number };
   /** Lleva agua. El desgaste del objeto es lo que se ha bebido. */
   bebida?: { tragos: number; agua: number };
   /** Días que alimenta una hoguera. */
@@ -248,7 +265,7 @@ export interface ObjetoDef extends Ficha {
 export interface Objeto {
   def: string;
   piezas: { rol: RolPieza; material: string; masaKg: number }[];
-  /** 0 = nuevo, 1 = roto. */
+  /** 0 = nuevo, 1 = roto. En la comida, 1 = pasada. */
   desgaste: number;
 }
 
@@ -265,8 +282,13 @@ export interface Inventario {
 export type RolTecnica = RolPieza | 'percutor' | 'util';
 
 /** Una manera de transformar o montar cosas. */
+/** Para qué se quiere una técnica: así se ordena la hoja de fabricar. */
+export const PARA = ['herramientas', 'comida', 'llevar', 'campamento'] as const;
+export type Para = (typeof PARA)[number];
+
 export interface TecnicaDef extends Ficha {
   edad: string;
+  para: Para;
   verbo: string;
   piezas: { rol: RolTecnica; nombre: string; objeto: string; cuantos: number; conserva?: boolean }[];
   /** Condición física. Si no se cumple, el intento falla y enseña por qué. */
@@ -300,17 +322,23 @@ export interface TareaDef {
   tecnica?: string;
   /** Si no, el del paso. */
   icono?: string;
-  /** Comienzo de las claves del cuaderno que cuentan. */
+  /** Comienzo de las claves del cuaderno que cuentan; varias, separadas por «|». */
   clave?: string;
   senala?: 'andar' | 'mirar' | 'accion' | 'mochila';
   /** Por qué no se puede todavía. */
   luego?: string;
+  /** Dónde se hace, si no es en cualquier parte. */
+  donde?: 'agua';
 }
-export interface PasoDef { id: string; nombre: string; icono: string; tareas: TareaDef[] }
-export interface ObjetivoDef { id: string; nombre: string; icono: string; texto: string; tarea: TareaDef }
+export interface PasoDef { id: string; nombre: string; icono: string; texto: string; tareas: TareaDef[] }
+/** `haz` es la orden que se lee en pantalla; `texto`, para qué sirve. */
+export interface ObjetivoDef { id: string; capitulo: string; nombre: string; icono: string; haz: string; texto: string; tarea: TareaDef }
+export interface CapituloDef { id: string; nombre: string; icono: string; texto: string; cerrado?: boolean }
 /** Cómo se enseña el principio y qué se puede perseguir después. */
 export interface GuiaDef {
   pasos: PasoDef[];
+  /** Lo que viene después del primer día, por orden. */
+  capitulos: CapituloDef[];
   principal: { id: string; nombre: string; icono: string; texto: string; tareas: TareaDef[] };
   objetivos: ObjetivoDef[];
   pistas: Record<'agua' | 'comida' | 'fuego' | 'dormir' | 'objeto', string>;
@@ -330,5 +358,6 @@ export interface Epoca {
   objetos: ObjetoDef[];
   tecnicas: TecnicaDef[];
   animales: AnimalDef[];
+  peces: PezDef[];
   fuentes: Fuente[];
 }

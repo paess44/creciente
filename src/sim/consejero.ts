@@ -1,6 +1,6 @@
 import type { Epoca, GuiaDef, ObjetivoDef, PasoDef, TareaDef, TecnicaDef } from './datos/tipos';
 import type { Suceso } from './faena';
-import { BRASAS } from './lugares';
+import { BRASAS, LUGARES } from './lugares';
 import type { Exploracion } from './mapa';
 import type { Agua } from './mundo/generador';
 import type { Recursos } from './mundo/recursos';
@@ -19,7 +19,7 @@ export interface GuiaGuardada {
   cuenta: Record<string, number>;
   /** Pasos y objetivos ya celebrados. */
   hechos: string[];
-  /** Hasta tres objetivos que ha elegido el jugador. */
+  /** Lo que el jugador ha pedido hacer antes que lo que toca. */
   elegidos: string[];
   /** Hoguera lejana que se ve tras la primera noche. */
   humo: { x: number; z: number; visto: boolean } | null;
@@ -50,7 +50,7 @@ export interface Entorno {
   limite: number;
 }
 
-export const MAX_ELEGIDOS = 3;
+export const MAX_ELEGIDOS = 1;
 /** Hora del primer amanecer, en días. Hasta entonces nada mata. */
 export const PRIMER_ALBA = 1.27;
 const CADA = 0.4;
@@ -101,9 +101,9 @@ export class Consejero {
     const { taller, reloj, mochila } = this.w;
     if (t.tipo === 'humo') return this.g.humo?.visto ? 1 : 0;
     if (t.tipo === 'sabe') return taller.saber.hechas.includes(t.tecnica!) ? 1 : 0;
-    if (t.tipo === 'vistos') return Math.min(t.n, taller.saber.vistos.filter((v) => v.startsWith(t.clave!)).length);
+    if (t.tipo === 'vistos') { const c = t.clave!.split('|'); return Math.min(t.n, taller.saber.vistos.filter((v) => c.some((q) => v.startsWith(q))).length); }
     if (t.tipo === 'dias') return Math.min(t.n, Math.floor(reloj.dias));
-    if (t.tipo === 'comida') return Math.min(t.n, mochila.inv.carga.filter((o) => this.buena(o.def)).length);
+    if (t.tipo === 'comida') return Math.min(t.n, [...mochila.inv.carga, ...this.w.vida.lugares.lista.flatMap((l) => l.guarda ?? [])].filter((o) => this.buena(o.def)).length);
     if (t.tipo === 'gente') return 1;
     const n = Math.floor(this.g.cuenta[k!] ?? 0);
     // Lo que ya se lleva encima también vale.
@@ -126,7 +126,7 @@ export class Consejero {
     const e = this.g.elegidos;
     const i = e.indexOf(id);
     if (i >= 0) e.splice(i, 1);
-    else if (e.length < MAX_ELEGIDOS && !this.objetivoHecho(id)) e.push(id);
+    else if (!this.objetivoHecho(id)) e.splice(0, e.length, id);
     else return false;
     this.espera = 0;
     return true;
@@ -151,7 +151,7 @@ export class Consejero {
     const hacen = new Map<string, number>();
     for (const p of t.piezas) hacen.set(p.objeto, (hacen.get(p.objeto) ?? 0) + p.cuantos);
     return [...hacen].map(([objeto, n]) => ({
-      objeto, hacen: n, hay: this.w.mochila.inv.carga.filter((o) => o.def === objeto).length, con: this.epoca.tecnicas.find((q) => q.resultado.objeto === objeto),
+      objeto, hacen: n, hay: this.w.mochila.disponible.filter((o) => o.def === objeto).length, con: this.epoca.tecnicas.find((q) => q.resultado.objeto === objeto),
     }));
   }
   tecnica(id: string): TecnicaDef {
@@ -186,7 +186,7 @@ export class Consejero {
       }
       if (def.pasos.every((p) => g.hechos.includes(p.id))) {
         g.primerDia = false;
-        if (g.activa) this.emitir({ tipo: 'guia', que: 'fin', texto: 'Ya sabes lo básico. Ahora decides tú.' });
+        if (g.activa) this.emitir({ tipo: 'guia', que: 'fin', texto: 'Ya sabes lo básico. A partir de aquí, a tu aire: la guía te propone qué sigue.' });
       }
     }
     for (const o of [...def.objetivos, def.principal]) if (!g.hechos.includes(o.id) && this.cumplido(o)) {
@@ -205,6 +205,8 @@ export class Consejero {
       if (!g.primerDia || w.reloj.dias < PRIMER_ALBA - 0.03) return;
       const s = this.sitioHumo();
       g.humo = { ...s, visto: false };
+      // Si se ha pasado la noche en vela, ese paso ya no toca: amanece y se sigue.
+      this.sumar('dormir');
       const l = w.vida.lugares.poner('hoguera', s.x, w.gen.altura(s.x, s.z), s.z, 0);
       l.hasta = w.reloj.dias + 3;
       this.emitir({ tipo: 'guia', que: 'humo', texto: 'Humo a lo lejos. Alguien ha encendido un fuego.' });
@@ -277,7 +279,7 @@ export class Consejero {
     if (vida.esNoche) {
       if (vida.puedeDormir()) return { id: 'sueno', icono: 'dormir', urgente: true, texto: 'Es de noche. Aquí puedes dormir', senala: 'accion' };
       const s = this.cerca('dormir', () => this.masCerca([
-        ...vida.lugares.lista.filter((l) => l.tipo !== 'hoguera' || vida.lugares.arde(l)),
+        ...vida.lugares.lista.filter((l) => l.tipo === 'cama' || l.tipo === 'choza' || (l.tipo === 'hoguera' && vida.lugares.arde(l))),
         ...this.epoca.mundo.hitos.filter((h) => h.tipo === 'cueva' && taller.saber.vistos.includes(`hito:${h.id}`)),
       ], 260));
       return s ? { id: 'sueno', icono: 'dormir', urgente: true, texto: 'Es de noche. Ve a dormir a cubierto', destino: s } : encender('sueno', 'Es de noche.', p.dormir);
@@ -320,7 +322,12 @@ export class Consejero {
   }
 
   // ── Lo siguiente ──
-  /** El primer día, con todo hecho y horas de luz por delante, ya se pueden elegir objetivos. */
+  /** Lo que toca ahora después del primer día: lo pedido o, si no, lo primero sin hacer del primer capítulo abierto. */
+  get objetivo(): ObjetivoDef | undefined {
+    const { g, def } = this;
+    return def.objetivos.find((o) => g.elegidos.includes(o.id)) ?? def.capitulos.flatMap((c) => def.objetivos.filter((o) => o.capitulo === c.id)).find((o) => !this.objetivoHecho(o.id));
+  }
+  /** El primer día, con todo hecho y horas de luz por delante, se sigue con lo de después. */
   get libre(): boolean {
     const { g, def, w } = this;
     return g.primerDia && w.reloj.fraccion > 0.25 && w.reloj.hora < 16.5 && def.pasos.every((p) => this.pasoHecho(p) || p.tareas[0].tipo === 'dormir' || p.tareas[0].tipo === 'humo');
@@ -328,7 +335,7 @@ export class Consejero {
 
   private siguiente(): Consejo | null {
     const { g, def } = this;
-    const { taller, reloj } = this.w;
+    const { reloj } = this.w;
     if (g.primerDia) {
       const quedan = def.pasos.filter((p) => !this.pasoHecho(p) && !(p.tareas[0].tipo === 'humo' && !g.humo));
       // Si cae la tarde, lo primero es el fuego.
@@ -337,17 +344,17 @@ export class Consejero {
       if (p && !(this.libre && p.tareas[0].tipo === 'dormir')) return this.dePaso(p);
       if (!p) return null;
     }
-    for (const id of g.elegidos) {
-      const o = def.objetivos.find((q) => q.id === id);
-      if (!o) continue;
-      if (o.tarea.tipo !== 'sabe') {
-        return { id: `objetivo:${id}`, icono: o.icono, urgente: false, objetivo: id, texto: o.tarea.n > 1 ? `${o.nombre} (${this.lleva(o.tarea)} de ${o.tarea.n})` : o.nombre };
-      }
-      const t = this.tecnica(o.tarea.tecnica!);
-      const lista = taller.alcanza(t, taller.sugerir(t)) && !this.w.vida.faltaLugar(t);
-      return { id: `objetivo:${id}`, icono: o.icono, urgente: false, objetivo: id, texto: lista ? 'Tienes lo necesario para probar algo' : t.pista, senala: lista ? 'mochila' : undefined, tecnica: lista ? t.id : undefined };
+    const o = this.objetivo;
+    if (!o) return null;
+    const { tarea: t } = o;
+    const base = { id: `objetivo:${o.id}`, icono: o.icono, urgente: false, objetivo: o.id };
+    if (t.tipo === 'sabe') return this.haciendo(base, o.haz, this.tecnica(t.tecnica!));
+    const texto = t.n > 1 ? `${o.haz} (${this.lleva(t)} de ${t.n})` : o.haz;
+    if (t.donde === 'agua') {
+      const a = this.cerca('agua', () => this.agua());
+      return { ...base, texto, destino: a && Math.hypot(a.x - this.w.personaje.e.x, a.z - this.w.personaje.e.z) > 6 ? a : undefined };
     }
-    return def.objetivos.some((o) => !this.objetivoHecho(o.id)) ? { id: 'elegir', icono: 'campamento', urgente: false, texto: g.primerDia ? 'Queda tiempo hasta la noche. Elige qué quieres conseguir' : 'Elige qué quieres conseguir' } : null;
+    return { ...base, texto };
   }
 
   private dePaso(p: PasoDef): Consejo {
@@ -371,7 +378,7 @@ export class Consejero {
   }
 
   /** Manda a fabricar algo o, si se ha gastado lo recogido, dice qué falta y dónde hay. */
-  private haciendo(base: Pick<Consejo, 'id' | 'icono' | 'urgente'>, texto: string, t: TecnicaDef): Consejo {
+  private haciendo(base: Pick<Consejo, 'id' | 'icono' | 'urgente' | 'objetivo'>, texto: string, t: TecnicaDef): Consejo {
     const { taller } = this.w;
     const que = this.primera(t);
     // Un intento fallido enseña que no vale cualquier material: se busca otro.
@@ -381,11 +388,29 @@ export class Consejero {
       const c = this.cerca(`otra:${x.objeto}`, () => this.fuente((o, m) => o === x.objeto && taller.cumple(que, this.w.mochila.cat.simple(o, m))));
       return { ...base, texto: `Esa ${nombreDe(x.objeto)} no servía. Prueba con otra distinta${c ? '' : `. ${this.def.pistas.objeto}`}`, tecnica: que.id, ...(c ? this.hasta(c) : {}) };
     }
+    if (que.cerca && taller.alcanza(que, taller.sugerir(que)) && this.w.vida.faltaLugar(que)) {
+      const l = this.masCerca(this.w.vida.lugares.lista.filter((q) => q.tipo === que.cerca && (q.tipo !== 'hoguera' || this.w.vida.lugares.arde(q))));
+      return l ? { ...base, texto: `${texto}. Acércate al fuego`, tecnica: que.id, destino: l } : this.haciendo(base, `${texto}. ${this.def.pistas.fuego}`, this.epoca.tecnicas.find((q) => q.resultado.lugar === que.cerca)!);
+    }
     if (taller.alcanza(que, taller.sugerir(que))) return { ...base, texto, tecnica: que.id, senala: 'mochila' };
     const falta = this.piezas(que).find((x) => x.hay < x.hacen);
     if (!falta) return { ...base, texto, tecnica: que.id };
+    const base2 = { ...base, tecnica: que.id };
+    const dice = `${texto}. Falta ${nombreDe(falta.objeto)}: ${falta.hay} de ${falta.hacen}`;
+    // Quizá ya se tiene, pero en el campamento.
+    const caja = this.w.vida.lugares.lista.find((l) => l.guarda?.some((o) => o.def === falta.objeto) && !this.w.mochila.aMano.includes(l.guarda));
+    if (caja) return { ...base2, texto: `${dice}. Tienes en el ${LUGARES[caja.tipo].nombre.toLowerCase()}`, destino: caja };
     const c = this.cerca(`objeto:${falta.objeto}`, () => this.fuente((o) => o === falta.objeto));
-    return { ...base, texto: `${texto}. Falta ${nombreDe(falta.objeto)}: ${falta.hay} de ${falta.hacen}`, tecnica: que.id, ...(c ? this.hasta(c) : {}) };
+    return { ...base2, texto: c ? dice : dice + this.comoSale(falta.objeto), ...(c ? this.hasta(c) : {}) };
+  }
+
+  /** Cuando no hay ninguno a la vista, de dónde se saca. */
+  private comoSale(objeto: string): string {
+    const e = this.epoca;
+    if (e.animales.some((a) => a.da.some((d) => d.objeto === objeto))) return '. Sale de cazar';
+    const x = [...e.sueltos, ...e.flora, ...e.rocas].find((q) => q.aprovechar?.some((a) => !a.uso && a.da.some((d) => d.objeto === objeto)))
+      ?? [...e.flora, ...e.rocas].find((q) => q.aprovechar?.some((a) => a.da.some((d) => d.objeto === objeto)));
+    return x ? `. ${this.def.pistas.objeto}` : '';
   }
 
   // ── Dónde está lo que hace falta ──

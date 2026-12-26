@@ -275,7 +275,7 @@ describe('guía', () => {
   });
   test('las categorías colocan cada cosa donde se espera', () => {
     const c = (id: string) => g.categoria(cat.objetos.get(id)!);
-    expect([c('hacha'), c('lasca'), c('punzon'), c('taladro')]).toEqual(Array(4).fill('herramientas'));
+    expect([c('hacha'), c('lasca'), c('punzon'), c('taladro'), c('sedal')]).toEqual(Array(5).fill('herramientas'));
     expect([c('piedra'), c('rama'), c('piel'), c('hueso'), c('cuerno')]).toEqual(Array(5).fill('materiales'));
     expect([c('torta'), c('carne')]).toEqual(['comida', 'comida']);
     expect([c('cesta'), c('odre'), c('capa')]).toEqual(Array(3).fill('llevar'));

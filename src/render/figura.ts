@@ -2,7 +2,7 @@ import {
   Bone, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, DoubleSide, IcosahedronGeometry, LatheGeometry, Matrix4,
   Mesh, MeshLambertMaterial, Object3D, Skeleton, SkinnedMesh, SphereGeometry, Vector2, Vector3,
 } from 'three';
-import type { GestoTipo } from '../sim/faena';
+import { COMPAS, type Gesto } from '../sim/faena';
 import type { Personaje } from '../sim/personaje/personaje';
 import { acercar, limitar, mezclar } from '../sim/nucleo/mates';
 
@@ -51,6 +51,7 @@ export class Figura {
   private cuerpo = new Object3D();
   private util = new Mesh(new BufferGeometry(), new MeshLambertMaterial({ vertexColors: true }));
   private hueco = new Object3D();
+  private otra = new Mesh(new BufferGeometry(), new MeshLambertMaterial({ vertexColors: true }));
   private llevaAlgo = false;
   private capa: Mesh;
   private dolor = 0;
@@ -175,6 +176,10 @@ export class Figura {
     this.util.castShadow = true;
     this.hueco.add(this.util);
     this.h.manoD.add(this.hueco);
+    this.otra.position.set(0.01, -0.17, 0.07);
+    this.otra.rotation.x = 1.3;
+    this.otra.visible = false;
+    this.h.manoI.add(this.otra);
     // Capa de piel: media campana abierta por delante, colgada de los hombros.
     const falda = new LatheGeometry([[0.36, 0.2], [0.345, 0.32], [0.3, 0.55], [0.245, 0.74], [0.13, 0.86]].map(([q, h]) => new Vector2(q, h)), 12, Math.PI * 0.32, Math.PI * 1.36);
     falda.translate(0, -HUESOS.torso[2], -0.02);
@@ -203,7 +208,16 @@ export class Figura {
     this.hueco.rotation.x = derecho ? 0.1 : 1.05;
   }
 
-  actualizar(p: Personaje, x: number, y: number, z: number, rumbo: number, dt: number, gesto: { tipo: GestoTipo; t: number } | null = null): void {
+  /** Lo que se trabaja con la otra mano. */
+  sostener(g: BufferGeometry | null): void {
+    this.otra.visible = !!g;
+    if (g) this.otra.geometry = g;
+  }
+  posicionMano(v: Vector3): Vector3 {
+    return this.hueco.getWorldPosition(v);
+  }
+
+  actualizar(p: Personaje, x: number, y: number, z: number, rumbo: number, dt: number, gesto: Gesto | null = null): void {
     const e = p.e;
     const v = Math.hypot(e.vx, e.vz);
     this.velocidad = acercar(this.velocidad, v, 12, dt);
@@ -387,6 +401,54 @@ export class Figura {
         pon('brazoD', -1.5 * k, 0.25 * k);
         pon('manoD', -1.6 * k);
         pon('cabeza', 0.1 + Math.sin(t * 38) * 0.09 * k);
+      } else if (gesto.labor) {
+        // En cuclillas, con lo que se trabaja delante. El golpe cae justo con el sonido.
+        const q = ((t * gesto.dura) / COMPAS) % 1;
+        const cae = q < 0.7 ? Math.sin((q / 0.7) * Math.PI * 0.5) : 1 - ((q - 0.7) / 0.3) ** 2;
+        const vai = Math.sin(q * Math.PI * 2);
+        const { labor } = gesto;
+        const abajo = labor === 'asar' ? 0 : 1;
+        f[C] = -0.19 * abajo;
+        pon('musloI', -1.55 * abajo, 0.32 * abajo);
+        pon('musloD', -1.35 * abajo, -0.32 * abajo);
+        pon('pieI', 2.0 * abajo);
+        pon('pieD', 1.9 * abajo);
+        pon('cabeza', 0.24, vai * 0.03);
+        pon('torso', 0.24);
+        pon('brazoI', -0.95, -0.22);
+        pon('manoI', -0.75);
+        if (labor === 'picar') {
+          pon('brazoD', -1.0 - 1.05 * cae, 0.12);
+          pon('manoD', -0.55 - 0.5 * cae);
+          estira += 0.05 * cae;
+        } else if (labor === 'raspar') {
+          pon('brazoD', -1.0 + 0.34 * vai, 0.25);
+          pon('manoD', -0.65 - 0.3 * vai);
+          pon('torso', 0.28 + 0.07 * vai);
+        } else if (labor === 'frotar') {
+          const r = Math.sin(t * gesto.dura * 24);
+          pon('torso', 0.55);
+          pon('brazoI', -0.95 + r * 0.24, -0.3);
+          pon('brazoD', -0.95 - r * 0.24, 0.3);
+          pon('manoI', -0.35);
+          pon('manoD', -0.35);
+        } else if (labor === 'montar') {
+          pon('torso', 0.55 + 0.16 * vai);
+          pon('brazoI', -1.15 + 0.45 * vai, 0.1);
+          pon('brazoD', -1.15 - 0.45 * vai, -0.1);
+          pon('manoI', -0.35);
+          pon('manoD', -0.35);
+        } else if (labor === 'asar') {
+          pon('torso', 0.3);
+          pon('brazoI', 0.1, 0.2);
+          pon('manoI', -0.3);
+          pon('brazoD', -1.15 + 0.06 * vai, 0.05);
+          pon('manoD', -0.1, vai * 0.5);
+        } else {
+          pon('brazoD', -1.05 + 0.1 * vai, 0.28 + 0.22 * vai);
+          pon('manoD', -0.75 + 0.35 * Math.cos(q * Math.PI * 2));
+          pon('manoI', -0.75 - 0.2 * vai);
+        }
       } else {
         const s = Math.sin(t * 34);
         pon('brazoI', -1.0, -0.15);

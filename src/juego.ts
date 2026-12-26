@@ -6,6 +6,8 @@ import type { Partida } from './guardado/partida';
 import { VERSION } from './guardado/partida';
 import { inventarioVacio } from './sim/datos/inventario';
 import type { Epoca, Objeto, TecnicaDef } from './sim/datos/tipos';
+import type { Lugar } from './sim/lugares';
+import { envejecer } from './sim/objetos/comida';
 import { cuerpoSano } from './sim/cuerpo';
 import { Consejero, guiaNueva, PRIMER_ALBA } from './sim/consejero';
 import { Guia } from './sim/guia';
@@ -14,8 +16,8 @@ import { Vida } from './sim/vida';
 import { Faena, type Accion, type Opcion, type Suceso } from './sim/faena';
 import { Exploracion, mapaVacio } from './sim/mapa';
 import { Recursos } from './sim/mundo/recursos';
-import { Catalogo, Mochila } from './sim/objetos/mochila';
-import { Taller, saberVacio, type Eleccion, type Resultado } from './sim/objetos/taller';
+import { Catalogo, claveDe, Mochila } from './sim/objetos/mochila';
+import { duraDe, laborDe, Taller, saberVacio, type Eleccion, type Resultado } from './sim/objetos/taller';
 import { Generador } from './sim/mundo/generador';
 import { SueloVisible } from './sim/mundo/malla';
 import { MundoSolido } from './sim/mundo/obstaculos';
@@ -30,6 +32,7 @@ import { U } from './render/comunes';
 import { FaunaRender } from './render/fauna';
 import { Figura } from './render/figura';
 import { Humo } from './render/humo';
+import { PecesRender } from './render/peces';
 import { LugaresRender } from './render/lugares';
 import { Efectos, SueltosRender, Vitrina } from './render/objetos';
 import { Nubes } from './render/nubes';
@@ -40,6 +43,9 @@ import { Cuadrilla } from './trabajador/cuadrilla';
 import type { Opciones } from './ui/opciones';
 
 const PASO = 1 / 60;
+
+/** Lo que se está fabricando ahora mismo. */
+export interface Obra { t: TecnicaDef; veces: number; hechas: number; rumbo: number; lugar?: Lugar; izquierda: Objeto | null; derecha: Objeto | null }
 
 /** Une simulación y render. Vive mientras dura una partida. */
 export class Juego {
@@ -64,6 +70,7 @@ export class Juego {
   /** Cuánto se aparta la imagen a un lado para dejar sitio a un panel (−1 a 1). */
   aparte = 0;
   segundosJugados = 0;
+  obra: Obra | null = null;
   pausado = true;
   velocidadTiempo = 1;
   /** Progreso de la primera carga, de 0 a 1. */
@@ -85,14 +92,20 @@ export class Juego {
   private faunaR: FaunaRender;
   private lugaresR: LugaresRender;
   private humo = new Humo();
+  private pecesR: PecesRender;
+  private diaComida: number;
   private enMano: string | null | undefined;
   private aparta = 0;
+  private finObra = 0;
+  /** Quien pide menos movimiento en su móvil no quiere que la cámara dé vueltas. */
+  private quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private proximaMirada = 0;
   private mancha: Mesh;
   private acumulado = 0;
   private previa = { x: 0, y: 0, z: 0, rumbo: 0 };
   private ultimaRevision = -1;
   private cuadro = 0;
+  private punta = new Vector3();
   private faltaInicial = 0;
   private hayAgua = false;
   private limite: number;
@@ -127,6 +140,8 @@ export class Juego {
     this.faena = new Faena(this.personaje, this.recursos, this.mochila, this.taller, (partida?.sueltos ?? []).filter((q) => conocido(q.o)),
       (x, z, y) => this.solido.apoyo(x, z, y), Math.random, (s) => this.suceso(s));
     const lugares = partida?.lugares ?? [];
+    for (const l of lugares) if (l.guarda) l.guarda = l.guarda.filter(conocido);
+    this.diaComida = this.reloj.dias;
     this.vida = new Vida(this.epoca, semilla, this.personaje, this.solido, this.reloj, this.mochila, this.taller, (x, z) => this.gen.biomaDominante(x, z), this.limite,
       { cuerpo: partida?.cuerpo ?? cuerpoSano(), cazados: partida?.cazados ?? {}, lugares, refugio: partida?.refugio ?? null }, Math.random, (s) => this.suceso(s));
     this.faena.extras = () => this.vida.acciones(this.faena);
@@ -139,6 +154,7 @@ export class Juego {
     this.taller.alHacer = (t) => this.consejero.hizo(t);
     this.faunaR = new FaunaRender(this.epoca.animales);
     this.lugaresR = new LugaresRender(this.vitrina);
+    this.pecesR = new PecesRender(this.epoca.peces);
     for (const o of inv.carga) for (const p of o.piezas) this.taller.visto(`material:${p.material}`);
     if (partida) Object.assign(this.camara, partida.camara);
     else this.camara.yaw = i.rumbo;
@@ -152,7 +168,7 @@ export class Juego {
     this.cielo = new Cielo(this.escena, this.epoca.info.tiempo.latitud);
     this.mancha = new Mesh(new CircleGeometry(0.42, 14), new MeshBasicMaterial({ color: '#1a1408', transparent: true, opacity: 0.34, depthWrite: false }));
     this.mancha.renderOrder = 1;
-    this.escena.add(this.terreno.grupo, this.agua.grupo, this.vegetacion.grupo, this.nubes.malla, this.figura.raiz, this.mancha, this.sueltosR.malla, this.efectos.grupo, this.faunaR.grupo, this.lugaresR.grupo, this.humo.grupo);
+    this.escena.add(this.terreno.grupo, this.agua.grupo, this.vegetacion.grupo, this.nubes.malla, this.figura.raiz, this.mancha, this.sueltosR.malla, this.efectos.grupo, this.faunaR.grupo, this.lugaresR.grupo, this.pecesR.grupo, this.humo.grupo);
     this.cuadrilla.encargar({ tipo: 'agua' }, (e) => {
       if (e.tipo === 'agua') this.agua.poner(e.laminas);
       this.hayAgua = true;
@@ -199,6 +215,13 @@ export class Juego {
     if (s.tipo === 'golpe') this.efectos.golpe(s.x, s.y, s.z, s.color);
     else if (s.tipo === 'cae') this.efectos.caer(s.blanco, s.blanco.elemento, s.rumbo);
     else if (s.tipo === 'come') this.vida.cuerpo.comer(this.catalogo.objetos.get(s.objeto.def)!.comestible!);
+    else if (s.tipo === 'quema') { this.figura.doler(); this.efectos.golpe(s.x, s.y, s.z, '#ff9a3a', 12, 0.7); }
+    else if (s.tipo === 'pesca') { if (s.que !== 'pica') this.efectos.golpe(s.x, s.y + 0.1, s.z, '#d8eef0', s.que === 'echa' ? 5 : 10, s.que === 'saca' ? 0.2 : 0); }
+    else if (s.tipo === 'labor') {
+      if (s.labor === 'picar') this.efectos.golpe(s.x, s.y, s.z, '#cfc6b8', 3, 0.06);
+      else if (s.labor === 'montar') this.efectos.golpe(s.x, s.y, s.z, '#a08a5c', 3, 0);
+      else if (s.labor === 'frotar') this.efectos.golpe(s.x, s.y - 0.3, s.z, '#8a8078', 2, 0);
+    }
     else if (s.tipo === 'falla') this.efectos.golpe(s.x, s.y + 0.1, s.z, '#a08a5c', 4, 0);
     else if (s.tipo === 'animal') {
       const a = s.animal;
@@ -241,22 +264,62 @@ export class Juego {
     }
   }
 
-  fabricar(t: TecnicaDef, e: Eleccion, alAcabar: (r: Resultado) => void): void {
-    if (this.faena.ocupado || !this.taller.alcanza(t, e)) return;
+  /** Se pone a trabajar delante de todos. `veces`: cuántas seguidas. Si se echa a andar, se deja y no se gasta nada. */
+  fabricar(t: TecnicaDef, e: Eleccion, alAcabar: (r: Resultado) => void, veces = 1, hechas = 0): boolean {
+    if (this.faena.ocupado || !this.taller.alcanza(t, e)) return false;
     const lejos = this.vida.faltaLugar(t);
-    if (lejos) { this.alSuceso({ tipo: 'aviso', texto: `Para esto tienes que estar junto a una ${lejos}.` }); return; }
-    if (t.resultado.lugar && !this.vida.sitio()) {
-      this.alSuceso({ tipo: 'aviso', texto: `Aquí no hay sitio para una ${LUGARES[t.resultado.lugar].nombre.toLowerCase()}. Busca suelo llano y seco.` });
-      return;
+    if (lejos) { this.alSuceso({ tipo: 'aviso', texto: `Para esto tienes que estar junto a una ${lejos}.` }); return false; }
+    const tipo = t.resultado.lugar;
+    const sitio = tipo && this.vida.sitio();
+    if (tipo && this.vida.lugares.lleno(tipo)) {
+      this.alSuceso({ tipo: 'aviso', texto: `Ya tienes ${LUGARES[tipo].max}. No hace falta otro.` });
+      return false;
     }
+    if (tipo && !sitio) {
+      this.alSuceso({ tipo: 'aviso', texto: 'Aquí no hay sitio. Busca suelo llano y seco.' });
+      return false;
+    }
+    const yo = this.personaje.e;
+    const fuego = t.cerca && this.vida.lugares.cerca(t.cerca, yo.x, yo.z, 3.4, yo.y);
+    const labor = laborDe(t, this.epoca);
+    // Lo que se ve en las manos: a la izquierda lo que se trabaja, a la derecha con qué.
+    const cosa = (k?: string) => (k ? this.mochila.disponible.find((o) => claveDe(o) === k) ?? null : null);
+    const roles = t.piezas.map((p) => cosa(e[p.rol]));
+    const util = t.piezas.findIndex((p) => p.rol === 'percutor' || p.rol === 'util');
+    this.obra = {
+      t, veces, hechas, rumbo: sitio || fuego ? Math.atan2((sitio || fuego!).x - yo.x, (sitio || fuego!).z - yo.z) : yo.rumbo, izquierda: labor === 'asar' || labor === 'montar' ? null : roles[0], derecha: roles[util > 0 ? util : labor === 'asar' || labor === 'montar' || roles.length === 1 ? 0 : 1],
+      ...(sitio ? { lugar: { tipo: tipo!, ...sitio, giro: Math.atan2(yo.x - sitio.x, yo.z - sitio.z), hasta: 0 } } : {}),
+    };
     this.faena.fabricar(() => {
       this.faena.parar();
+      this.obra = null;
       const r = this.taller.intentar(t, e, !this.vida.faltaLugar(t));
       if (!r) return;
       if (r.objetos.length) this.faena.recibir(r.objetos);
-      if (r.lugar) this.vida.montar(r.lugar);
+      if (r.lugar) this.vida.montar(r.lugar, sitio || undefined);
+      // El lío de otra vuelta empieza con lo que haya: lo elegido puede haberse acabado.
+      if (r.bien && hechas + 1 < veces && this.fabricar(t, this.taller.sugerir(t), alAcabar, veces, hechas + 1)) return;
       alAcabar(r);
-    });
+    }, { dura: duraDe(t) * (veces > 1 ? 0.65 : 1), labor, hacia: sitio || fuego || undefined });
+    return true;
+  }
+
+  /** Avance de lo que se está fabricando, de 0 a 1, contando todas las vueltas. */
+  get avanceObra(): number {
+    return this.obra ? (this.obra.hechas + Math.min(1, this.faena.gesto?.t ?? 0)) / this.obra.veces : 0;
+  }
+
+  /** La comida se va pasando: al aire, deprisa; guardada, despacio. */
+  private pasarComida(): void {
+    const dias = this.reloj.dias - this.diaComida;
+    if (dias <= 0) return;
+    this.diaComida = this.reloj.dias;
+    const { inv } = this.mochila;
+    const fuera = envejecer(inv.carga, dias, 1, this.catalogo);
+    for (const o of fuera) this.mochila.sacar(claveDe(o), 0);
+    for (const l of this.vida.lugares.lista) if (l.guarda) fuera.push(...envejecer(l.guarda, dias, LUGARES[l.tipo].guarda!.ritmo, this.catalogo));
+    for (let i = this.faena.sueltos.length - 1; i >= 0; i--) if (envejecer([this.faena.sueltos[i].o], dias, 1.3, this.catalogo).length) this.faena.sueltos.splice(i, 1);
+    if (fuera.length) this.alSuceso({ tipo: 'pasada', objetos: fuera });
   }
 
   /** Duerme hasta el amanecer. La interfaz pone el fundido. */
@@ -280,10 +343,12 @@ export class Juego {
     this.mapa.ver(e.x, e.z, 150 + limitar(e.y * 1.1, 0, 380));
     this.recursos.refrescar(e.x, e.z);
     this.vida.lugares.limpiar();
+    this.pasarComida();
     // Lo que se ha tenido cerca pasa al cuaderno.
     const apuntes: string[] = [];
     const nuevo = (clave: string, nombre: string) => { if (this.taller.visto(clave)) apuntes.push(nombre); };
     for (const a of this.vida.fauna.vivos) if (Math.hypot(a.x - e.x, a.z - e.z) < 34) nuevo(`animal:${a.def.id}`, a.def.nombre);
+    for (const p of this.vida.peces.vivos) if (Math.hypot(p.x - e.x, p.z - e.z) < 6) nuevo(`pez:${p.def.id}`, p.def.nombre);
     for (const b of this.recursos.alAlcance(e.x, e.y, e.z, 2.5)) if ('cientifico' in b.elemento) nuevo(`planta:${b.elemento.id}`, b.elemento.nombre);
     if (apuntes.length) this.alSuceso({ tipo: 'apunta', nombre: apuntes[0] + (apuntes.length > 1 ? ` y ${apuntes.length - 1} más` : '') });
     for (const h of this.epoca.mundo.hitos) {
@@ -321,12 +386,23 @@ export class Juego {
         saltar: entrada.tomarSalto(),
       };
       if (entrada.fuerza > 0.05) this.camara.oteando = false;
+      // Al trabajar se le ve de cara; se queda así mientras siga abierto el panel y vuelve en cuanto se mueve.
+      const cam = this.camara;
+      if (this.obra) { if (!this.quieta) cam.obra = this.obra.rumbo; this.finObra = 1.4; }
+      else if (cam.obra !== null) {
+        this.finObra -= dt;
+        if (entrada.fuerza > 0.05 || giro > 0.002 || (!this.aparte && this.finObra < 0)) cam.obra = null;
+      }
       this.acumulado = Math.min(this.acumulado + dt, PASO * 6);
       while (this.acumulado >= PASO) {
         this.recordar();
         this.personaje.paso(orden, PASO);
         this.faena.paso(PASO, entrada.fuerza > 0.05 || orden.saltar);
         this.vida.paso(PASO);
+        if (this.obra && !this.faena.ocupado) {
+          this.obra = null;
+          this.alSuceso({ tipo: 'aviso', texto: 'Lo dejas a medias. No se ha gastado nada.' });
+        }
         orden.saltar = false;
         this.acumulado -= PASO;
       }
@@ -368,10 +444,10 @@ export class Juego {
     }
     const tiembla = this.efectos.sacude ** 2 * 0.06;
     this.lente.position.set(k.ox + (Math.random() - 0.5) * tiembla, k.oy + (Math.random() - 0.5) * tiembla, k.oz);
-    const cp = Math.cos(k.pitch);
+    const cp = Math.cos(k.miraPitch);
     this.lente.up.set(0, 1, 0);
     // Se mira en la dirección de la cámara, no al personaje: así el recorte de distancia no la inclina.
-    this.lente.lookAt(k.ox + Math.sin(k.yaw) * cp, k.oy - Math.sin(k.pitch), k.oz + Math.cos(k.yaw) * cp);
+    this.lente.lookAt(k.ox + Math.sin(k.miraYaw) * cp, k.oy - Math.sin(k.miraPitch), k.oz + Math.cos(k.miraYaw) * cp);
     this.lente.updateMatrixWorld();
 
     U.uTiempo.value = (U.uTiempo.value + dt) % 3600;
@@ -390,9 +466,13 @@ export class Juego {
     this.cielo.actualizar(this.reloj, x, y, z);
     if (this.cuadro % 20 === 1) this.nubes.actualizar(this.reloj.dias);
     const mano = this.mochila.inv.mano;
-    if (mano !== this.enMano) {
-      this.enMano = mano;
-      const o = this.mochila.enMano;
+    const der = this.obra ? this.obra.derecha : this.mochila.enMano;
+    const izq = this.obra?.izquierda ?? null;
+    const firma = this.obra ? `obra ${der && claveDe(der)} ${izq && claveDe(izq)}` : mano;
+    if (firma !== this.enMano) {
+      this.enMano = firma;
+      const o = der;
+      this.figura.sostener(izq && this.vitrina.de(izq));
       this.figura.empunar(o && this.vitrina.de(o), !!o && this.catalogo.objetos.get(o.def)!.forma === 'lanza');
     }
     this.figura.actualizar(this.personaje, x, y, z, e.rumbo, this.pausado ? 0 : dt, this.faena.gesto);
@@ -401,6 +481,8 @@ export class Juego {
     this.lugaresR.actualizar(this.vida.lugares, x, z, U.uTiempo.value, limitar(0.5 - direccionSol(this.reloj)[1] * 2, 0, 1));
     this.humo.actualizar(this.consejero.g.humo, (a, b) => this.gen.altura(a, b), U.uTiempo.value, limitar(direccionSol(this.reloj)[1] * 2 + 0.5, 0.25, 1), x, z);
     this.lugaresR.volar(this.vida.proyectiles);
+    this.lugaresR.levantar(this.obra?.lugar ?? null, this.avanceObra);
+    this.pecesR.actualizar(this.vida.peces.vivos, this.vida.sedal, this.vida.entrePasos, U.uTiempo.value, this.figura.posicionMano(this.punta));
     this.sueltosR.actualizar(this.faena.sueltos);
     this.efectos.actualizar(this.pausado ? 0 : dt);
     this.efectos.senalar(this.pausado || k.oteando || this.aparte ? null : this.dondeSenalar(), U.uTiempo.value);
@@ -503,7 +585,7 @@ export class Juego {
       `parcelas ${this.terreno.visibles} (faltan ${this.terreno.faltan}) · plantas ${this.vegetacion.ejemplares} (faltan ${this.vegetacion.faltan})`,
       `x ${e.x.toFixed(0)}  z ${e.z.toFixed(0)}  alt ${e.y.toFixed(1)} · ${this.gen.biomaDominante(e.x, e.z)}`,
       `${e.modo} · ${Math.hypot(e.vx, e.vz).toFixed(1)} m/s · pend ${((Math.atan(this.personaje.pendiente) * 180) / Math.PI).toFixed(0)}° · energía ${e.energia.toFixed(0)}`,
-      `animales ${this.vida.fauna.vivos.length} · aire ${this.vida.aire.toFixed(0)} °C, abrigo +${this.vida.abrigo.toFixed(0)}`,
+      `animales ${this.vida.fauna.vivos.length} · peces ${this.vida.peces.vivos.length} · aire ${this.vida.aire.toFixed(0)} °C, abrigo +${this.vida.abrigo.toFixed(0)}`,
       `semilla ${this.gen.semilla}`,
     ].join('\n');
   }
@@ -518,6 +600,7 @@ export class Juego {
     this.efectos.liberar();
     this.faunaR.liberar();
     this.lugaresR.liberar();
+    this.pecesR.liberar();
     this.humo.liberar();
   }
 }

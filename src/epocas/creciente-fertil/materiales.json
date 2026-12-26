@@ -771,5 +771,62 @@
       "region": "Próximo Oriente",
       "certeza": "demostrado"
     }
+  },
+  {
+    "id": "pescado",
+    "nombre": "Pescado",
+    "color": "#a9b3a6",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "zohar-2018"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, lago Kinneret",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "pescado-asado",
+    "nombre": "Pescado asado",
+    "color": "#b07a3c",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "zohar-2018"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, lago Kinneret",
+      "certeza": "probable",
+      "nota": "Los peces se comían; que se asaran así es una deducción."
+    }
   }
 ]

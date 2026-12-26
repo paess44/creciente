@@ -9,7 +9,8 @@ export interface LaminaAgua {
 }
 
 const TRAMOS = 48;
-const A_LO_ANCHO = [-1, -0.8, -0.5, 0, 0.5, 0.8, 1];
+/** Más juntas hacia las orillas: ahí el fondo se curva y la línea del agua tiene que caer en su sitio. */
+const A_LO_ANCHO = [-1, -0.94, -0.88, -0.82, -0.74, -0.5, 0, 0.5, 0.74, 0.82, 0.88, 0.94, 1];
 
 /** Cintas de los ríos: siguen el cauce y su desnivel. */
 export function laminasDeRios(gen: Generador): LaminaAgua[] {

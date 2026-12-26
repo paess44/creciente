@@ -476,7 +476,8 @@
     "respaldo": {
       "fuentes": [
         "pedergnana-2021",
-        "nadel-1994"
+        "nadel-1994",
+        "zohar-2018"
       ],
       "epoca": "Anzuelos de hueso hace 15.000-12.000 años; pesas de red, más antiguas",
       "region": "Valle del Jordán",
@@ -496,6 +497,10 @@
     },
     "produce": [
       "pescado"
+    ],
+    "juego": [
+      "tallar-anzuelo",
+      "montar-sedal"
     ],
     "acciones": [
       "echar el sedal",
@@ -664,7 +669,8 @@
       "comida-asada"
     ],
     "juego": [
-      "asar-carne"
+      "asar-carne",
+      "asar-pescado"
     ],
     "acciones": [
       "asar",
@@ -876,7 +882,8 @@
       "cesta"
     ],
     "juego": [
-      "tejer-cesta"
+      "tejer-cesta",
+      "cesto-grande"
     ],
     "acciones": [
       "entrelazar"
@@ -1347,6 +1354,9 @@
     },
     "produce": [
       "reserva"
+    ],
+    "juego": [
+      "hoyo"
     ],
     "acciones": [
       "secar",

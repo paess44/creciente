@@ -1,3 +1,5 @@
+import type { Labor } from '../sim/faena';
+
 /** Efectos hechos con osciladores y ruido: no hay archivos que descargar. */
 export class Sonido {
   activo = true;
@@ -64,6 +66,18 @@ export class Sonido {
   crepita(vol: number): void { this.sopla(1500 + Math.random() * 2500, 0.03, 0.16 * vol, 4); }
   grune(): void { for (let i = 0; i < 3; i++) this.nota(95 + Math.random() * 20, 0.14, 0.4, i * 0.15, 65); }
   aulla(): void { this.nota(330, 0.5, 0.1, 0, 520); this.nota(520, 1.3, 0.1, 0.45, 380); }
+  /** Un compás de trabajo. */
+  labor(l: Labor): void {
+    if (l === 'picar') { this.sopla(3000, 0.06, 0.45, 6); this.nota(1100 + Math.random() * 200, 0.04, 0.1, 0, 700); }
+    else if (l === 'raspar') this.sopla(2100, 0.3, 0.16, 1.5);
+    else if (l === 'frotar') for (let i = 0; i < 4; i++) this.sopla(900 + (i % 2) * 300, 0.12, 0.16, 1.5, i * 0.13);
+    else if (l === 'montar') { this.sopla(480, 0.12, 0.45, 1.5); this.nota(140, 0.08, 0.2, 0.02, 90); }
+    else if (l === 'asar') for (let i = 0; i < 4; i++) this.sopla(3500 + Math.random() * 2500, 0.05, 0.1, 2, i * 0.12);
+    else this.sopla(1200, 0.16, 0.13, 2);
+  }
+  quema(): void { this.sopla(5200, 0.45, 0.5, 0.8); this.duele(); }
+  chapotea(vol: number): void { this.sopla(700, 0.28, 0.6 * vol, 0.7); this.sopla(1700, 0.2, 0.3 * vol, 1, 0.06); }
+  pica(): void { this.nota(880, 0.09, 0.2); this.nota(1175, 0.14, 0.2, 0.1); this.chapotea(0.5); }
   apunta(): void { this.nota(660, 0.12, 0.1); this.nota(880, 0.2, 0.1, 0.1); }
   falla(): void { this.nota(240, 0.2, 0.18, 0, 170); }
 }

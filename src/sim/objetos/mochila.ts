@@ -2,7 +2,7 @@ import type { Epoca, Inventario, MaterialDef, Objeto, ObjetoDef, Uso } from '../
 import { limitar } from '../nucleo/mates';
 
 /** Lo que cabe entre los brazos y colgado de cualquier manera, sin cestas. */
-export const SIN_CESTAS = { kg: 12, litros: 14 };
+export const SIN_CESTAS = { kg: 15, litros: 18 };
 /** De cada tipo de recipiente cuentan hasta estos, salvo que su ficha diga otra cosa. */
 const MAX_CESTAS = 2;
 
@@ -66,6 +66,8 @@ export class Catalogo {
 
 /** Operaciones sobre un inventario guardable. */
 export class Mochila {
+  /** Lo guardado al alcance de la mano. También vale para fabricar. */
+  aMano: Objeto[][] = [];
   constructor(readonly inv: Inventario, readonly cat: Catalogo) {}
 
   capacidad(): { kg: number; litros: number } {
@@ -82,10 +84,10 @@ export class Mochila {
     return { kg, litros };
   }
 
-  ocupado(): { kg: number; litros: number } {
+  ocupado(lista = this.inv.carga): { kg: number; litros: number } {
     let kg = 0;
     let litros = 0;
-    for (const o of this.inv.carga) {
+    for (const o of lista) {
       kg += masaDe(o);
       litros += this.cat.objetos.get(o.def)!.volumenL;
     }
@@ -113,9 +115,20 @@ export class Mochila {
     return true;
   }
 
-  montones(): Monton[] {
+  /** Todo lo que se puede usar ahora: lo que se lleva y lo guardado aquí al lado. */
+  get disponible(): Objeto[] {
+    return this.aMano.length ? [...this.inv.carga, ...this.aMano.flat()] : this.inv.carga;
+  }
+  /** Coge para trabajar: antes lo guardado que lo que se lleva. */
+  tomar(clave: string, n: number): Objeto[] {
+    const r: Objeto[] = [];
+    for (const l of this.aMano) for (let i = l.length - 1; i >= 0 && r.length < n; i--) if (claveDe(l[i]) === clave) r.push(...l.splice(i, 1));
+    return [...r, ...this.sacar(clave, n - r.length)];
+  }
+
+  montones(lista = this.inv.carga): Monton[] {
     const m = new Map<string, Monton>();
-    for (const o of this.inv.carga) {
+    for (const o of lista) {
       const clave = claveDe(o);
       const x = m.get(clave);
       if (x) x.objetos.push(o);

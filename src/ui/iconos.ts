@@ -1,4 +1,4 @@
-import type { AnimalDef, FormaObjeto, Objeto, TipoLugar } from '../sim/datos/tipos';
+import type { AnimalDef, FormaObjeto, Objeto, Para, PezDef, TipoLugar } from '../sim/datos/tipos';
 import type { TipoMarca } from '../sim/mapa';
 import type { Catalogo } from '../sim/objetos/mochila';
 
@@ -26,6 +26,9 @@ const DIBUJOS: Record<FormaObjeto, string> = {
   zurron: '<path stroke="C" stroke-width="2" d="M6 11C7 2 17 2 18 11"/><path fill="A" d="M4 10h16l1 9c-4 3-14 3-18 0z"/><path fill="#0003" d="M4 10h16l-1 5H5z"/>',
   odre: '<path fill="A" d="M10 6h4c6 3 7 9 4 14-3 2-9 2-12 0C3 15 4 9 10 6z"/><path fill="C" d="M9 2h6l-1 4h-4z"/><path fill="#7cc4e8" d="M12 11c2 2.500 2.500 3.500 2.500 4.500a2.500 2.500 0 0 1-5 0c0-1 .5-2 2.500-4.500z"/>',
   capa: '<path fill="A" d="M8 3h8l5 17-9 2-9-2z"/><path fill="#0004" d="M12 6l3 15.500-3 .5-3-.5z"/><path stroke="C" stroke-width="2" d="M9 5h6"/>',
+  pez: '<path fill="A" d="M2 12c3-6 10-7 15-2l5-4c-1 4-1 8 0 12l-5-4C12 19 5 18 2 12z"/><path fill="#fff3" d="M4 13c4 3 8 3 12 0-3 4-9 4-12 0z"/><circle cx="6.5" cy="11" r="1.1" fill="#201812"/>',
+  anzuelo: '<path stroke="A" stroke-width="2.600" d="M14 3v11a4.500 4.500 0 0 1-9 0v-2l3 2"/><circle cx="14" cy="3.500" r="1.800" fill="A"/>',
+  sedal: '<g stroke="C" stroke-width="2.200"><circle cx="9" cy="8" r="6"/><circle cx="9" cy="8" r="3"/><path d="M15 8c3 2 3 5 3 8"/></g><path stroke="A" stroke-width="2.200" d="M18 15v4a2.500 2.500 0 0 1-5 0"/>',
   cesta: '<path stroke="A" stroke-width="2" d="M6 10a6 7 0 0 1 12 0"/><path fill="A" d="M3 10h18l-3 11H6z"/><path stroke="#0004" stroke-width="1.4" d="M4 14h16M5 18h14M9 10l1 11M15 10l-1 11"/>',
 };
 
@@ -34,6 +37,8 @@ export const LUGAR_ICONO: Record<TipoLugar, string> = {
   hoguera: '<path stroke="#8a5a3a" stroke-width="3" d="M4 20l16-4M4 16l16 4"/><path fill="#ff8a30" d="M12 2c1 4 6 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 3 1-2 1-4 1-7z"/><path fill="#ffe07a" d="M12 10c1 2 2 2.500 2 4a2 2 0 0 1-4 0c0-1.500 1.500-2 2-4z"/>',
   cama: '<path stroke="#c2b565" stroke-width="2.400" d="M3 18h18M4 14l3 4M8 13l2 5M12 12l0 6M16 13l-2 5M20 14l-3 4M5 10l3 3M19 10l-3 3"/>',
   choza: '<path fill="#b5a55a" d="M12 3C6 7 3 13 2.500 21h19C21 13 18 7 12 3z"/><path fill="#3a2a20" d="M12 10c-2.500 2-3.500 6-3.500 11h7c0-5-1-9-3.500-11z"/><path stroke="#6a4c33" stroke-width="1.500" d="M9 1.500l6 5M15 1.500l-6 5"/>',
+  cesto: '<path fill="#c2a55c" d="M4 9h16c2 5 1 9-2 12H6C3 18 2 14 4 9z"/><path stroke="#0004" stroke-width="1.500" d="M3.500 13h17M4 17h16M9 9l1 12M15 9l-1 12"/><path fill="#a8894a" d="M3 9c1-3 5-5 9-5s8 2 9 5z"/><circle cx="12" cy="3.500" r="1.600" fill="#6a4c33"/>',
+  hoyo: '<ellipse cx="12" cy="15" rx="10.500" ry="6" fill="#7a5a3c"/><ellipse cx="12" cy="14.500" rx="7.500" ry="3.800" fill="#2a1d14"/><path fill="#a39a8c" d="M3 9l6-3 8 1 3 4-7 2-8-1z"/><path fill="#fff3" d="M5 9l5-2 6 1-4 2z"/>',
 };
 export const iconoLugar = (t: TipoLugar) => `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true">${LUGAR_ICONO[t]}</svg>`;
 
@@ -61,6 +66,8 @@ export const TRAZOS = {
   agua: 'M12 4c4 5 6 7.500 6 10.500a6 6 0 0 1-12 0C6 11.500 8 9 12 4z',
   fuego: 'M12 3c1 4 6 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 3 1-2 1-4 1-7z',
   dormir: 'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10zM15 4h5l-5 5h5',
+  pesca: 'M2.500 12c3-5.500 9.500-6.500 14-1.500L21 7c-.8 3.400-.8 6.600 0 10l-4.500-3.500C12 18.500 5.500 17.500 2.500 12zM7 11v.1',
+  guardar: 'M4 9h16l-1.500 11h-13zM3 9l2.500-4h13L21 9M12 11.500v5M9.500 14.500l2.500 2.500 2.500-2.500',
   comer: 'M12 8c-3-3-8-1-8 4 0 4 3 8 5.500 8 1 0 1.500-.5 2.500-.5s1.500.5 2.500.5C17 20 20 16 20 12c0-5-5-7-8-4zM12 8c0-2 1-4 3-5',
   soltar: 'M12 3v11M7 10l5 5 5-5M4 20h16',
   descansar: 'M4 19h16M7 19v-5h6l3 5M9 6.500a2 2 0 1 0 .01 0M9 10v4',
@@ -89,6 +96,7 @@ export const GUIA: Record<string, { trazo: string; color?: string }> = {
   dormir: { trazo: TRAZOS.dormir, color: '#b6a2f0' }, fuego: { trazo: TRAZOS.fuego, color: '#ff9a4a' }, humo: { trazo: 'M9 21c-4-3 3-5 0-9s2-5 1-9M15 21c-3-3 3-5 0-8s2-4 1-7', color: '#e6e0d6' },
   andar: { trazo: 'M13 4a1.8 1.8 0 1 0 .01 0M12.500 8l-1 6 3.500 3 1 4M11.500 14L8 20M12.500 8L8 10.500l-.5 3M13 9l2.500 3 3 .5' },
   campamento: { trazo: MARCAS.campamento.trazo }, coger: { trazo: TRAZOS.coger }, golpear: { trazo: TRAZOS.golpear }, lanzar: { trazo: TRAZOS.lanzar },
+  pesca: { trazo: TRAZOS.pesca, color: '#63bce8' }, guardar: { trazo: TRAZOS.guardar },
   cortar: { trazo: TRAZOS.cortar }, comer: { trazo: TRAZOS.comer }, otear: { trazo: TRAZOS.otear }, hecho: { trazo: 'M5 13l5 5L19 7', color: '#9cc25a' },
 };
 export const colorDe = (icono: string) => GUIA[icono]?.color ?? '#ffc65a';
@@ -108,3 +116,13 @@ export function iconoAnimal(d: AnimalDef): string {
   const orejas = larga ? '<ellipse cx="9" cy="5" rx="1.700" ry="5"/><ellipse cx="15" cy="5" rx="1.700" ry="5"/>' : d.caracter === 'caza' || f.cola === 'pincel' ? '<path d="M6 9l0-6 5 4zM18 9l0-6-5 4z"/>' : '<ellipse cx="5" cy="10" rx="3" ry="1.700"/><ellipse cx="19" cy="10" rx="3" ry="1.700"/>';
   return `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true"><g fill="${claro(f.lomo)}">${orejas}<ellipse cx="12" cy="12.500" rx="6.500" ry="7"/></g><ellipse cx="12" cy="17.500" rx="4" ry="4.300" fill="${claro(f.vientre)}"/>${f.cuernos === 'colmillos' ? '<path stroke="#fff3d8" stroke-width="1.800" d="M8 19l-1-3M16 19l1-3"/>' : ''}<ellipse cx="12" cy="16.500" rx="1.800" ry="1.200" fill="#221a16"/><circle cx="9" cy="11.500" r="1.200" fill="#221a16"/><circle cx="15" cy="11.500" r="1.200" fill="#221a16"/>${cuernos.replaceAll('"K"', `"${claro(f.colorCuerno)}"`)}</svg>`;
 }
+
+/** Los grupos de la hoja de fabricar. */
+export const PARAS: Record<'ya' | Para, { nombre: string; trazo: string }> = {
+  ya: { nombre: 'Puedo', trazo: 'M5 13l5 5L19 7' },
+  herramientas: { nombre: 'Útiles', trazo: TRAZOS.golpear },
+  comida: { nombre: 'Comida', trazo: TRAZOS.comer },
+  llevar: { nombre: 'Llevar', trazo: 'M6 10a6 6 0 0 1 12 0v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19zM9 14h6v3H9z' },
+  campamento: { nombre: 'Casa', trazo: MARCAS.campamento.trazo },
+};
+export const iconoPez = (d: PezDef) => `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true">${DIBUJOS.pez.replace('"A"', `"${claro(d.lomo)}"`)}</svg>`;

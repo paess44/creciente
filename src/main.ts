@@ -58,7 +58,7 @@ function arrancar(semilla: number, partida?: Partida): void {
   bolsa = new MochilaUI(juego, $('bolsa'), avisar, (r) => {
     if (!r.bien) sonido.falla();
     else if (r.nueva) { sonido.descubre(); navigator.vibrate?.([20, 40, 30]); }
-  });
+  }, plegar, cerrarPaneles);
   cerrarPaneles();
   ultimaIdea = consejoVisto = '';
   empezado = false;
@@ -373,15 +373,51 @@ function apuntar(html: string, texto: string): void {
 }
 
 // ── Paneles ─────────────────────────────────────────────────────────────────
+/** El panel recogido mientras se trabaja: desde dónde y cuándo terminó la faena. Vuelve solo, salvo que uno se vaya. */
+let recogido: { x: number; z: number; fin: number; lugar: boolean } | null = null;
+function plegar(): void {
+  const e = juego.personaje.e;
+  cerrarPaneles();
+  recogido = { x: e.x, z: e.z, fin: 0, lugar: !!juego.obra?.lugar };
+}
+function desplegar(): void {
+  recogido = null;
+  entrada.soltarTodo();
+  cerrarOpcionesAccion();
+  $('mandos').classList.add('tapado');
+  bolsa.volver();
+  apartar();
+}
+function pintarTrabajo(t: number): void {
+  const o = juego.obra;
+  $('trabajo').hidden = !o;
+  $('mandos').classList.toggle('obra', !!o);
+  if (o) {
+    const texto = o.t.nombre + (o.veces > 1 ? ` · ${o.hechas + 1} de ${o.veces}` : '');
+    if ($('trabajo').querySelector('span')!.textContent !== texto) $('trabajo').querySelector('span')!.textContent = texto;
+    ($('trabajo').querySelector('i') as HTMLElement).style.transform = `scaleX(${juego.avanceObra})`;
+  }
+  if (!recogido) return;
+  const e = juego.personaje.e;
+  if (Math.hypot(e.x - recogido.x, e.z - recogido.z) > 0.5 || juego.vida.caido) { recogido = null; return; }
+  if (juego.faena.ocupado) return;
+  recogido.fin ||= t;
+  // Un momento para ver lo que ha quedado, más si es algo grande.
+  if (t - recogido.fin > (recogido.lugar ? 1100 : 450)) desplegar();
+}
+/** El personaje se queda a la vista en el lado libre. */
+function apartar(): void {
+  juego.aparte = ($('bolsa').clientWidth / innerWidth / 2) * (op.zurdo ? -1 : 1);
+}
 function abrirBolsa(hoja?: Hoja, tecnica?: string): void {
+  recogido = null;
   entrada.soltarTodo();
   cerrarOpcionesAccion();
   $('mandos').classList.add('tapado');
   $('b-mochila').classList.remove('nuevo');
   juego.camara.oteando = false;
   bolsa.abrir(hoja, tecnica);
-  // El personaje se queda a la vista en el lado libre.
-  juego.aparte = ($('bolsa').clientWidth / innerWidth / 2) * (op.zurdo ? -1 : 1);
+  apartar();
 }
 function abrirMapa(): void {
   entrada.soltarTodo();
@@ -390,6 +426,7 @@ function abrirMapa(): void {
   mapa.abrir();
 }
 function cerrarPaneles(): void {
+  recogido = null;
   $('bolsa').hidden = true;
   $('mapa').hidden = true;
   $('mandos').classList.remove('tapado');
@@ -493,6 +530,22 @@ function contar(s: Suceso): void {
   else if (s.tipo === 'bebe') sonido.bebe();
   else if (s.tipo === 'lanza') sonido.lanza();
   else if (s.tipo === 'falla') sonido.madera();
+  else if (s.tipo === 'labor') sonido.labor(s.labor);
+  else if (s.tipo === 'abre') { sonido.coge(); abrirBolsa('guardar'); }
+  else if (s.tipo === 'quema') {
+    sonido.quema();
+    navigator.vibrate?.([50, 30, 80]);
+    dolor();
+  } else if (s.tipo === 'pesca') {
+    if (s.que === 'pica') { sonido.pica(); navigator.vibrate?.([40, 40, 40, 40, 40]); }
+    else sonido.chapotea(s.que === 'echa' ? 0.5 : 1);
+    if (s.que === 'escapa') avisar('Se ha soltado. Tira en cuanto notes el tirón.');
+    else if (s.que === 'falla') avisar('Se te ha escapado. Más cerca y más quieto.');
+    else if (s.que === 'saca') avisar(`${s.nombre}. ¡A la cesta!`);
+  } else if (s.tipo === 'pasada') {
+    const nombres = [...new Set(s.objetos.map((o) => juego.catalogo.nombre(o).toLowerCase()))];
+    avisar(`Se ha pasado: ${nombres.slice(0, 2).join(' y ')}. Asada o en un hoyo aguanta más.`, 3600);
+  }
   else if (s.tipo === 'monta') { if (s.lugar === 'hoguera') sonido.prende(); else sonido.coge(); }
   else if (s.tipo === 'guia') {
     sonido.descubre();
@@ -513,10 +566,7 @@ function contar(s: Suceso): void {
     else if (s.que === 'hiere') {
       sonido.duele();
       navigator.vibrate?.([60, 30, 60]);
-      if (bolsa.abierta) cerrarPaneles();
-      $('mandos').classList.remove('dolor');
-      void $('mandos').offsetWidth;
-      $('mandos').classList.add('dolor');
+      dolor();
     } else {
       sonido.hiere();
       navigator.vibrate?.(25);
@@ -536,6 +586,14 @@ function contar(s: Suceso): void {
     }
   }
   bolsa?.pintar();
+}
+
+/** Un fogonazo rojo, y fuera paneles: lo primero es ponerse a salvo. */
+function dolor(): void {
+  cerrarPaneles();
+  $('mandos').classList.remove('dolor');
+  void $('mandos').offsetWidth;
+  $('mandos').classList.add('dolor');
 }
 
 let finAviso = 0;
@@ -592,7 +650,8 @@ function pintarConsejo(t: number): void {
     if (bolsa.abierta && bolsa.hoja === 'guia') bolsa.pintar();
   }
   caja.hidden = !c;
-  $('mandos').dataset.senala = c?.senala ?? '';
+  // Con el sedal echado, lo único que importa es el tirón.
+  $('mandos').dataset.senala = juego.vida.sedal || juego.obra ? '' : c?.senala ?? '';
   // El punto de la mochila avisa de que hay algo nuevo que probar, aunque no sea lo que toca.
   const q = juego.taller.siguiente();
   const lista = q && juego.taller.alcanza(q, juego.taller.sugerir(q)) ? q.id : '';
@@ -680,9 +739,11 @@ function pintarUI(t: number): void {
     b.querySelector('b')!.textContent = h?.verbo ?? 'Golpear';
     b.querySelector('path')!.setAttribute('d', h ? iconoDe(h) : TRAZOS.golpear);
   }
+  $('b-golpear').classList.toggle('tira', h?.verbo === '¡Tira!');
   const av = juego.faena.avance(h).toFixed(2);
   if (av !== estadoUI.avance) $('b-golpear').style.setProperty('--av', (estadoUI.avance = av));
   pintarBarra();
+  pintarTrabajo(t);
   if (t - estadoUI.mini > 90) {
     estadoUI.mini = t;
     mapa.pintarMini();

@@ -36,8 +36,8 @@ npm run preview    sirve dist/ en la red local (puerto 4173)
 | Carpeta | Qué hay | Regla |
 |---|---|---|
 | `src/sim/` | Mundo, física, tiempo, tipos de datos | No importa Three.js ni toca el DOM. Con tests |
-| `src/sim/objetos/` | `mochila.ts` (carga, eficacia y desgaste según el material) y `taller.ts` (fabricar) | Los resultados salen de propiedades |
-| `src/sim/vida.ts` | Junta cuerpo (`cuerpo.ts`: hambre, sed, frío, heridas), animales (`fauna.ts`) y sitios puestos por el jugador (`lugares.ts`: hoguera, cama, choza) | |
+| `src/sim/objetos/` | `mochila.ts` (carga, eficacia y desgaste según el material) y `taller.ts` (fabricar), `deposito.ts` (pasar cosas a un cesto u hoyo) y `comida.ts` (se pasa con los días) | Los resultados salen de propiedades |
+| `src/sim/vida.ts` | Junta cuerpo (`cuerpo.ts`: hambre, sed, frío, heridas), animales (`fauna.ts`) y sitios puestos por el jugador (`lugares.ts`: hoguera, cama, choza, cesto, hoyo) y peces (`peces.ts`). Quemarse y pescar se deciden aquí | |
 | `src/sim/guia.ts` | Lo que el inventario explica de cada cosa (no es la guía del principio), sacado de los datos | Nada escrito a mano por objeto |
 | `src/sim/consejero.ts` | La guía del principio: el aviso único, los pasos del primer día y los objetivos | Textos y pasos en `guia.json` de la época. Un solo aviso a la vez, y solo señala sitios ya vistos |
 | `src/sim/cronologia.ts` | Revisa el árbol de técnicas y escribe `CRONOLOGIA.md` | El juego aún no lo usa |
@@ -58,6 +58,8 @@ Decisiones que no hay que deshacer sin motivo:
 - Los elementos nuevos del mundo van en `sueltos.json` o al final de las listas: el orden decide dónde crece cada especie y cambiarlo cambia los mundos ya empezados.
 - Lo recogido se guarda por su posición (`Recursos`), no por su orden en la celda.
 - `Faena` decide qué hacen los dos botones: el grande usa lo empuñado (`conLaHerramienta`) y «Usar» es la mano (`conLaMano`). La interfaz solo los pinta y escucha sucesos.
+- Al fabricar desde el panel, este se recoge, la cámara rodea al personaje (`camara.obra`) y vuelve al acabar. Moverse cancela sin gastar nada. Lo pidió el usuario: que se vea el trabajo.
+- `Mochila.aMano` es lo guardado al alcance; `disponible` y `tomar` lo juntan con la carga. Fabricar usa siempre esas dos, no `inv.carga`.
 - No hay botón de correr (lo pidió el usuario): se esprinta empujando el joystick más allá del aro.
 - El personaje es hombre, barrigón y de dibujos animados (lo pidió el usuario). `Aspecto` en `figura.ts` permite otros para la gente que vendrá.
 - Norte = −Z, este = +X. Unidades en metros y segundos.

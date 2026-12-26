@@ -1,12 +1,15 @@
-import type { TipoLugar } from './datos/tipos';
+import type { Objeto, TipoLugar } from './datos/tipos';
 
-/** Algo montado en el suelo. En una hoguera, `hasta` es el día en que se apaga. */
-export interface Lugar { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hasta: number }
+/** Algo montado en el suelo. En una hoguera, `hasta` es el día en que se apaga; `guarda` es lo que hay dentro. */
+export interface Lugar { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hasta: number; guarda?: Objeto[] }
 
-export const LUGARES: Record<TipoLugar, { nombre: string; texto: string; radio: number; duraDias: number; max: number }> = {
+export const LUGARES: Record<TipoLugar, { nombre: string; texto: string; radio: number; duraDias: number; max: number; guarda?: { kg: number; litros: number; ritmo: number } }> = {
   hoguera: { nombre: 'Hoguera', texto: 'Da calor y luz, asa la carne y espanta a las fieras.', radio: 5, duraDias: 0.3, max: 12 },
   cama: { nombre: 'Cama de hierba', texto: 'Para dormir y despertar mejor.', radio: 2.4, duraDias: 40, max: 6 },
   choza: { nombre: 'Choza de ramas', texto: 'Dentro no pasas frío.', radio: 1.9, duraDias: 60, max: 6 },
+  // `ritmo`: lo deprisa que se pasa dentro la comida; al aire es 1.
+  cesto: { nombre: 'Cesto grande', texto: 'Guarda 40 kilos de lo que sea.', radio: 0.6, duraDias: 9999, max: 8, guarda: { kg: 40, litros: 60, ritmo: 0.85 } },
+  hoyo: { nombre: 'Hoyo con tapa', texto: 'Guarda 90 kilos y conserva la comida más del doble de tiempo.', radio: 0.7, duraDias: 9999, max: 6, guarda: { kg: 90, litros: 120, ritmo: 0.4 } },
 };
 /** Días de fuego que admite una hoguera. */
 export const FUEGO_MAX = 0.9;
@@ -38,6 +41,16 @@ export class Lugares {
       const l = this.lista[i];
       if (l.hasta + (l.tipo === 'hoguera' ? 3 : 0) < this.dias()) this.lista.splice(i, 1);
     }
+  }
+
+  /** Sitios de guardar al alcance, el más cercano primero. */
+  guardar(x: number, z: number, y: number, radio = 3.2): Lugar[] {
+    return this.lista.filter((l) => LUGARES[l.tipo].guarda && Math.abs(l.y - y) < 2.5 && Math.hypot(l.x - x, l.z - z) <= radio)
+      .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+  }
+  /** Si ya hay tantos sitios de guardar como se admiten: no se tira uno para hacer otro. */
+  lleno(tipo: TipoLugar): boolean {
+    return !!LUGARES[tipo].guarda && this.lista.filter((l) => l.tipo === tipo).length >= LUGARES[tipo].max;
   }
 
   cerca(tipo: TipoLugar, x: number, z: number, radio: number, y?: number): Lugar | undefined {

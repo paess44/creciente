@@ -1,5 +1,6 @@
 import type { Aprovechamiento, Objeto, TipoLugar, Uso } from './datos/tipos';
 import type { Animal } from './fauna';
+import type { Lugar } from './lugares';
 import { desvio, type Blanco, type Recursos } from './mundo/recursos';
 import { acercarAngulo } from './nucleo/mates';
 import { claveDe, type Mochila } from './objetos/mochila';
@@ -10,7 +11,7 @@ import type { AccionMovimiento, Personaje } from './personaje/personaje';
 export interface Accion {
   tipo: 'accion';
   verbo: string;
-  icono: 'golpear' | 'lanzar' | 'cortar' | 'agua' | 'fuego' | 'dormir';
+  icono: 'golpear' | 'lanzar' | 'cortar' | 'agua' | 'fuego' | 'dormir' | 'pesca' | 'guardar';
   gesto: GestoTipo;
   punto?: { x: number; y: number; z: number };
   /** Va en el botón grande en vez de en el de usar. */
@@ -40,6 +41,12 @@ export type Suceso =
   | { tipo: 'come'; objeto: Objeto }
   | { tipo: 'fabrica' | 'bebe' | 'lanza' | 'duerme' | 'cae-personaje' }
   | { tipo: 'monta'; lugar: TipoLugar }
+  /** Un golpe, un tirón o una pasada mientras se fabrica. */
+  | { tipo: 'labor'; labor: Labor; x: number; y: number; z: number }
+  | { tipo: 'abre'; lugar: Lugar }
+  | { tipo: 'quema'; x: number; y: number; z: number }
+  | { tipo: 'pesca'; que: 'echa' | 'pica' | 'escapa' | 'falla' | 'saca'; x: number; y: number; z: number; nombre?: string }
+  | { tipo: 'pasada'; objetos: Objeto[] }
   | { tipo: 'descubre'; texto: string }
   | { tipo: 'apunta'; nombre: string }
   | { tipo: 'falla'; x: number; y: number; z: number }
@@ -49,11 +56,16 @@ export type Suceso =
   | { tipo: 'aviso'; texto: string };
 
 export type GestoTipo = 'golpe' | 'coger' | 'comer' | 'fabricar' | 'lanzar';
+/** Cómo se mueven las manos al fabricar. */
+export type Labor = 'picar' | 'atar' | 'frotar' | 'raspar' | 'montar' | 'asar';
+export interface Gesto { tipo: GestoTipo; t: number; dura: number; labor?: Labor; compas?: number }
 
 const ALCANCE = 1.9;
 /** Por debajo de esto una herramienta no sirve para el trabajo. */
 const MINIMO = 0.5;
 const DURA: Record<GestoTipo, number> = { golpe: 0.62, coger: 0.46, comer: 0.8, fabricar: 1.5, lanzar: 0.55 };
+/** Segundos entre golpe y golpe al fabricar. */
+export const COMPAS = 0.55;
 const IMPACTO: Record<GestoTipo, number> = { golpe: 0.52, coger: 0.5, comer: 0.6, fabricar: 1, lanzar: 0.42 };
 const FALTA: Record<Uso, string> = {
   cortar: 'Con las manos no hay manera. Hace falta algo que corte.',
@@ -64,7 +76,7 @@ const FALTA: Record<Uso, string> = {
 /** Lo que el personaje hace con las manos: recoger, golpear, comer y soltar. */
 export class Faena {
   opciones: Opcion[] = [];
-  gesto: { tipo: GestoTipo; t: number } | null = null;
+  gesto: Gesto | null = null;
   private actual: { hacer: () => void; hecho: boolean; repetir?: Opcion & { tipo: 'mundo' }; hacia?: { x: number; z: number } } | null = null;
   private dano = new Map<string, number>();
   private espera = 0;
@@ -93,7 +105,15 @@ export class Faena {
     if ((mueve && this.gesto.tipo !== 'lanzar') || (this.p.e.modo !== 'suelo' && this.p.e.modo !== 'nadar')) { this.parar(); return; }
     if (a.hacia) this.p.e.rumbo = acercarAngulo(this.p.e.rumbo, Math.atan2(a.hacia.x - this.p.e.x, a.hacia.z - this.p.e.z), 14, dt);
     const g = this.gesto;
-    g.t += dt / DURA[g.tipo];
+    g.t += dt / g.dura;
+    if (g.labor) {
+      const n = Math.floor((g.t * g.dura) / COMPAS);
+      if (n !== g.compas && g.t < 1) {
+        g.compas = n;
+        const e = this.p.e, d = g.labor === 'montar' || g.labor === 'asar' ? 1 : 0.42;
+        this.emitir({ tipo: 'labor', labor: g.labor, x: e.x + Math.sin(e.rumbo) * d, y: e.y + (d === 1 ? 0.15 : 0.62), z: e.z + Math.cos(e.rumbo) * d });
+      }
+    }
     if (!a.hecho && g.t >= IMPACTO[g.tipo]) {
       a.hecho = true;
       a.hacer();
@@ -111,7 +131,7 @@ export class Faena {
   private empezar(tipo: GestoTipo, hacer: () => void, extra: { repetir?: Opcion & { tipo: 'mundo' }; hacia?: { x: number; z: number } } = {}): void {
     if (this.p.e.modo === 'descansar') this.p.hacer('levantarse');
     this.actual = { hacer, hecho: false, ...extra };
-    this.gesto = { tipo, t: 0 };
+    this.gesto = { tipo, t: 0, dura: DURA[tipo] };
   }
 
   /** La mejor herramienta para algo: la empuñada si vale, y si no, la mejor de la carga. */
@@ -262,7 +282,7 @@ export class Faena {
       gana.push(x.o);
     }
     if (gana.length) this.emitir({ tipo: 'gana', objetos: gana });
-    if (lleno) this.emitir({ tipo: 'aviso', texto: 'No puedes con más. Suelta algo o teje una cesta.' });
+    if (lleno) this.emitir({ tipo: 'aviso', texto: 'No puedes con más. Guarda algo en el campamento o suéltalo.' });
     this.revisar();
   }
 
@@ -342,9 +362,16 @@ export class Faena {
   }
 
   /** Deja puesta la animación de fabricar; el resultado llega al acabar. */
-  fabricar(hacer: () => void): void {
+  fabricar(hacer: () => void, como: { dura?: number; labor?: Labor; hacia?: { x: number; z: number } } = {}): void {
     this.parar();
-    this.empezar('fabricar', () => { hacer(); this.emitir({ tipo: 'fabrica' }); });
+    this.empezar('fabricar', () => { hacer(); this.emitir({ tipo: 'fabrica' }); }, { hacia: como.hacia });
+    this.gesto!.dura = como.dura ?? DURA.fabricar;
+    if (como.labor) Object.assign(this.gesto!, { labor: como.labor, compas: 0 });
+  }
+
+  /** Un gesto con su efecto, para lo que se manda desde la mochila. */
+  gesticular(tipo: GestoTipo, hacer: () => void): void {
+    if (!this.actual) this.empezar(tipo, () => { hacer(); this.revisar(); });
   }
 
   /** Avance del trabajo sobre un blanco, de 0 a 1. */

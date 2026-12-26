@@ -551,7 +551,8 @@
       "energia": 4,
       "texto": "Cruda y correosa. El estómago protesta.",
       "comida": 13,
-      "salud": -6
+      "salud": -6,
+      "aguanta": 1
     }
   },
   {
@@ -582,7 +583,8 @@
       "energia": 30,
       "texto": "Crujiente por fuera y jugosa por dentro. ¡Qué maravilla!",
       "comida": 38,
-      "salud": 4
+      "salud": 4,
+      "aguanta": 2.5
     }
   },
   {
@@ -735,7 +737,8 @@
     "comestible": {
       "energia": 20,
       "texto": "Grasiento y delicioso.",
-      "comida": 18
+      "comida": 18,
+      "aguanta": 1.5
     }
   },
   {
@@ -876,7 +879,8 @@
       "energia": 24,
       "texto": "Pan. Aún nadie sabe lo que acabas de empezar.",
       "comida": 27,
-      "salud": 2
+      "salud": 2,
+      "aguanta": 5
     }
   },
   {
@@ -984,5 +988,137 @@
       "nota": "Los punzones y las huellas de trabajo de pieles apuntan a ropa cosida; la forma de la capa es inventada."
     },
     "abrigo": 9
+  },
+  {
+    "id": "pescado",
+    "nombre": "Pescado crudo",
+    "forma": "pez",
+    "sirve": "Ásalo pronto: es lo que antes se pasa.",
+    "masaKg": 0.5,
+    "volumenL": 0.5,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "pescado"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zohar-2018"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, lago Kinneret",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": 4,
+      "texto": "Frío, resbaladizo y con espinas.",
+      "comida": 10,
+      "salud": -4,
+      "aguanta": 0.7
+    }
+  },
+  {
+    "id": "pescado-asado",
+    "nombre": "Pescado asado",
+    "forma": "pez",
+    "sirve": "Llena casi como la carne y el río da más.",
+    "masaKg": 0.4,
+    "volumenL": 0.4,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "pescado-asado"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zohar-2018"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, lago Kinneret",
+      "certeza": "probable",
+      "nota": "Los peces se comían; que se asaran así es una deducción."
+    },
+    "comestible": {
+      "energia": 24,
+      "texto": "La piel cruje y la carne se deshace.",
+      "comida": 30,
+      "salud": 4,
+      "aguanta": 2
+    }
+  },
+  {
+    "id": "anzuelo",
+    "nombre": "Anzuelo de hueso",
+    "forma": "anzuelo",
+    "sirve": "Con un cordel y un peso, sirve para pescar sin mojarse.",
+    "masaKg": 0.02,
+    "volumenL": 0.03,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "hueso"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "pedergnana-2021"
+      ],
+      "epoca": "Hace 15.000-12.000 años",
+      "region": "Jordan River Dureijat, valle del Hula",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "sedal",
+    "nombre": "Sedal con anzuelo",
+    "forma": "sedal",
+    "sirve": "Échalo al agua, espera quieto y tira en cuanto piquen.",
+    "masaKg": 0,
+    "volumenL": 0.4,
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "materiales": [
+          "hueso"
+        ]
+      },
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "basalto",
+          "caliza",
+          "silex",
+          "obsidiana",
+          "malaquita"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "pedergnana-2021"
+      ],
+      "epoca": "Hace 15.000-12.000 años",
+      "region": "Jordan River Dureijat, valle del Hula",
+      "certeza": "demostrado",
+      "nota": "Anzuelos de hueso con restos de fibra y piedras con surco que hacían de peso."
+    },
+    "vida": 14,
+    "pesca": {
+      "alcance": 6
+    }
   }
 ]

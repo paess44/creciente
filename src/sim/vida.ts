@@ -3,6 +3,7 @@ import { Cuerpo, temperatura, type EstadoCuerpo } from './cuerpo';
 import { Fauna, type Animal, type Cazados, type Intruso } from './fauna';
 import type { Accion, Faena, Suceso } from './faena';
 import { BRASAS, FUEGO_MAX, LUGARES, Lugares, type Lugar } from './lugares';
+import { Peces, type Pez } from './peces';
 import type { Agua } from './mundo/generador';
 import type { MundoSolido } from './mundo/obstaculos';
 import { desvio } from './mundo/recursos';
@@ -19,12 +20,22 @@ const PASO_ANIMAL = 0.05;
 const VUELO = 23;
 const CAE = 9;
 const PUNOS = 2.5;
+/** Hasta aquí llega la llama desde el centro del fuego. */
+const PISA = 0.78;
+/** Segundos para tirar del sedal cuando pican. El final no se ofrece ya, pero cuenta: es lo que tarda el brazo. */
+const TIRON = 2;
+const BRAZO = 0.4;
+
+/** Un sedal en el agua. `pica` es lo que queda para tirar; 0 = nada todavía. */
+export interface Sedal { x: number; y: number; z: number; pez: Pez | null; espera: number; pica: number; t: number; desde: { x: number; z: number } }
 
 /** Todo lo vivo: el cuerpo del personaje, los animales, el fuego y lo que vuela por el aire. */
 export class Vida {
   readonly cuerpo: Cuerpo;
   readonly fauna: Fauna;
   readonly lugares: Lugares;
+  readonly peces: Peces;
+  sedal: Sedal | null = null;
   readonly proyectiles: Proyectil[] = [];
   /** Dónde se despierta si todo sale mal. */
   refugio: { x: number; z: number } | null;
@@ -36,6 +47,7 @@ export class Vida {
   aire = 16;
   abrigo = 0;
   private acumulado = 0;
+  private ardor = 0;
   private aviso: Record<string, number> = {};
   private ag: Agua = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
 
@@ -51,6 +63,7 @@ export class Vida {
     this.fauna = new Fauna(epoca.animales, semilla, {
       apoyo: (x, z, y) => solido.apoyo(x, z, y), agua: (x, z, s) => solido.agua(x, z, s), separar: (q, r) => solido.separar(q, r), bioma,
     }, d.cazados, () => reloj.dias, limite, azar);
+    this.peces = new Peces(epoca.peces, semilla, { agua: (x, z, s) => solido.agua(x, z, s), fondo: (x, z, n) => solido.apoyo(x, z, n) }, d.cazados, () => reloj.dias, azar);
     this.fauna.alHerir = (a) => this.recibir(a);
     this.fauna.alAvisar = (a) => emitir({ tipo: 'animal', animal: a, que: 'avisa' });
   }
@@ -81,7 +94,11 @@ export class Vida {
     this.acumulado += dt;
     if (this.acumulado >= PASO_ANIMAL) {
       this.acumulado -= PASO_ANIMAL;
-      this.fauna.paso(PASO_ANIMAL, this.intruso());
+      const q = this.intruso();
+      this.fauna.paso(PASO_ANIMAL, q);
+      this.esperarPez(PASO_ANIMAL);
+      this.peces.paso(PASO_ANIMAL, q, this.sedal);
+      this.quemar(PASO_ANIMAL);
       this.sentir(PASO_ANIMAL);
     }
     this.volar(dt);
@@ -93,8 +110,147 @@ export class Vida {
     return this.acumulado / PASO_ANIMAL;
   }
 
+  /** Meterse en la llama quema y echa para atrás. A un paso, solo calienta. */
+  private quemar(dt: number): void {
+    this.ardor -= dt;
+    if (this.ardor > 0) return;
+    const e = this.p.e;
+    const l = this.lugares.cerca('hoguera', e.x, e.z, PISA);
+    if (!l || e.modo === 'nadar' || e.y > l.y + 0.9 || e.y < l.y - 0.6) return;
+    const llama = this.lugares.arde(l);
+    if (!llama && l.hasta + BRASAS < this.reloj.dias) return;
+    this.ardor = 0.6;
+    const c = this.cuerpo.e;
+    this.cuerpo.herir((llama ? 11 : 5) * (c.mojado > 50 ? 0.5 : 1) * (this.suave ? 0.6 : 1));
+    this.amparar();
+    c.calor = Math.min(100, c.calor + 12);
+    c.mojado = Math.max(0, c.mojado - 40);
+    const d = Math.hypot(e.x - l.x, e.z - l.z);
+    const [ux, uz] = d > 0.05 ? [(e.x - l.x) / d, (e.z - l.z) / d] : [-Math.sin(e.rumbo), -Math.cos(e.rumbo)];
+    e.vx = ux * 4.4;
+    e.vz = uz * 4.4;
+    e.vy = 2.8;
+    e.y += 0.05;
+    e.modo = 'aire';
+    this.emitir({ tipo: 'quema', x: e.x, y: e.y + 0.3, z: e.z });
+    if ((this.aviso.quema ?? 0) < this.reloj.dias) {
+      this.aviso.quema = this.reloj.dias + 0.03;
+      this.emitir({ tipo: 'aviso', texto: llama ? '¡Quema! A un paso ya calienta.' : '¡Quema! Las brasas siguen vivas.' });
+    }
+    if (c.salud <= 0) this.caer();
+  }
+
+  // ── Pescar ──
+  private esperarPez(dt: number): void {
+    const s = this.sedal;
+    if (!s) return;
+    const e = this.p.e;
+    const def = this.mochila.enMano && this.mochila.cat.objetos.get(this.mochila.enMano.def);
+    if (!def?.pesca || Math.hypot(e.x - s.desde.x, e.z - s.desde.z) > 0.8 || (e.modo !== 'suelo' && e.modo !== 'descansar')) { this.sedal = null; return; }
+    s.t += dt;
+    if (s.pica > 0) {
+      s.pica -= dt;
+      if (s.pica > 0) return;
+      // Tarde: se ha ido con el cebo, y tardará en volver otro.
+      if (s.pez) this.peces.asustar(s.pez, s);
+      this.emitir({ tipo: 'pesca', que: 'escapa', x: s.x, y: s.y, z: s.z });
+      s.pez = null;
+      s.espera = 3 + this.azar() * 4;
+      return;
+    }
+    s.espera -= dt;
+    if (s.pez && (s.pez.huye > 0 || !this.peces.vivos.includes(s.pez))) { s.pez = null; s.espera = 2 + this.azar() * 3; }
+    if (s.pez) {
+      if (Math.hypot(s.pez.x - s.x, s.pez.z - s.z) > 0.35) return;
+      s.pica = TIRON;
+      this.emitir({ tipo: 'pesca', que: 'pica', x: s.x, y: s.y, z: s.z });
+    } else if (s.espera <= 0) {
+      if (this.peces.quedan(s.x, s.z) <= 0) {
+        s.espera = 12;
+        this.emitir({ tipo: 'aviso', texto: 'Aquí ya no pican. Prueba en otro tramo.' });
+        return;
+      }
+      s.pez = this.peces.vivos.filter((p) => p.huye <= 0 && Math.hypot(p.x - s.x, p.z - s.z) < 12).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0] ?? null;
+      if (!s.pez) {
+        // Alguno sube del fondo.
+        const g = this.azar() * 6.28;
+        for (let k = 0; k < 8 && !s.pez; k++) {
+          const x = s.x + Math.sin(g + k * 0.8) * 3.5, z = s.z + Math.cos(g + k * 0.8) * 3.5;
+          const caben = this.epoca.peces.filter((d) => { const h = this.peces.hondo(x, z); return h > d.hondo[0] && h < d.hondo[1]; });
+          if (caben.length) s.pez = this.peces.nacer(caben[Math.floor(this.azar() * caben.length)], x, z);
+        }
+        s.espera = 3;
+      }
+    }
+  }
+
+  private sacarPez(p: Pez, faena: Faena): void {
+    this.peces.sacar(p);
+    const k = (p.largo - p.def.largo[0]) / Math.max(0.01, p.def.largo[1] - p.def.largo[0]);
+    const saca: Objeto[] = [];
+    for (const d of p.def.da) for (let i = 0; i < Math.round(d.min + (d.max - d.min) * k); i++) saca.push(this.mochila.cat.simple(d.objeto, d.material));
+    this.taller.visto(`pesca:${p.def.id}`);
+    this.taller.visto(`pez:${p.def.id}`);
+    this.emitir({ tipo: 'pesca', que: 'saca', x: p.x, y: p.y, z: p.z, nombre: `${p.def.nombre} de ${Math.round(p.largo * 100)} cm` });
+    faena.recibir(saca);
+  }
+
+  private pescar(r: Accion[], mano: Objeto, faena: Faena): void {
+    const e = this.p.e;
+    const def = this.mochila.cat.objetos.get(mano.def)!;
+    if (def.pesca) {
+      const s = this.sedal;
+      if (s) {
+        r.push({ tipo: 'accion', verbo: s.pica > BRAZO ? '¡Tira!' : 'Recoger sedal', icono: 'pesca', gesto: 'coger', grande: true, nota: -6, hacer: () => {
+          const q = this.sedal;
+          this.sedal = null;
+          if (!q) return;
+          mano.desgaste += q.pez && q.pica > 0 ? 1 / def.vida! : 0;
+          if (q.pez && q.pica > 0) this.sacarPez(q.pez, faena);
+          else if (q.pez) this.peces.asustar(q.pez, q);
+          if (mano.desgaste >= 1) { this.mochila.sacar(claveDe(mano), 1); this.emitir({ tipo: 'rompe', objeto: mano }); }
+        } });
+        return;
+      }
+      // Lo más lejos que llegue con agua bastante.
+      for (let d = def.pesca.alcance; d > 1.6; d -= 0.5) {
+        const x = e.x + Math.sin(e.rumbo) * d, z = e.z + Math.cos(e.rumbo) * d;
+        if (this.peces.hondo(x, z) < 0.4) continue;
+        const y = this.solido.agua(x, z, this.ag).nivel;
+        if (Math.abs(y - e.y) > 3.5) continue;
+        r.push({ tipo: 'accion', verbo: 'Echar sedal', icono: 'pesca', gesto: 'lanzar', grande: true, nota: -5, punto: { x, y, z }, hacer: () => {
+          this.sedal = { x, y, z, pez: null, espera: 2.5 + this.azar() * 5, pica: 0, t: 0, desde: { x: e.x, z: e.z } };
+          this.peces.chapoteo(x, z, 1.5);
+          this.emitir({ tipo: 'pesca', que: 'echa', x, y, z });
+        } });
+        return;
+      }
+      return;
+    }
+    if (this.mochila.cat.eficacia(mano, 'clavar') < 0.9) return;
+    let mejor: { p: Pez; n: number } | undefined;
+    for (const p of this.peces.vivos) {
+      const d = Math.hypot(p.x - e.x, p.z - e.z), g = desvio(e.x, e.z, e.rumbo, p.x, p.z);
+      if (d < 3 && g < 1.1 && Math.abs(p.y - e.y) < 2.5 && (!mejor || d + g < mejor.n)) mejor = { p, n: d + g };
+    }
+    if (!mejor) return;
+    const { p } = mejor;
+    r.push({ tipo: 'accion', verbo: 'Arponear', icono: 'pesca', gesto: 'golpe', grande: true, nota: -4, punto: p, hacer: () => {
+      const d = Math.hypot(p.x - e.x, p.z - e.z);
+      if (!this.peces.vivos.includes(p) || d > 3.8) return;
+      const suerte = 0.92 - d * 0.1 - (p.huye > 0 ? 0.4 : 0) - this.peces.hondo(p.x, p.z) * 0.1 + (e.agachado ? 0.06 : 0);
+      const da = this.azar() < suerte;
+      if (da) this.sacarPez(p, faena);
+      else this.emitir({ tipo: 'pesca', que: 'falla', x: p.x, y: p.y, z: p.z });
+      this.peces.chapoteo(p.x, p.z);
+      const roto = this.mochila.gastar();
+      if (roto) this.emitir({ tipo: 'rompe', objeto: roto });
+    } });
+  }
+
   private sentir(dt: number): void {
     const e = this.p.e;
+    this.mochila.aMano = this.lugares.guardar(e.x, e.z, e.y).map((l) => (l.guarda ??= []));
     const techado = this.solido.techo(e.x, e.z, e.y) < e.y + 12;
     const ropa = this.mochila.puesto;
     this.aire = temperatura(this.epoca.info.tiempo, this.reloj.dias, e.y);
@@ -151,6 +307,8 @@ export class Vida {
     c.calor = Math.max(c.calor, 60);
     c.mojado = 0;
     this.caido = false;
+    this.sedal = null;
+    this.peces.vaciar();
     this.fauna.vaciar();
     return this.refugio ?? { x: this.epoca.mundo.inicio.x, z: this.epoca.mundo.inicio.z };
   }
@@ -172,10 +330,10 @@ export class Vida {
     return null;
   }
 
-  montar(tipo: Lugar['tipo']): boolean {
-    const s = this.sitio();
-    if (!s) return false;
-    this.lugares.poner(tipo, s.x, s.y, s.z, Math.atan2(this.p.e.x - s.x, this.p.e.z - s.z));
+  montar(tipo: Lugar['tipo'], s = this.sitio()): boolean {
+    if (!s || this.lugares.lleno(tipo)) return false;
+    const l = this.lugares.poner(tipo, s.x, s.y, s.z, Math.atan2(this.p.e.x - s.x, this.p.e.z - s.z));
+    if (LUGARES[tipo].guarda) l.guarda = [];
     this.refugio = { x: this.p.e.x, z: this.p.e.z };
     this.emitir({ tipo: 'monta', lugar: tipo });
     return true;
@@ -310,6 +468,9 @@ export class Vida {
         });
       }
       this.junto(r, faena);
+      if (mano) this.pescar(r, mano, faena);
+      const [caja] = this.lugares.guardar(e.x, e.z, e.y, 2.3);
+      if (caja) r.push({ tipo: 'accion', verbo: `Abrir ${caja.tipo}`, icono: 'guardar', gesto: 'coger', nota: 0.4, punto: caja, hacer: () => this.emitir({ tipo: 'abre', lugar: caja }) });
     }
 
     // Agua: a los pies, o un paso más allá.
@@ -365,7 +526,7 @@ export class Vida {
       const arde = this.lugares.arde(l);
       const cruda = inv.carga.filter((o) => this.epoca.tecnicas.some((t) => t.cerca === 'hoguera' && t.piezas.length === 1 && t.piezas[0].cuantos === 1 && t.piezas[0].objeto === o.def));
       if (arde && cruda.length) {
-        const n = Math.min(6, cruda.length);
+        const n = Math.min(6, cruda.filter((o) => o.def === cruda[0].def).length);
         const t = this.epoca.tecnicas.find((q) => q.cerca === 'hoguera' && q.piezas[0].objeto === cruda[0].def)!;
         r.push({
           tipo: 'accion', verbo: `${t.verbo} ${cat.objetos.get(cruda[0].def)!.nombre.split(' ')[0].toLowerCase()} (${n})`, icono: 'fuego', gesto: 'fabricar', nota: -2.5, punto: l,

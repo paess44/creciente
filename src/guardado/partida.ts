@@ -10,7 +10,7 @@ import type { Cazados } from '../sim/fauna';
 import { guiaVeterana, MAX_ELEGIDOS, type GuiaGuardada } from '../sim/consejero';
 import { LUGARES, type Lugar } from '../sim/lugares';
 
-export const VERSION = 4;
+export const VERSION = 5;
 
 export interface Partida {
   juego: 'creciente';
@@ -28,7 +28,7 @@ export interface Partida {
   cambios: Cambios;
   sueltos: Suelto[];
   cuerpo: EstadoCuerpo;
-  /** Hogueras, camas y chozas. */
+  /** Hogueras, camas, chozas y sitios de guardar, con lo que tienen dentro. */
   lugares: Lugar[];
   cazados: Cazados;
   refugio: { x: number; z: number } | null;
@@ -90,6 +90,7 @@ export function deTexto(texto: string): Partida {
   }
   // La versión 2 no tenía cuerpo, animales ni fuego: lo que falta toma su valor inicial.
   // La versión 3 no tenía guía: a quien ya jugaba no se le vuelve a enseñar lo básico.
+  // La versión 4 no tenía sitios de guardar, y la comida no se pasaba: sigue fresca.
   const sano = cuerpoSano();
   const p = d.personaje ?? {};
   const c = d.camara ?? {};
@@ -115,7 +116,8 @@ export function deTexto(texto: string): Partida {
     cambios: d.cambios && typeof d.cambios === 'object' ? d.cambios : {},
     sueltos: lista(d.sueltos).filter((q) => Number.isFinite(q?.x) && Number.isFinite(q?.y) && Number.isFinite(q?.z) && esObjeto(q?.o)),
     cuerpo: Object.fromEntries(Object.entries(sano).map(([k, v]) => [k, Number.isFinite(d.cuerpo?.[k]) ? Math.max(k === 'salud' ? 5 : 0, Math.min(100, d.cuerpo[k])) : v])) as unknown as EstadoCuerpo,
-    lugares: lista(d.lugares).filter((l) => l?.tipo in LUGARES && [l.x, l.y, l.z, l.giro, l.hasta].every(Number.isFinite)),
+    lugares: lista(d.lugares).filter((l) => l?.tipo in LUGARES && [l.x, l.y, l.z, l.giro, l.hasta].every(Number.isFinite))
+      .map((l) => (LUGARES[l.tipo as Lugar['tipo']].guarda ? { ...l, guarda: lista(l.guarda).filter(esObjeto) } : l)),
     cazados: d.cazados && typeof d.cazados === 'object' ? Object.fromEntries(Object.entries(d.cazados).filter(([, c]) => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite))) as Cazados : {},
     refugio: Number.isFinite(d.refugio?.x) && Number.isFinite(d.refugio?.z) ? { x: d.refugio.x, z: d.refugio.z } : null,
     guia: guia(d.guia),

@@ -26,6 +26,8 @@ export class Guia {
     if (util.length) r.push(`Con herramienta, ${uso[como]}: ${nombres(util)}.`);
     const caza = e.animales.filter((a) => a.da.some((d) => d.objeto === objeto)).map((a) => a.nombre);
     if (caza.length) r.push(`Cazando: ${nombres(caza)}.`);
+    const pesca = e.peces.filter((p) => p.da.some((d) => d.objeto === objeto)).map((p) => p.nombre);
+    if (pesca.length) r.push(`Pescando: ${nombres(pesca)}.`);
     for (const t of e.tecnicas) if (t.resultado.objeto === objeto) r.push(`Se fabrica: ${t.piezas.map((p) => `${p.cuantos > 1 ? `${p.cuantos} × ` : ''}${this.cat.objetos.get(p.objeto)!.nombre.toLowerCase()}`).join(' + ')}${t.cerca ? ', junto a una hoguera' : ''}.`);
     return r;
   }
@@ -54,7 +56,7 @@ export class Guia {
   categoria(d: ObjetoDef): 'herramientas' | 'comida' | 'llevar' | 'materiales' {
     if (d.comestible) return 'comida';
     if (d.contenedor || d.bebida || d.abrigo) return 'llevar';
-    return d.piezas.length > 1 || d.prende || (d.vida && !d.combustible && d.forma !== 'piedra') || this.epoca.tecnicas.some((t) => t.piezas.some((p) => p.rol === 'util' && p.objeto === d.id)) ? 'herramientas' : 'materiales';
+    return d.piezas.length > 1 || d.prende || d.pesca || (d.vida && !d.combustible && d.forma !== 'piedra') || this.epoca.tecnicas.some((t) => t.piezas.some((p) => p.rol === 'util' && p.objeto === d.id) && !d.combustible) ? 'herramientas' : 'materiales';
   }
 
   /** Cuánto le queda a algo, en palabras. */
@@ -64,8 +66,9 @@ export class Guia {
       const n = Math.round((1 - o.desgaste) * d.bebida.tragos);
       return n ? `${n} de ${d.bebida.tragos} tragos` : 'Vacío';
     }
-    if (!d.vida) return '';
     const q = 1 - o.desgaste;
+    if (d.comestible?.aguanta) return q > 0.6 ? 'Fresco' : q > 0.25 ? 'Cómetelo pronto' : 'A punto de pasarse';
+    if (!d.vida) return '';
     return q > 0.97 ? 'Nuevo' : q > 0.6 ? 'En buen estado' : q > 0.25 ? 'Gastado' : 'A punto de romperse';
   }
 }

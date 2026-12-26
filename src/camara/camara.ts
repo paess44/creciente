@@ -1,5 +1,5 @@
 import type { Entorno } from '../sim/mundo/obstaculos';
-import { acercar, acercarAngulo, limitar, normalizarAngulo } from '../sim/nucleo/mates';
+import { acercar, acercarAngulo, limitar, mezclar, normalizarAngulo } from '../sim/nucleo/mates';
 
 export interface AjustesCamara {
   sensibilidad: number;
@@ -22,6 +22,15 @@ export class Camara {
   /** 0-1: mirada lejana de «otear». */
   oteo = 0;
   oteando = false;
+  /** Rumbo de quien trabaja, para rodearlo y verle las manos. */
+  obra: number | null = null;
+  /** 0-1: cuánto se ha dado ya esa vuelta. Los mandos siguen contando desde `yaw`. */
+  ronda = 0;
+  /** Hacia dónde se mira de verdad, con la vuelta incluida. */
+  miraYaw = 0;
+  miraPitch = 0.24;
+  private rondaA = 0;
+  private lado = 1;
   // Punto al que mira y posición final, listos para el render.
   px = 0; py = 0; pz = 0;
   ox = 0; oy = 0; oz = 0;
@@ -76,11 +85,20 @@ export class Camara {
     this.py = Math.max(this.py, w.apoyo(x, z, y) + 0.6);
     this.py = Math.min(this.py, w.techo(x, z, y) - 0.25);
 
-    const cp = Math.cos(this.pitch);
-    const dx = -Math.sin(this.yaw) * cp;
-    const dy = Math.sin(this.pitch);
-    const dz = -Math.cos(this.yaw) * cp;
-    const quiere = this.zoom * (1 - 0.45 * this.oteo);
+    if (this.obra !== null) {
+      const hasta = (s: number) => normalizarAngulo(this.obra! + s * 2.15 - this.yaw);
+      if (this.ronda < 0.02) this.lado = Math.abs(hasta(1)) < Math.abs(hasta(-1)) ? 1 : -1;
+      this.rondaA = hasta(this.lado);
+    }
+    this.ronda = acercar(this.ronda, this.obra !== null ? 1 : 0, this.obra !== null ? 2.6 : 4.5, dt);
+    if (this.obra === null && this.ronda < 0.004) this.ronda = 0;
+    const yaw = (this.miraYaw = this.yaw + this.rondaA * this.ronda);
+    const pitch = (this.miraPitch = mezclar(this.pitch, 0.36, this.ronda));
+    const cp = Math.cos(pitch);
+    const dx = -Math.sin(yaw) * cp;
+    const dy = Math.sin(pitch);
+    const dz = -Math.cos(yaw) * cp;
+    const quiere = mezclar(this.zoom, Math.min(this.zoom, 3.5), this.ronda) * (1 - 0.45 * this.oteo);
     let libre = quiere;
     const pasos = Math.ceil(quiere / 0.3);
     const cubierto = w.techo(x, z, y) < Infinity;
