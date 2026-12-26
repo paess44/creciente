@@ -1,0 +1,811 @@
+[
+  {
+    "id": "tallar-lascas",
+    "nombre": "Lascas afiladas",
+    "edad": "piedra",
+    "verbo": "Tallar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Piedra que se rompe",
+        "objeto": "piedra",
+        "cuantos": 1
+      },
+      {
+        "rol": "percutor",
+        "nombre": "Piedra que golpea",
+        "objeto": "piedra",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "exige": {
+      "rol": "cuerpo",
+      "propiedad": "fragilidad",
+      "minimo": 0.6
+    },
+    "fallo": "Se desmenuza en trozos romos. Esta piedra no salta en lascas: hace falta una más vítrea, como el sílex o la obsidiana.",
+    "resultado": {
+      "objeto": "lasca",
+      "cuantos": 3,
+      "materialDe": "cuerpo"
+    },
+    "pista": "Coge dos piedras y golpea una con otra.",
+    "porque": "El sílex y la obsidiana se rompen como el vidrio: el golpe corre por dentro y suelta láminas con filo.",
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces",
+        "obsidiana-chia-sabz"
+      ],
+      "epoca": "Paleolítico en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "torcer-cordel",
+    "nombre": "Cordel",
+    "edad": "piedra",
+    "verbo": "Torcer",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Fibra",
+        "objeto": "fibra",
+        "cuantos": 3
+      }
+    ],
+    "resultado": {
+      "objeto": "cordel",
+      "cuantos": 1,
+      "materialDe": "cuerpo"
+    },
+    "pista": "Las hierbas largas y el carrizo dan fibra. Retuerce un manojo.",
+    "porque": "Al torcer las fibras, el rozamiento las aprieta entre sí y aguantan mucho más que sueltas.",
+    "respaldo": {
+      "fuentes": [
+        "liu-2022",
+        "nadel-1994"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante (Ohalo II)",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "montar-cuchillo",
+    "nombre": "Cuchillo",
+    "edad": "piedra",
+    "verbo": "Montar",
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "nombre": "Filo",
+        "objeto": "lasca",
+        "cuantos": 1
+      },
+      {
+        "rol": "mango",
+        "nombre": "Mango",
+        "objeto": "rama",
+        "cuantos": 1
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Atadura",
+        "objeto": "cordel",
+        "cuantos": 1
+      }
+    ],
+    "resultado": {
+      "objeto": "cuchillo",
+      "cuantos": 1
+    },
+    "pista": "Una lasca corta, pero se escurre de la mano. Átala a un mango.",
+    "porque": "El mango reparte la fuerza y deja apretar sin cortarte.",
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante",
+      "certeza": "probable"
+    }
+  },
+  {
+    "id": "montar-hacha",
+    "nombre": "Hacha",
+    "edad": "piedra",
+    "verbo": "Montar",
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "nombre": "Cabeza",
+        "objeto": "piedra",
+        "cuantos": 1
+      },
+      {
+        "rol": "mango",
+        "nombre": "Mango",
+        "objeto": "rama",
+        "cuantos": 1
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Atadura",
+        "objeto": "cordel",
+        "cuantos": 2
+      }
+    ],
+    "exige": {
+      "rol": "cabeza",
+      "propiedad": "durezaMohs",
+      "minimo": 5
+    },
+    "fallo": "La piedra es demasiado blanda: se deshace al darle forma. Busca una más dura.",
+    "resultado": {
+      "objeto": "hacha",
+      "cuantos": 1
+    },
+    "pista": "Con una piedra dura, un buen palo y dos cordeles se tumba un árbol.",
+    "porque": "El mango alarga el brazo: la cabeza llega más rápida y golpea con mucha más energía.",
+    "respaldo": {
+      "fuentes": [
+        "yerkes-2012"
+      ],
+      "epoca": "PPNB temprano (Motza, Israel)",
+      "region": "Levante",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "montar-lanza",
+    "nombre": "Lanza",
+    "edad": "piedra",
+    "verbo": "Montar",
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "nombre": "Punta",
+        "objeto": "lasca",
+        "cuantos": 1
+      },
+      {
+        "rol": "mango",
+        "nombre": "Astil",
+        "objeto": "rama",
+        "cuantos": 2
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Atadura",
+        "objeto": "cordel",
+        "cuantos": 1
+      }
+    ],
+    "resultado": {
+      "objeto": "lanza",
+      "cuantos": 1
+    },
+    "pista": "Un palo largo con una lasca en la punta mantiene las distancias.",
+    "porque": "Toda la fuerza se junta en una punta muy pequeña.",
+    "respaldo": {
+      "fuentes": [
+        "yaroshevich-2010"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "probable"
+    }
+  },
+  {
+    "id": "tejer-cesta",
+    "nombre": "Cesta",
+    "edad": "piedra",
+    "verbo": "Tejer",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Fibra",
+        "objeto": "fibra",
+        "cuantos": 8
+      }
+    ],
+    "resultado": {
+      "objeto": "cesta",
+      "cuantos": 1,
+      "materialDe": "cuerpo"
+    },
+    "pista": "A manos llenas no se va lejos. Con mucha fibra se teje algo donde llevar cosas.",
+    "porque": "Fibras cruzadas que se sujetan unas a otras: pesa poco y carga mucho.",
+    "respaldo": {
+      "fuentes": [
+        "solazzo-2016"
+      ],
+      "epoca": "c. 8200-7300 a. C. (Nahal Hemar)",
+      "region": "Levante",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "palos-fuego",
+    "nombre": "Palos de hacer fuego",
+    "edad": "piedra",
+    "verbo": "Preparar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Palos secos",
+        "objeto": "rama",
+        "cuantos": 2
+      }
+    ],
+    "resultado": {
+      "objeto": "taladro",
+      "cuantos": 1,
+      "materialDe": "cuerpo"
+    },
+    "pista": "Dos palos secos frotados con ganas acaban echando humo.",
+    "porque": "La fricción calienta el serrín hasta que se vuelve brasa.",
+    "respaldo": {
+      "fuentes": [
+        "goren-inbar-2012"
+      ],
+      "epoca": "Neolítico; antes, muy probable",
+      "region": "Valle del Jordán",
+      "certeza": "probable",
+      "nota": "Las piezas de taladro de fuego más antiguas identificadas son de barro cocido, de hace unos 8.000 años. Los palos de madera no se conservan."
+    }
+  },
+  {
+    "id": "hoguera",
+    "nombre": "Hoguera",
+    "edad": "piedra",
+    "verbo": "Encender",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Ramas",
+        "objeto": "rama",
+        "cuantos": 3
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Yesca",
+        "objeto": "fibra",
+        "cuantos": 2
+      },
+      {
+        "rol": "util",
+        "nombre": "Para prender",
+        "objeto": "taladro",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "lugar": "hoguera",
+      "cuantos": 1
+    },
+    "pista": "Unos palos que echan humo, hierba seca y ramas: solo falta juntarlo.",
+    "porque": "La brasa prende la hierba, la hierba las ramas y las ramas la leña gorda: siempre de fino a grueso.",
+    "respaldo": {
+      "fuentes": [
+        "nadel-2004",
+        "grosman-2016"
+      ],
+      "epoca": "Paleolítico en adelante",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Hogares al aire libre en Ohalo II y en poblados natufienses."
+    }
+  },
+  {
+    "id": "asar-carne",
+    "nombre": "Carne asada",
+    "edad": "piedra",
+    "verbo": "Asar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Carne",
+        "objeto": "carne",
+        "cuantos": 1
+      }
+    ],
+    "resultado": {
+      "objeto": "carne-asada",
+      "cuantos": 1
+    },
+    "pista": "La carne cruda sienta mal. ¿Y si la acercas al fuego?",
+    "porque": "El calor rompe las fibras y mata lo que sienta mal: el cuerpo aprovecha mucho más.",
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Huesos de uro con marcas de corte y aprovechados a fondo en Hilazon Tachtit. El asado concreto es una deducción."
+    },
+    "cerca": "hoguera"
+  },
+  {
+    "id": "cama",
+    "nombre": "Cama de hierba",
+    "edad": "piedra",
+    "verbo": "Extender",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Hierba",
+        "objeto": "fibra",
+        "cuantos": 6
+      }
+    ],
+    "resultado": {
+      "lugar": "cama",
+      "cuantos": 1
+    },
+    "pista": "El suelo está duro. Un buen montón de hierba lo arregla.",
+    "porque": "La hierba guarda aire, y el aire separa del suelo frío.",
+    "respaldo": {
+      "fuentes": [
+        "nadel-2004"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, Levante",
+      "certeza": "demostrado",
+      "nota": "Lechos de hierba alrededor de un hogar en Ohalo II."
+    }
+  },
+  {
+    "id": "choza",
+    "nombre": "Choza de ramas",
+    "edad": "piedra",
+    "verbo": "Levantar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Ramas",
+        "objeto": "rama",
+        "cuantos": 10
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Hierba",
+        "objeto": "fibra",
+        "cuantos": 8
+      }
+    ],
+    "resultado": {
+      "lugar": "choza",
+      "cuantos": 1
+    },
+    "pista": "Ramas clavadas en círculo y hierba por encima cortarían el viento.",
+    "porque": "Para el viento y retiene el calor. Con una cama dentro ya tienes casa.",
+    "respaldo": {
+      "fuentes": [
+        "nadel-2004"
+      ],
+      "epoca": "Hace unos 23.000 años",
+      "region": "Ohalo II, Levante",
+      "certeza": "demostrado",
+      "nota": "Chozas de ramas de taray, sauce y roble cubiertas de hierba."
+    }
+  },
+  {
+    "id": "raspar-piel",
+    "nombre": "Piel raspada",
+    "edad": "piedra",
+    "verbo": "Raspar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Piel",
+        "objeto": "piel",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Filo",
+        "objeto": "lasca",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "piel-raspada",
+      "cuantos": 1
+    },
+    "pista": "La piel de un animal se pudre si no se limpia. Algo con filo ayudaría.",
+    "porque": "Sin grasa ni carne pegada, la piel aguanta y se puede coser.",
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Huellas de uso de trabajo de pieles en el Natufiense."
+    }
+  },
+  {
+    "id": "punzon",
+    "nombre": "Punzón de hueso",
+    "edad": "piedra",
+    "verbo": "Afilar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Hueso",
+        "objeto": "hueso",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Filo",
+        "objeto": "lasca",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "punzon",
+      "cuantos": 1,
+      "materialDe": "cuerpo"
+    },
+    "pista": "Un hueso roto pincha. Afilado, atravesaría una piel.",
+    "porque": "El hueso es duro pero no salta en lascas: se afila raspando.",
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991",
+        "palegawra-2020"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "coser-zurron",
+    "nombre": "Zurrón de piel",
+    "edad": "piedra",
+    "verbo": "Coser",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Piel raspada",
+        "objeto": "piel-raspada",
+        "cuantos": 1
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Hilo",
+        "objeto": "tendon",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Para agujerear",
+        "objeto": "punzon",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "zurron",
+      "cuantos": 1
+    },
+    "pista": "Con piel limpia, tendón y algo que agujeree se puede coser una bolsa.",
+    "porque": "El tendón encoge al secarse y aprieta la costura.",
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "El cuero no se conserva: es una deducción a partir del trabajo de pieles."
+    }
+  },
+  {
+    "id": "coser-odre",
+    "nombre": "Odre",
+    "edad": "piedra",
+    "verbo": "Coser",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Piel raspada",
+        "objeto": "piel-raspada",
+        "cuantos": 1
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Hilo",
+        "objeto": "tendon",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Para agujerear",
+        "objeto": "punzon",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "odre",
+      "cuantos": 1
+    },
+    "pista": "Una bolsa de piel bien cerrada podría llevar agua.",
+    "porque": "Costuras apretadas y piel limpia: gotea poco.",
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "El cuero no se conserva: es una deducción a partir del trabajo de pieles."
+    }
+  },
+  {
+    "id": "coser-capa",
+    "nombre": "Capa de piel",
+    "edad": "piedra",
+    "verbo": "Coser",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Piel raspada",
+        "objeto": "piel-raspada",
+        "cuantos": 2
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Hilo",
+        "objeto": "tendon",
+        "cuantos": 2
+      },
+      {
+        "rol": "util",
+        "nombre": "Para agujerear",
+        "objeto": "punzon",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "capa",
+      "cuantos": 1
+    },
+    "pista": "Los animales no pasan frío. Será por algo.",
+    "porque": "El pelo atrapa aire quieto, y el aire quieto no deja escapar el calor.",
+    "respaldo": {
+      "fuentes": [
+        "gilligan-2024",
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Los punzones y las huellas de trabajo de pieles apuntan a ropa cosida; la forma de la capa es inventada."
+    }
+  },
+  {
+    "id": "punta-hueso",
+    "nombre": "Punta de hueso",
+    "edad": "piedra",
+    "verbo": "Afilar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Hueso",
+        "objeto": "hueso",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Filo",
+        "objeto": "lasca",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "punta",
+      "cuantos": 1,
+      "materialDe": "cuerpo"
+    },
+    "pista": "El sílex se parte con facilidad. ¿Aguantaría más un hueso?",
+    "porque": "Corta menos que el sílex, pero se dobla antes de partirse.",
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Hay puntas de hueso natufienses; su uso exacto se discute."
+    }
+  },
+  {
+    "id": "punta-cuerno",
+    "nombre": "Punta de cuerno",
+    "edad": "piedra",
+    "verbo": "Afilar",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Cuerno",
+        "objeto": "cuerno",
+        "cuantos": 1
+      },
+      {
+        "rol": "util",
+        "nombre": "Filo",
+        "objeto": "lasca",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "punta",
+      "cuantos": 1,
+      "materialDe": "cuerpo"
+    },
+    "pista": "Con esto el animal se defendía. Puedes hacer lo mismo.",
+    "porque": "El cuerno es fibroso: absorbe el golpe sin partirse.",
+    "respaldo": {
+      "fuentes": [
+        "maher-2011"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Cuernos de gacela puestos en tumbas epipaleolíticas; usarlos como punta es una deducción."
+    }
+  },
+  {
+    "id": "lanza-punta",
+    "nombre": "Lanza de hueso o cuerno",
+    "edad": "piedra",
+    "verbo": "Montar",
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "nombre": "Punta",
+        "objeto": "punta",
+        "cuantos": 1
+      },
+      {
+        "rol": "mango",
+        "nombre": "Palo largo",
+        "objeto": "rama",
+        "cuantos": 2
+      },
+      {
+        "rol": "atadura",
+        "nombre": "Atadura",
+        "objeto": "cordel",
+        "cuantos": 1
+      }
+    ],
+    "resultado": {
+      "objeto": "lanza",
+      "cuantos": 1
+    },
+    "pista": "Una punta de hueso, un palo largo y cordel.",
+    "porque": "Entra menos que una de sílex y a cambio aguanta muchos más lanzamientos.",
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "nota": "Hay puntas de hueso, pero no se conservan lanzas enteras."
+    }
+  },
+  {
+    "id": "sacar-tuetano",
+    "nombre": "Tuétano",
+    "edad": "piedra",
+    "verbo": "Partir",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Hueso",
+        "objeto": "hueso",
+        "cuantos": 1
+      },
+      {
+        "rol": "percutor",
+        "nombre": "Piedra que golpea",
+        "objeto": "piedra",
+        "cuantos": 1,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "tuetano",
+      "cuantos": 1
+    },
+    "pista": "Algo suena dentro del hueso cuando lo golpeas.",
+    "porque": "El centro de los huesos largos es casi todo grasa.",
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado",
+      "nota": "En Hilazon Tachtit abrieron todos los huesos de uro que tenían tuétano."
+    }
+  },
+  {
+    "id": "moler-grano",
+    "nombre": "Harina gruesa",
+    "edad": "piedra",
+    "verbo": "Moler",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Grano",
+        "objeto": "grano",
+        "cuantos": 4
+      },
+      {
+        "rol": "percutor",
+        "nombre": "Piedras de moler",
+        "objeto": "piedra",
+        "cuantos": 2,
+        "conserva": true
+      }
+    ],
+    "resultado": {
+      "objeto": "harina",
+      "cuantos": 1
+    },
+    "pista": "El grano entero no hay quien lo mastique. Entre dos piedras, quizá.",
+    "porque": "Al romper la cáscara, el almidón queda al alcance del cuerpo.",
+    "respaldo": {
+      "fuentes": [
+        "piperno-2004",
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "cocer-torta",
+    "nombre": "Torta de pan",
+    "edad": "piedra",
+    "verbo": "Cocer",
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "nombre": "Harina",
+        "objeto": "harina",
+        "cuantos": 2
+      }
+    ],
+    "resultado": {
+      "objeto": "torta",
+      "cuantos": 1
+    },
+    "pista": "Harina, un poco de agua y una piedra caliente junto al fuego.",
+    "porque": "El calor cuaja la masa. Se hacía pan miles de años antes de cultivar trigo.",
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "cerca": "hoguera"
+  }
+]

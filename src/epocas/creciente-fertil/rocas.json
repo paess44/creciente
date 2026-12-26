@@ -1,0 +1,286 @@
+[
+  {
+    "id": "penasco-caliza",
+    "nombre": "Peñasco de caliza con sílex",
+    "modelo": "penasco",
+    "capa": "alta",
+    "material": "silex",
+    "densidad": {
+      "colinas": 15,
+      "montana": 24,
+      "bosque": 5,
+      "estepa": 2.2,
+      "valle": 1
+    },
+    "escala": [
+      0.5,
+      3.4
+    ],
+    "color": "#cbbd9b",
+    "pendienteMax": 1.6,
+    "agua": [
+      -999,
+      0.6
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gaziantep-2025",
+        "gobekli-geologia-2022"
+      ],
+      "epoca": "Eoceno (formación); uso continuo en la Prehistoria",
+      "region": "Sureste de Anatolia",
+      "certeza": "demostrado"
+    },
+    "aprovechar": [
+      {
+        "id": "picar",
+        "verbo": "Picar sílex",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "silex",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 16,
+        "uso": "picar",
+        "aguante": 5,
+        "cargas": 4
+      }
+    ]
+  },
+  {
+    "id": "penasco-basalto",
+    "nombre": "Bloque de basalto",
+    "modelo": "penasco",
+    "capa": "alta",
+    "material": "basalto",
+    "densidad": {
+      "colinas": 40,
+      "montana": 40,
+      "bosque": 14,
+      "estepa": 22,
+      "valle": 3
+    },
+    "escala": [
+      0.5,
+      2.8
+    ],
+    "color": "#5f5855",
+    "pendienteMax": 1.6,
+    "agua": [
+      -999,
+      0.6
+    ],
+    "cercaDe": {
+      "hito": "volcan",
+      "radio": 820
+    },
+    "respaldo": {
+      "fuentes": [
+        "elwad-basalto-2021",
+        "shubayqa-molienda"
+      ],
+      "epoca": "Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Manos y morteros de basalto; se transportaban lejos de su lugar de origen."
+    },
+    "aprovechar": [
+      {
+        "id": "picar",
+        "verbo": "Picar basalto",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "basalto",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 16,
+        "uso": "picar",
+        "aguante": 5,
+        "cargas": 4
+      }
+    ]
+  },
+  {
+    "id": "colada-obsidiana",
+    "nombre": "Bloque de obsidiana",
+    "modelo": "penasco",
+    "capa": "alta",
+    "material": "obsidiana",
+    "densidad": {
+      "colinas": 26,
+      "montana": 26,
+      "estepa": 26,
+      "bosque": 26
+    },
+    "escala": [
+      0.5,
+      1.9
+    ],
+    "color": "#2b2a33",
+    "pendienteMax": 1.6,
+    "agua": [
+      -999,
+      0
+    ],
+    "cercaDe": {
+      "hito": "volcan",
+      "radio": 330
+    },
+    "respaldo": {
+      "fuentes": [
+        "obsidiana-chia-sabz"
+      ],
+      "epoca": "Neolítico precerámico",
+      "region": "Nemrut Dağ y Bingöl",
+      "certeza": "demostrado",
+      "nota": "Licencia de distancia: en la realidad viajaba cientos de kilómetros."
+    },
+    "aprovechar": [
+      {
+        "id": "picar",
+        "verbo": "Picar obsidiana",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "obsidiana",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 16,
+        "uso": "picar",
+        "aguante": 4,
+        "cargas": 4
+      }
+    ]
+  },
+  {
+    "id": "afloramiento-malaquita",
+    "nombre": "Afloramiento de malaquita",
+    "modelo": "penasco",
+    "capa": "alta",
+    "material": "malaquita",
+    "densidad": {
+      "montana": 16,
+      "colinas": 16
+    },
+    "escala": [
+      0.5,
+      1.6
+    ],
+    "color": "#4f8f74",
+    "pendienteMax": 1.6,
+    "agua": [
+      -999,
+      0
+    ],
+    "cercaDe": {
+      "hito": "cuernos",
+      "radio": 420
+    },
+    "respaldo": {
+      "fuentes": [
+        "bar-yosef-mayer-2008"
+      ],
+      "epoca": "Natufiense tardío - PPNB (cuentas)",
+      "region": "Levante y Anatolia",
+      "certeza": "demostrado",
+      "nota": "Licencia de distancia. En la realidad se usó primero como adorno verde, mucho antes que como mineral de cobre."
+    },
+    "aprovechar": [
+      {
+        "id": "picar",
+        "verbo": "Picar malaquita",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "malaquita",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 16,
+        "uso": "picar",
+        "aguante": 4,
+        "cargas": 4
+      }
+    ]
+  },
+  {
+    "id": "aguja-caliza",
+    "nombre": "Aguja de caliza",
+    "modelo": "aguja",
+    "capa": "alta",
+    "material": "caliza",
+    "densidad": {},
+    "escala": [
+      2.6,
+      4.6
+    ],
+    "color": "#d2c4a2",
+    "pendienteMax": 9,
+    "agua": [
+      -999,
+      0
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gobekli-geologia-2022"
+      ],
+      "epoca": "Formación geológica",
+      "region": "Sureste de Anatolia",
+      "certeza": "hipotesis",
+      "nota": "La roca es real; esta forma concreta es un recurso visual para orientarse."
+    },
+    "aprovechar": [
+      {
+        "id": "picar",
+        "verbo": "Picar caliza",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "caliza",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 8,
+        "uso": "picar",
+        "aguante": 4,
+        "cargas": 6
+      }
+    ]
+  },
+  {
+    "id": "abrigo-caliza",
+    "nombre": "Abrigo rocoso",
+    "modelo": "abrigo",
+    "capa": "alta",
+    "material": "caliza",
+    "densidad": {},
+    "escala": [
+      1,
+      1
+    ],
+    "color": "#bfb192",
+    "pendienteMax": 9,
+    "agua": [
+      -999,
+      0
+    ],
+    "respaldo": {
+      "fuentes": [
+        "palegawra-2020"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Zagros noroccidental",
+      "certeza": "demostrado"
+    }
+  }
+]

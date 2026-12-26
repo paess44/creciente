@@ -1,0 +1,82 @@
+import { describe, expect, test } from 'vitest';
+import { Almacen, type Cajon } from '../src/guardado/almacen';
+import { aTexto, deTexto, type Partida } from '../src/guardado/partida';
+import { guiaNueva, guiaVeterana } from '../src/sim/consejero';
+import { cuerpoSano } from '../src/sim/cuerpo';
+import { estadoInicial } from '../src/sim/personaje/personaje';
+import { inventarioVacio } from '../src/sim/datos/inventario';
+import { mapaVacio } from '../src/sim/mapa';
+import { saberVacio } from '../src/sim/objetos/taller';
+
+const partida = (x: number, guardada: string): Partida => ({
+  juego: 'creciente', version: 4, epoca: 'creciente-fertil', semilla: 42, dias: 3.4,
+  personaje: { ...estadoInicial(x, 12.5, -300.25, 1.1), modo: 'suelo', energia: 61 },
+  camara: { yaw: 0.4, pitch: 0.2, zoom: 5 }, inventario: inventarioVacio(), saber: saberVacio(), mapa: mapaVacio(), cambios: { '12,30': { talar: [4.5, 1] } }, sueltos: [], cuerpo: { ...cuerpoSano(), agua: 33 }, lugares: [], cazados: { '3,4': [1, 2.5] }, refugio: { x: 5, z: 6 }, guia: { ...guiaNueva(), cuenta: { 'recoger.0': 1 }, hechos: ['mover'], elegidos: ['cama'], humo: { x: 1, z: 2, visto: false } }, segundosJugados: 900, guardada,
+});
+const cajon = (): Cajon & { m: Map<string, string> } => {
+  const m = new Map<string, string>();
+  return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
+};
+
+describe('guardado', () => {
+  test('exportar e importar devuelve la partida idéntica', () => {
+    const p = partida(123.456, '2026-01-01T10:00:00Z');
+    expect(deTexto(aTexto(p))).toEqual(p);
+  });
+  test('una partida de la primera versión se abre, con la mochila vacía', () => {
+    const v1 = { ...partida(7, 'x'), version: 1, inventario: { manos: [null, null], barra: [null, null, null, null, null], carga: [] }, saber: undefined, mapa: undefined, cambios: undefined, sueltos: undefined };
+    const p = deTexto(JSON.stringify(v1));
+    expect(p.version).toBe(4);
+    expect(p.personaje.x).toBe(7);
+    expect(p.inventario).toEqual(inventarioVacio());
+    expect(p.saber).toEqual(saberVacio());
+  });
+  test('una partida de la segunda versión conserva la mochila y empieza sana', () => {
+    const base = partida(7, 'x');
+    const { cuerpo: _c, lugares: _l, cazados: _z, refugio: _r, ...v2 } = base;
+    const carga = [{ def: 'piedra', piezas: [{ rol: 'cuerpo' as const, material: 'silex', masaKg: 0.5 }], desgaste: 0 }];
+    const { puesto: _p, ...inv } = { ...inventarioVacio(), carga };
+    const p = deTexto(JSON.stringify({ ...v2, version: 2, inventario: inv }));
+    expect(p.version).toBe(4);
+    expect(p.inventario.carga).toEqual(carga);
+    expect(p.inventario.puesto).toBeNull();
+    expect(p.cuerpo).toEqual(cuerpoSano());
+    expect([p.lugares, p.cazados, p.refugio]).toEqual([[], {}, null]);
+  });
+  test('una partida anterior a la guía no repite lo básico, pero sí recibe avisos', () => {
+    const { guia: _g, ...v3 } = partida(7, 'x');
+    const p = deTexto(JSON.stringify({ ...v3, version: 3 }));
+    expect(p.version).toBe(4);
+    expect(p.guia).toEqual(guiaVeterana());
+    expect([p.guia.activa, p.guia.primerDia]).toEqual([true, false]);
+  });
+  test('una guía dañada no impide abrir la partida', () => {
+    const p = deTexto(JSON.stringify({ ...partida(7, 'x'), guia: { activa: 1, primerDia: 'sí', cuenta: { a: 'x', b: 2 }, elegidos: [3, 'a', 'b', 'c', 'd'], humo: { x: 'no' } } }));
+    expect(p.guia).toEqual({ activa: true, primerDia: false, cuenta: { b: 2 }, hechos: [], elegidos: ['a', 'b', 'c'], humo: null });
+  });
+  test('al reabrir se carga la última', () => {
+    const c = cajon();
+    const a = new Almacen(c);
+    for (let i = 0; i < 5; i++) a.guardar(partida(i, `2026-01-01T10:00:0${i}Z`));
+    expect(new Almacen(c).cargar()!.personaje.x).toBe(4);
+  });
+  test('si el último guardado quedó a medias, se recupera el anterior', () => {
+    const c = cajon();
+    const a = new Almacen(c);
+    a.guardar(partida(1, '2026-01-01T10:00:01Z'));
+    a.guardar(partida(2, '2026-01-01T10:00:02Z'));
+    c.m.set('creciente.partida.b', c.m.get('creciente.partida.b')!.slice(0, 50));
+    expect(new Almacen(c).cargar()!.personaje.x).toBe(1);
+  });
+  test('rechaza archivos ajenos, dañados o de una versión futura con un mensaje claro', () => {
+    expect(() => deTexto('hola')).toThrow(/dañado/);
+    expect(() => deTexto('{"a":1}')).toThrow(/no es una partida/);
+    expect(() => deTexto(JSON.stringify({ ...partida(1, ''), version: 99 }))).toThrow(/más nueva/);
+    expect(() => deTexto(JSON.stringify({ ...partida(1, ''), semilla: null }))).toThrow(/semilla/);
+  });
+  test('sin espacio en el dispositivo no revienta', () => {
+    const c = cajon();
+    c.setItem = () => { throw new Error('lleno'); };
+    expect(new Almacen(c).guardar(partida(1, ''))).toBe(false);
+  });
+});

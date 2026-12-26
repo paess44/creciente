@@ -1,0 +1,652 @@
+[
+  {
+    "id": "roble",
+    "nombre": "Roble de Persia",
+    "cientifico": "Quercus brantii",
+    "modelo": "copa-ancha",
+    "capa": "alta",
+    "densidad": {
+      "bosque": 62,
+      "colinas": 5,
+      "valle": 5,
+      "montana": 3
+    },
+    "escala": [
+      0.75,
+      1.35
+    ],
+    "color": "#5f7a38",
+    "colorSecundario": "#6d5640",
+    "tronco": 0.32,
+    "pendienteMax": 0.85,
+    "agua": [
+      -999,
+      -0.6
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021",
+        "rossner-2018",
+        "wwf-zagros",
+        "van-zeist-bottema-1977"
+      ],
+      "epoca": "Holoceno temprano en adelante",
+      "region": "Zagros",
+      "certeza": "probable",
+      "nota": "En la leña de Gusir Höyük el roble es muy minoritario: en el juego hay más del que habría. La especie concreta sale de la vegetación actual."
+    },
+    "aprovechar": [
+      {
+        "id": "fruto",
+        "verbo": "Coger bellotas",
+        "da": [
+          {
+            "objeto": "bellotas",
+            "material": "bellota",
+            "min": 1,
+            "max": 3
+          }
+        ],
+        "renueva": 8
+      },
+      {
+        "id": "talar",
+        "verbo": "Talar",
+        "da": [
+          {
+            "objeto": "lena",
+            "material": "madera-roble",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "objeto": "rama",
+            "material": "madera-roble",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 36,
+        "uso": "cortar",
+        "aguante": 18,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "pistacho",
+    "nombre": "Pistacho silvestre",
+    "cientifico": "Pistacia atlantica",
+    "modelo": "copa-redonda",
+    "capa": "alta",
+    "densidad": {
+      "bosque": 30,
+      "colinas": 7,
+      "estepa": 1.6,
+      "montana": 3
+    },
+    "escala": [
+      0.7,
+      1.25
+    ],
+    "color": "#7f9447",
+    "colorSecundario": "#77624c",
+    "tronco": 0.26,
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.6
+    ],
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros central, sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Carbón de Pistacia y Amygdalus en los dos yacimientos, y cáscaras en Gusir Höyük. La especie concreta es una deducción."
+    },
+    "aprovechar": [
+      {
+        "id": "fruto",
+        "verbo": "Coger pistachos",
+        "da": [
+          {
+            "objeto": "pistachos",
+            "material": "pistacho",
+            "min": 2,
+            "max": 4
+          }
+        ],
+        "renueva": 8
+      },
+      {
+        "id": "talar",
+        "verbo": "Talar",
+        "da": [
+          {
+            "objeto": "lena",
+            "material": "madera-pistacho",
+            "min": 2,
+            "max": 2
+          },
+          {
+            "objeto": "rama",
+            "material": "madera-pistacho",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 36,
+        "uso": "cortar",
+        "aguante": 15,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "pistacho-viejo",
+    "nombre": "Pistacho centenario",
+    "cientifico": "Pistacia atlantica",
+    "modelo": "copa-ancha",
+    "capa": "alta",
+    "densidad": {},
+    "escala": [
+      3.4,
+      3.4
+    ],
+    "color": "#6f8a3e",
+    "colorSecundario": "#6a5542",
+    "tronco": 0.42,
+    "pendienteMax": 9,
+    "agua": [
+      -999,
+      0
+    ],
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros central, sureste de Anatolia",
+      "certeza": "probable",
+      "nota": "Tamaño exagerado para que sirva de punto de referencia."
+    },
+    "aprovechar": [
+      {
+        "id": "fruto",
+        "verbo": "Coger pistachos",
+        "da": [
+          {
+            "objeto": "pistachos",
+            "material": "pistacho",
+            "min": 6,
+            "max": 10
+          }
+        ],
+        "renueva": 4
+      }
+    ]
+  },
+  {
+    "id": "almendro",
+    "nombre": "Almendro silvestre",
+    "cientifico": "Amygdalus sp.",
+    "modelo": "arbusto",
+    "capa": "alta",
+    "densidad": {
+      "colinas": 24,
+      "montana": 26,
+      "bosque": 14,
+      "estepa": 2
+    },
+    "escala": [
+      0.7,
+      1.4
+    ],
+    "color": "#93a063",
+    "colorSecundario": "#7a6450",
+    "pendienteMax": 1.1,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros central, sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Carbón de Pistacia y Amygdalus en los dos yacimientos, y cáscaras en Gusir Höyük. La especie concreta es una deducción."
+    },
+    "aprovechar": [
+      {
+        "id": "fruto",
+        "verbo": "Coger almendras",
+        "da": [
+          {
+            "objeto": "almendras",
+            "material": "almendra",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 8
+      },
+      {
+        "id": "talar",
+        "verbo": "Cortar",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-almendro",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 18,
+        "uso": "cortar",
+        "aguante": 5,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "alamo",
+    "nombre": "Álamo del Éufrates",
+    "cientifico": "Populus euphratica",
+    "modelo": "alamo",
+    "capa": "alta",
+    "densidad": {
+      "valle": 40,
+      "marisma": 3
+    },
+    "escala": [
+      0.8,
+      1.35
+    ],
+    "color": "#87a24d",
+    "colorSecundario": "#8a7a62",
+    "tronco": 0.22,
+    "pendienteMax": 0.6,
+    "agua": [
+      -999,
+      -0.35
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "demostrado"
+    },
+    "aprovechar": [
+      {
+        "id": "rama",
+        "verbo": "Coger una rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-alamo",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 3
+      },
+      {
+        "id": "talar",
+        "verbo": "Talar",
+        "da": [
+          {
+            "objeto": "lena",
+            "material": "madera-alamo",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "objeto": "rama",
+            "material": "madera-alamo",
+            "min": 2,
+            "max": 2
+          }
+        ],
+        "renueva": 30,
+        "uso": "cortar",
+        "aguante": 11,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "taray",
+    "nombre": "Taray",
+    "cientifico": "Tamarix sp.",
+    "modelo": "arbusto",
+    "capa": "alta",
+    "densidad": {
+      "valle": 44,
+      "marisma": 14
+    },
+    "escala": [
+      0.9,
+      1.7
+    ],
+    "color": "#8fa577",
+    "colorSecundario": "#7d5a48",
+    "pendienteMax": 0.6,
+    "agua": [
+      -999,
+      0.1
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit",
+        "chogha-golan-2015"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "demostrado"
+    },
+    "aprovechar": [
+      {
+        "id": "rama",
+        "verbo": "Partir varas",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-taray",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 4
+      },
+      {
+        "id": "talar",
+        "verbo": "Cortar",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-taray",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 14,
+        "uso": "cortar",
+        "aguante": 4,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "carrizo",
+    "nombre": "Carrizo",
+    "cientifico": "Phragmites australis",
+    "modelo": "carrizo",
+    "capa": "alta",
+    "densidad": {
+      "marisma": 230,
+      "valle": 26
+    },
+    "escala": [
+      0.75,
+      1.25
+    ],
+    "color": "#a3a85c",
+    "colorSecundario": "#c9b483",
+    "pendienteMax": 0.5,
+    "agua": [
+      -0.45,
+      0.9
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "probable"
+    },
+    "aprovechar": [
+      {
+        "id": "fibra",
+        "verbo": "Arrancar carrizo",
+        "da": [
+          {
+            "objeto": "fibra",
+            "material": "fibra-vegetal",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 4,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "hierba-verde",
+    "nombre": "Pastos de ribera",
+    "cientifico": "Poaceae",
+    "modelo": "hierba",
+    "capa": "baja",
+    "densidad": {
+      "valle": 2100,
+      "bosque": 1100,
+      "marisma": 1300,
+      "colinas": 350,
+      "montana": 260
+    },
+    "escala": [
+      0.7,
+      1.5
+    ],
+    "color": "#8fa950",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.15
+    ],
+    "respaldo": {
+      "fuentes": [
+        "colledge-conolly-2010"
+      ],
+      "epoca": "Epipaleolítico final",
+      "region": "Éufrates medio",
+      "certeza": "probable"
+    },
+    "aprovechar": [
+      {
+        "id": "fibra",
+        "verbo": "Arrancar hierba",
+        "da": [
+          {
+            "objeto": "fibra",
+            "material": "fibra-vegetal",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 3,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "hierba-seca",
+    "nombre": "Pastos de estepa",
+    "cientifico": "Poaceae",
+    "modelo": "hierba",
+    "capa": "baja",
+    "densidad": {
+      "estepa": 1500,
+      "colinas": 1000,
+      "bosque": 260,
+      "montana": 420
+    },
+    "escala": [
+      0.7,
+      1.4
+    ],
+    "color": "#cdb768",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.4
+    ],
+    "respaldo": {
+      "fuentes": [
+        "colledge-conolly-2010",
+        "van-zeist-bottema-1977"
+      ],
+      "epoca": "Tardiglaciar - Holoceno temprano",
+      "region": "Éufrates medio, Zagros",
+      "certeza": "probable"
+    },
+    "aprovechar": [
+      {
+        "id": "fibra",
+        "verbo": "Arrancar hierba",
+        "da": [
+          {
+            "objeto": "fibra",
+            "material": "fibra-vegetal",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 3,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "artemisia",
+    "nombre": "Artemisia",
+    "cientifico": "Artemisia sp.",
+    "modelo": "artemisia",
+    "capa": "baja",
+    "densidad": {
+      "estepa": 330,
+      "colinas": 130,
+      "montana": 160
+    },
+    "escala": [
+      0.7,
+      1.4
+    ],
+    "color": "#a3ab86",
+    "pendienteMax": 1.0,
+    "agua": [
+      -999,
+      -0.6
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-bottema-1977"
+      ],
+      "epoca": "Tardiglaciar",
+      "region": "Zagros",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "cebada-silvestre",
+    "nombre": "Cebada silvestre",
+    "cientifico": "Hordeum spontaneum",
+    "modelo": "espigas",
+    "capa": "baja",
+    "densidad": {
+      "colinas": 520,
+      "bosque": 300,
+      "estepa": 120
+    },
+    "escala": [
+      0.8,
+      1.2
+    ],
+    "color": "#d6bd6a",
+    "pendienteMax": 0.7,
+    "agua": [
+      -999,
+      -0.6
+    ],
+    "respaldo": {
+      "fuentes": [
+        "weiss-zohary-2011",
+        "arranz-otaegui-2016"
+      ],
+      "epoca": "Epipaleolítico - Neolítico",
+      "region": "Creciente Fértil",
+      "certeza": "demostrado"
+    },
+    "aprovechar": [
+      {
+        "id": "grano",
+        "verbo": "Recoger espigas",
+        "da": [
+          {
+            "objeto": "grano",
+            "material": "cereal-silvestre",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 8,
+        "quita": true
+      }
+    ]
+  },
+  {
+    "id": "trigo-silvestre",
+    "nombre": "Escanda silvestre",
+    "cientifico": "Triticum dicoccoides",
+    "modelo": "espigas",
+    "capa": "baja",
+    "densidad": {
+      "bosque": 260,
+      "colinas": 240
+    },
+    "escala": [
+      0.85,
+      1.25
+    ],
+    "color": "#c9a552",
+    "pendienteMax": 0.7,
+    "agua": [
+      -999,
+      -0.6
+    ],
+    "respaldo": {
+      "fuentes": [
+        "weiss-zohary-2011"
+      ],
+      "epoca": "Epipaleolítico - Neolítico",
+      "region": "Creciente Fértil",
+      "certeza": "demostrado"
+    },
+    "aprovechar": [
+      {
+        "id": "grano",
+        "verbo": "Recoger espigas",
+        "da": [
+          {
+            "objeto": "grano",
+            "material": "cereal-silvestre",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 8,
+        "quita": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,988 @@
+[
+  {
+    "id": "piedra",
+    "nombre": "Piedra",
+    "forma": "piedra",
+    "masaKg": 0.9,
+    "volumenL": 0.4,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "basalto",
+          "caliza",
+          "silex",
+          "obsidiana",
+          "malaquita"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "elwad-basalto-2021",
+        "shubayqa-molienda"
+      ],
+      "epoca": "Paleolítico en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "uso": {
+      "picar": 1,
+      "cortar": 0.12
+    },
+    "vida": 60,
+    "sirve": "Para picar roca, tallar lascas, moler o lanzarla.",
+    "lanzable": {
+      "alcance": 13,
+      "dano": 8
+    }
+  },
+  {
+    "id": "rama",
+    "nombre": "Rama",
+    "forma": "rama",
+    "masaKg": 0.45,
+    "volumenL": 0.9,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "madera-roble",
+          "madera-pistacho",
+          "madera-almendro",
+          "madera-alamo",
+          "madera-taray"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "nadel-2004"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Ramas de taray, sauce y roble en las chozas de Ohalo II."
+    },
+    "uso": {
+      "picar": 0.2
+    },
+    "vida": 14,
+    "sirve": "Mango de herramientas, leña fina y paredes de choza.",
+    "combustible": 0.07
+  },
+  {
+    "id": "lena",
+    "nombre": "Leña",
+    "forma": "tronco",
+    "masaKg": 2.2,
+    "volumenL": 3.2,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "madera-roble",
+          "madera-pistacho",
+          "madera-almendro",
+          "madera-alamo",
+          "madera-taray"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "nadel-2004",
+        "gusir-2021"
+      ],
+      "epoca": "Paleolítico en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "sirve": "Mantiene una hoguera encendida muchas horas.",
+    "combustible": 0.24
+  },
+  {
+    "id": "fibra",
+    "nombre": "Manojo de fibra",
+    "forma": "haz",
+    "masaKg": 0.08,
+    "volumenL": 0.3,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "liu-2022"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "sirve": "Se tuerce en cordel, se teje y prende enseguida."
+  },
+  {
+    "id": "pistachos",
+    "nombre": "Pistachos",
+    "forma": "fruto",
+    "masaKg": 0.06,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "pistacho"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021",
+        "chogha-golan-2015"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros, sureste de Anatolia",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": 22,
+      "texto": "Saben a resina, pero llenan.",
+      "comida": 9
+    },
+    "sirve": "Comida que se come tal cual."
+  },
+  {
+    "id": "almendras",
+    "nombre": "Almendras amargas",
+    "forma": "fruto",
+    "masaKg": 0.06,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "almendra"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021",
+        "kabukcu-2022"
+      ],
+      "epoca": "Paleolítico - PPNA",
+      "region": "Sureste de Anatolia, Zagros",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": -30,
+      "texto": "¡Puaj, qué amargas! Crudas sientan fatal. Habrá que tratarlas antes de comerlas.",
+      "comida": -3,
+      "salud": -8
+    },
+    "sirve": "Amarga y mala cruda. Mejor no."
+  },
+  {
+    "id": "bellotas",
+    "nombre": "Bellotas",
+    "forma": "fruto",
+    "masaKg": 0.08,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "bellota"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico",
+      "region": "Zagros",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Sin fuente de su consumo en la zona."
+    },
+    "comestible": {
+      "energia": 4,
+      "texto": "Ásperas y amargas. Algo alimentan, pero así no hay quien las coma.",
+      "comida": 3
+    },
+    "sirve": "Llena un poco, pero sabe fatal."
+  },
+  {
+    "id": "grano",
+    "nombre": "Espigas silvestres",
+    "forma": "haz",
+    "masaKg": 0.05,
+    "volumenL": 0.25,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "cereal-silvestre"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico",
+      "region": "Creciente Fértil",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": 3,
+      "texto": "Duro como arena. Molido y al fuego sería otra cosa.",
+      "comida": 2
+    },
+    "sirve": "Molido y al fuego se vuelve torta."
+  },
+  {
+    "id": "lasca",
+    "nombre": "Lasca afilada",
+    "forma": "lasca",
+    "masaKg": 0.08,
+    "volumenL": 0.05,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "silex",
+          "obsidiana"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces"
+      ],
+      "epoca": "Paleolítico en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "uso": {
+      "cortar": 0.8
+    },
+    "vida": 26,
+    "sirve": "Filo rápido: corta carne, raspa pieles y hace de punta."
+  },
+  {
+    "id": "cordel",
+    "nombre": "Cordel",
+    "forma": "cordel",
+    "masaKg": 0.05,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "liu-2022",
+        "nadel-1994"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "sirve": "Ata cabezas a mangos y cose bolsas."
+  },
+  {
+    "id": "cuchillo",
+    "nombre": "Cuchillo",
+    "forma": "cuchillo",
+    "masaKg": 0,
+    "volumenL": 0.3,
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "materiales": [
+          "silex",
+          "obsidiana"
+        ]
+      },
+      {
+        "rol": "mango",
+        "materiales": [
+          "madera-roble",
+          "madera-pistacho",
+          "madera-almendro",
+          "madera-alamo",
+          "madera-taray"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "En Ohalo II hay láminas de sílex usadas a mano y otras enmangadas; este cuchillo concreto es una deducción."
+    },
+    "uso": {
+      "cortar": 1.7
+    },
+    "vida": 90,
+    "sirve": "Corta mejor y dura más que una lasca suelta."
+  },
+  {
+    "id": "hacha",
+    "nombre": "Hacha",
+    "forma": "hacha",
+    "masaKg": 0,
+    "volumenL": 1.6,
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "materiales": [
+          "basalto",
+          "silex",
+          "obsidiana"
+        ]
+      },
+      {
+        "rol": "mango",
+        "materiales": [
+          "madera-roble",
+          "madera-pistacho",
+          "madera-almendro",
+          "madera-alamo",
+          "madera-taray"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "yerkes-2012"
+      ],
+      "epoca": "PPNB temprano (Motza, Israel)",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Hachas pequeñas con huellas de mango y de cortar madera. Las grandes, para talar árboles, llegan más tarde, con el filo pulido."
+    },
+    "uso": {
+      "cortar": 2.6,
+      "picar": 1.7
+    },
+    "vida": 130,
+    "sirve": "Tala árboles y pica roca."
+  },
+  {
+    "id": "lanza",
+    "nombre": "Lanza",
+    "forma": "lanza",
+    "masaKg": 0,
+    "volumenL": 1.8,
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "materiales": [
+          "silex",
+          "obsidiana",
+          "hueso",
+          "cuerno"
+        ]
+      },
+      {
+        "rol": "mango",
+        "materiales": [
+          "madera-roble",
+          "madera-pistacho",
+          "madera-almendro",
+          "madera-alamo",
+          "madera-taray"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "yaroshevich-2010"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "Los proyectiles con piezas de piedra están demostrados; el astil de madera no se conserva."
+    },
+    "uso": {
+      "clavar": 2,
+      "cortar": 0.5
+    },
+    "vida": 70,
+    "sirve": "Para cazar. Se clava de cerca y se lanza de lejos.",
+    "lanzable": {
+      "alcance": 18,
+      "dano": 14
+    }
+  },
+  {
+    "id": "cesta",
+    "nombre": "Cesta",
+    "forma": "cesta",
+    "masaKg": 0.5,
+    "volumenL": 1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "fibra-vegetal"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "solazzo-2016"
+      ],
+      "epoca": "c. 8200-7300 a. C. (Nahal Hemar)",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Las cestas conservadas más antiguas de la zona; seguramente se hacían desde mucho antes."
+    },
+    "contenedor": {
+      "volumenL": 16,
+      "pesoMaxKg": 9,
+      "admite": [
+        "solido",
+        "grano"
+      ]
+    },
+    "sirve": "Te deja llevar más cosas."
+  },
+  {
+    "id": "hoz-silex",
+    "nombre": "Hoz con láminas de sílex",
+    "volumenL": 0.8,
+    "piezas": [
+      {
+        "rol": "cabeza",
+        "materiales": [
+          "silex",
+          "obsidiana"
+        ]
+      },
+      {
+        "rol": "mango",
+        "materiales": [
+          "madera-taray"
+        ]
+      },
+      {
+        "rol": "adhesivo",
+        "materiales": [
+          "betun"
+        ],
+        "opcional": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces",
+        "friesem-2019",
+        "boeda-1996"
+      ],
+      "epoca": "Desde c. 21.000 a. C.; común en el Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "La hoz compuesta está demostrada; los mangos natufienses que se conservan son de hueso y asta. Como adhesivo hay restos a base de cal en una hoz de el-Wad; el betún en esta hoz es una deducción a partir de su uso más antiguo en Siria."
+    },
+    "forma": "cuchillo",
+    "masaKg": 0,
+    "uso": {
+      "cortar": 1.2
+    },
+    "vida": 80,
+    "futura": true
+  },
+  {
+    "id": "carne",
+    "nombre": "Carne cruda",
+    "forma": "carne",
+    "sirve": "Ásala en una hoguera: alimenta el triple y no sienta mal.",
+    "masaKg": 0.4,
+    "volumenL": 0.4,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "carne"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "yeomans-2017",
+        "starkovich-stiner-2009"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": 4,
+      "texto": "Cruda y correosa. El estómago protesta.",
+      "comida": 13,
+      "salud": -6
+    }
+  },
+  {
+    "id": "carne-asada",
+    "nombre": "Carne asada",
+    "forma": "asado",
+    "sirve": "La mejor comida que hay por ahora.",
+    "masaKg": 0.3,
+    "volumenL": 0.3,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "carne-asada"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Huesos de uro con marcas de corte y aprovechados a fondo en Hilazon Tachtit. El asado concreto es una deducción."
+    },
+    "comestible": {
+      "energia": 30,
+      "texto": "Crujiente por fuera y jugosa por dentro. ¡Qué maravilla!",
+      "comida": 38,
+      "salud": 4
+    }
+  },
+  {
+    "id": "piel",
+    "nombre": "Piel sin limpiar",
+    "forma": "piel",
+    "sirve": "Ráspala con una lasca para poder coserla.",
+    "masaKg": 1.2,
+    "volumenL": 2,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "piel"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "La piel no se conserva; quedan las huellas de trabajarla en las herramientas."
+    }
+  },
+  {
+    "id": "piel-raspada",
+    "nombre": "Piel raspada",
+    "forma": "piel",
+    "sirve": "Para coser ropa, bolsas y odres.",
+    "masaKg": 0.8,
+    "volumenL": 1.5,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "piel-raspada"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Huellas de uso de trabajo de pieles en el Natufiense."
+    }
+  },
+  {
+    "id": "hueso",
+    "nombre": "Hueso",
+    "forma": "hueso",
+    "sirve": "Dentro hay tuétano; afilado, es punzón o punta.",
+    "masaKg": 0.35,
+    "volumenL": 0.4,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "hueso"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "cuerno",
+    "nombre": "Cuerno",
+    "forma": "cuerno",
+    "sirve": "Tenaz: buena punta de lanza que casi no se rompe.",
+    "masaKg": 0.3,
+    "volumenL": 0.4,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "cuerno"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "maher-2011"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Cuernos de gacela puestos en tumbas epipaleolíticas; usarlos como punta es una deducción."
+    }
+  },
+  {
+    "id": "tendon",
+    "nombre": "Tendón",
+    "forma": "cordel",
+    "sirve": "Hilo muy fuerte para coser pieles.",
+    "masaKg": 0.05,
+    "volumenL": 0.05,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "tendon"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Cose bien y encoge al secarse, pero no he encontrado una fuente de la zona."
+    }
+  },
+  {
+    "id": "tuetano",
+    "nombre": "Tuétano",
+    "forma": "fruto",
+    "sirve": "Grasa pura: poca cantidad y mucha energía.",
+    "masaKg": 0.1,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "tuetano"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado",
+      "nota": "En Hilazon Tachtit abrieron todos los huesos de uro que tenían tuétano."
+    },
+    "comestible": {
+      "energia": 20,
+      "texto": "Grasiento y delicioso.",
+      "comida": 18
+    }
+  },
+  {
+    "id": "punzon",
+    "nombre": "Punzón de hueso",
+    "forma": "punzon",
+    "sirve": "Agujerea la piel para coserla. Se usa sin gastarse.",
+    "masaKg": 0.12,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "hueso"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991",
+        "palegawra-2020"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "punta",
+    "nombre": "Punta afilada",
+    "forma": "lasca",
+    "sirve": "Cabeza de lanza: pincha menos que el sílex, pero dura mucho más.",
+    "masaKg": 0.12,
+    "volumenL": 0.1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "hueso",
+          "cuerno"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Hay puntas de hueso natufienses; su uso exacto se discute."
+    }
+  },
+  {
+    "id": "taladro",
+    "nombre": "Palos de hacer fuego",
+    "forma": "taladro",
+    "sirve": "Frotando uno contra otro sale una brasa. Se usa sin gastarse.",
+    "masaKg": 0.5,
+    "volumenL": 0.7,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "madera-roble",
+          "madera-pistacho",
+          "madera-almendro",
+          "madera-alamo",
+          "madera-taray"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "goren-inbar-2012"
+      ],
+      "epoca": "Neolítico; antes, muy probable",
+      "region": "Valle del Jordán",
+      "certeza": "probable",
+      "nota": "Las piezas de taladro de fuego más antiguas identificadas son de barro cocido, de hace unos 8.000 años. Los palos de madera no se conservan."
+    },
+    "prende": true
+  },
+  {
+    "id": "harina",
+    "nombre": "Harina gruesa",
+    "forma": "monton",
+    "sirve": "Con agua y una piedra caliente se vuelve torta.",
+    "masaKg": 0.2,
+    "volumenL": 0.25,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "harina"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "piperno-2004",
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": 3,
+      "texto": "Polvo seco. Se pega a la barba.",
+      "comida": 4
+    }
+  },
+  {
+    "id": "torta",
+    "nombre": "Torta de pan",
+    "forma": "torta",
+    "sirve": "Comida que pesa poco y llena bastante.",
+    "masaKg": 0.18,
+    "volumenL": 0.2,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "pan"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "comestible": {
+      "energia": 24,
+      "texto": "Pan. Aún nadie sabe lo que acabas de empezar.",
+      "comida": 27,
+      "salud": 2
+    }
+  },
+  {
+    "id": "zurron",
+    "nombre": "Zurrón de piel",
+    "forma": "zurron",
+    "sirve": "Llevas más peso y más cosas.",
+    "masaKg": 0,
+    "volumenL": 1,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "piel-raspada"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "tendon"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "El cuero no se conserva: es una deducción a partir del trabajo de pieles."
+    },
+    "contenedor": {
+      "volumenL": 16,
+      "pesoMaxKg": 9,
+      "admite": [
+        "solido",
+        "grano"
+      ],
+      "max": 1
+    }
+  },
+  {
+    "id": "odre",
+    "nombre": "Odre",
+    "forma": "odre",
+    "sirve": "Lleva agua para cuatro tragos. Se llena en el río.",
+    "masaKg": 0,
+    "volumenL": 1.2,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "piel-raspada"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "tendon"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "El cuero no se conserva: es una deducción a partir del trabajo de pieles."
+    },
+    "bebida": {
+      "tragos": 4,
+      "agua": 34
+    }
+  },
+  {
+    "id": "capa",
+    "nombre": "Capa de piel",
+    "forma": "capa",
+    "sirve": "Puesta, te quita el frío de la noche y la montaña.",
+    "masaKg": 0,
+    "volumenL": 2.5,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "piel-raspada"
+        ]
+      },
+      {
+        "rol": "atadura",
+        "materiales": [
+          "tendon"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gilligan-2024",
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Los punzones y las huellas de trabajo de pieles apuntan a ropa cosida; la forma de la capa es inventada."
+    },
+    "abrigo": 9
+  }
+]

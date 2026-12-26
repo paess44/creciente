@@ -1,0 +1,37 @@
+{
+  "id": "creciente-fertil",
+  "nombre": "Creciente Fértil",
+  "descripcion": "Un territorio inspirado en el piedemonte de los Zagros y el Tauro, justo antes de la agricultura.",
+  "anioInicial": -10000,
+  "region": "Próximo Oriente",
+  "tiempo": {
+    "segundosPorDia": 1200,
+    "diasPorAnio": 12,
+    "latitud": 37,
+    "horaInicial": 0.33,
+    "diaInicial": 0,
+    "temperatura": {
+      "media": 16,
+      "estacion": 9,
+      "dia": 7,
+      "porMetro": -0.02
+    }
+  },
+  "edades": [
+    {
+      "id": "piedra",
+      "nombre": "Edad de piedra",
+      "texto": "Piedra, madera, hueso, pieles y fuego."
+    },
+    {
+      "id": "barro",
+      "nombre": "Edad del barro",
+      "texto": "Arcilla, adobe y cultivos."
+    },
+    {
+      "id": "metal",
+      "nombre": "Edad del metal",
+      "texto": "Hornos, cobre y comercio."
+    }
+  ]
+}

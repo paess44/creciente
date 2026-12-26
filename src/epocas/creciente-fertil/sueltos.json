@@ -1,0 +1,292 @@
+[
+  {
+    "id": "rama-roble",
+    "nombre": "Rama caída de roble",
+    "modelo": "rama",
+    "capa": "baja",
+    "densidad": {
+      "bosque": 26,
+      "colinas": 6
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#7d6243",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-roble",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021",
+        "rossner-2018",
+        "wwf-zagros",
+        "van-zeist-bottema-1977"
+      ],
+      "epoca": "Holoceno temprano en adelante",
+      "region": "Zagros",
+      "certeza": "probable",
+      "nota": "En la leña de Gusir Höyük el roble es muy minoritario: en el juego hay más del que habría. La especie concreta sale de la vegetación actual."
+    },
+    "cientifico": "Quercus brantii"
+  },
+  {
+    "id": "rama-pistacho",
+    "nombre": "Rama caída de pistacho",
+    "modelo": "rama",
+    "capa": "baja",
+    "densidad": {
+      "bosque": 12,
+      "colinas": 6,
+      "estepa": 3
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#8d6b45",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-pistacho",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros central, sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Carbón de Pistacia y Amygdalus en los dos yacimientos, y cáscaras en Gusir Höyük. La especie concreta es una deducción."
+    },
+    "cientifico": "Pistacia atlantica"
+  },
+  {
+    "id": "rama-alamo",
+    "nombre": "Rama caída de álamo",
+    "modelo": "rama",
+    "capa": "baja",
+    "densidad": {
+      "valle": 26,
+      "marisma": 4
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#b59c78",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-alamo",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "demostrado"
+    },
+    "cientifico": "Populus euphratica"
+  },
+  {
+    "id": "canto-basalto",
+    "nombre": "Canto de basalto",
+    "modelo": "canto",
+    "capa": "baja",
+    "densidad": {
+      "valle": 20,
+      "estepa": 20,
+      "colinas": 26,
+      "montana": 30,
+      "bosque": 10
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#6b6461",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger piedra",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "basalto",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "elwad-basalto-2021",
+        "shubayqa-molienda"
+      ],
+      "epoca": "Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Manos y morteros de basalto; se transportaban lejos de su lugar de origen."
+    },
+    "material": "basalto"
+  },
+  {
+    "id": "canto-caliza",
+    "nombre": "Canto de caliza",
+    "modelo": "canto",
+    "capa": "baja",
+    "densidad": {
+      "valle": 8,
+      "colinas": 30,
+      "montana": 30,
+      "bosque": 10,
+      "estepa": 6
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#d3c6a6",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger piedra",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "caliza",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gaziantep-2025",
+        "gobekli-geologia-2022"
+      ],
+      "epoca": "Eoceno (formación); uso continuo en la Prehistoria",
+      "region": "Sureste de Anatolia",
+      "certeza": "demostrado"
+    },
+    "material": "caliza"
+  },
+  {
+    "id": "nodulo-silex",
+    "nombre": "Nódulo de sílex",
+    "modelo": "canto",
+    "capa": "baja",
+    "densidad": {
+      "colinas": 18,
+      "montana": 10,
+      "valle": 9,
+      "bosque": 5,
+      "estepa": 2
+    },
+    "escala": [
+      0.7,
+      1.05
+    ],
+    "color": "#7a624c",
+    "pendienteMax": 0.9,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger sílex",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "silex",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gaziantep-2025",
+        "gobekli-geologia-2022"
+      ],
+      "epoca": "Eoceno (formación); uso continuo en la Prehistoria",
+      "region": "Sureste de Anatolia",
+      "certeza": "demostrado"
+    },
+    "material": "silex"
+  }
+]

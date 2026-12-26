@@ -1,0 +1,610 @@
+[
+  {
+    "id": "gacela",
+    "nombre": "Gacela",
+    "cientifico": "Gazella",
+    "texto": "Ligera y con muy buena vista. Corriendo no la pillas: hay que acercarse agachado o herirla de lejos.",
+    "respaldo": {
+      "fuentes": [
+        "yeomans-2017",
+        "grosman-2016",
+        "edwards-2024"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante y estepa",
+      "certeza": "demostrado",
+      "nota": "La presa principal del Natufiense. La especie exacta cambia según la zona."
+    },
+    "forma": {
+      "alto": 0.72,
+      "largo": 0.72,
+      "ancho": 0.24,
+      "lomo": "#c9995c",
+      "vientre": "#f3e6cd",
+      "cuello": 0.42,
+      "cabeza": 0.85,
+      "cuernos": "lira",
+      "orejas": 1.2,
+      "cola": "borla",
+      "giba": 0,
+      "colorCuerno": "#4a4038"
+    },
+    "densidad": {
+      "estepa": 5,
+      "valle": 1.6,
+      "colinas": 1.2
+    },
+    "manada": [
+      4,
+      8
+    ],
+    "activo": "dia",
+    "andar": 1.1,
+    "correr": 13,
+    "ve": 27,
+    "vida": 30,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 3,
+        "max": 4
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 5
+  },
+  {
+    "id": "oveja",
+    "nombre": "Oveja salvaje",
+    "cientifico": "Ovis orientalis",
+    "texto": "Vive en grupo por laderas suaves. Tiene pelo, no lana: la lana llegará con la cría.",
+    "respaldo": {
+      "fuentes": [
+        "arbuckle-ozkaya-2006",
+        "kortik-defc"
+      ],
+      "epoca": "PPNA",
+      "region": "Alto Tigris",
+      "certeza": "demostrado",
+      "nota": "En Körtik Tepe la presa principal eran ovejas de forma salvaje."
+    },
+    "forma": {
+      "alto": 0.8,
+      "largo": 0.85,
+      "ancho": 0.32,
+      "lomo": "#a9744a",
+      "vientre": "#efe2c8",
+      "cuello": 0.3,
+      "cabeza": 1,
+      "cuernos": "caracol",
+      "orejas": 1,
+      "cola": "corta",
+      "giba": 0,
+      "colorCuerno": "#8d7a58"
+    },
+    "densidad": {
+      "colinas": 4,
+      "bosque": 0.8,
+      "montana": 1
+    },
+    "manada": [
+      4,
+      7
+    ],
+    "activo": "dia",
+    "andar": 1,
+    "correr": 9.5,
+    "ve": 23,
+    "vida": 45,
+    "caracter": "huye",
+    "dano": 0,
+    "trepa": 1.2,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 4,
+        "max": 5
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 5
+  },
+  {
+    "id": "cabra",
+    "nombre": "Cabra salvaje",
+    "cientifico": "Capra aegagrus",
+    "texto": "Reina de los riscos: si te ve, tira hacia arriba.",
+    "respaldo": {
+      "fuentes": [
+        "kortik-defc",
+        "daly-2021"
+      ],
+      "epoca": "PPNA",
+      "region": "Alto Tigris y Zagros",
+      "certeza": "demostrado",
+      "nota": "En Körtik Tepe aparece mucho menos que la oveja. Unos 2.000 años después ya se criaba en los Zagros."
+    },
+    "forma": {
+      "alto": 0.82,
+      "largo": 0.82,
+      "ancho": 0.3,
+      "lomo": "#8f7253",
+      "vientre": "#d9c8a8",
+      "cuello": 0.3,
+      "cabeza": 1,
+      "cuernos": "sable",
+      "orejas": 1,
+      "cola": "corta",
+      "giba": 0,
+      "colorCuerno": "#5e5142",
+      "barba": true
+    },
+    "densidad": {
+      "montana": 4,
+      "colinas": 1.2
+    },
+    "manada": [
+      3,
+      6
+    ],
+    "activo": "dia",
+    "andar": 1,
+    "correr": 8.5,
+    "ve": 24,
+    "vida": 42,
+    "caracter": "huye",
+    "dano": 0,
+    "trepa": 1.8,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 3,
+        "max": 4
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 5
+  },
+  {
+    "id": "jabali",
+    "nombre": "Jabalí",
+    "cientifico": "Sus scrofa",
+    "texto": "Ve mal, pero si te acercas demasiado baja la cabeza y embiste. Apártate a un lado.",
+    "respaldo": {
+      "fuentes": [
+        "starkovich-stiner-2009",
+        "kortik-defc"
+      ],
+      "epoca": "Final del Epipaleolítico",
+      "region": "Alto Tigris",
+      "certeza": "demostrado",
+      "nota": "Presente entre las presas de Hallan Çemi."
+    },
+    "forma": {
+      "alto": 0.72,
+      "largo": 0.95,
+      "ancho": 0.4,
+      "lomo": "#5a4636",
+      "vientre": "#6e5844",
+      "cuello": 0.1,
+      "cabeza": 1.35,
+      "cuernos": "colmillos",
+      "orejas": 1.3,
+      "cola": "corta",
+      "giba": 0.1,
+      "colorCuerno": "#f0e6cc",
+      "hocico": 1.15
+    },
+    "densidad": {
+      "bosque": 3,
+      "marisma": 3,
+      "valle": 1.4
+    },
+    "manada": [
+      1,
+      4
+    ],
+    "activo": "siempre",
+    "andar": 1.1,
+    "correr": 8.4,
+    "ve": 13,
+    "vida": 72,
+    "caracter": "embiste",
+    "enfado": 6.5,
+    "dano": 22,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "vuelve": 6
+  },
+  {
+    "id": "uro",
+    "nombre": "Uro",
+    "cientifico": "Bos primigenius",
+    "texto": "El abuelo de las vacas, casi tan alto como un hombre. Da muchísima carne y muchísimo miedo.",
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010",
+        "kortik-defc",
+        "palegawra-2020"
+      ],
+      "epoca": "Epipaleolítico - PPNA",
+      "region": "Levante, Zagros y Alto Tigris",
+      "certeza": "demostrado"
+    },
+    "forma": {
+      "alto": 1.45,
+      "largo": 1.6,
+      "ancho": 0.62,
+      "lomo": "#3f2c22",
+      "vientre": "#6b4d38",
+      "cuello": 0.2,
+      "cabeza": 1.15,
+      "cuernos": "toro",
+      "orejas": 1,
+      "cola": "larga",
+      "giba": 0.14,
+      "colorCuerno": "#e8dcc0"
+    },
+    "densidad": {
+      "valle": 1.6,
+      "marisma": 0.9,
+      "bosque": 0.35
+    },
+    "manada": [
+      2,
+      5
+    ],
+    "activo": "dia",
+    "andar": 0.9,
+    "correr": 8.2,
+    "ve": 17,
+    "vida": 170,
+    "caracter": "embiste",
+    "enfado": 8,
+    "dano": 38,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 12,
+        "max": 13
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 5,
+        "max": 5
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 4,
+        "max": 5
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 9
+  },
+  {
+    "id": "liebre",
+    "nombre": "Liebre",
+    "cientifico": "Lepus",
+    "texto": "Pequeña, rápida y nerviosa. Una piedra bien lanzada basta.",
+    "respaldo": {
+      "fuentes": [
+        "grosman-2016",
+        "yeomans-2017"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Cerca de una quinta parte de los restos en Nahal Ein Gev II."
+    },
+    "forma": {
+      "alto": 0.26,
+      "largo": 0.34,
+      "ancho": 0.15,
+      "lomo": "#b39468",
+      "vientre": "#efe6d2",
+      "cuello": 0.05,
+      "cabeza": 1.5,
+      "cuernos": "ninguno",
+      "orejas": 3.2,
+      "cola": "borla",
+      "giba": 0,
+      "colorCuerno": "#4a4038"
+    },
+    "densidad": {
+      "estepa": 2.4,
+      "valle": 1.4,
+      "colinas": 1.4,
+      "bosque": 0.8
+    },
+    "manada": [
+      1,
+      2
+    ],
+    "activo": "siempre",
+    "andar": 1.3,
+    "correr": 11,
+    "ve": 14,
+    "vida": 7,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "vuelve": 3
+  },
+  {
+    "id": "zorro",
+    "nombre": "Zorro",
+    "cientifico": "Vulpes",
+    "texto": "Curioso y desconfiado. A alguno lo enterraron junto a una persona.",
+    "respaldo": {
+      "fuentes": [
+        "maher-2011",
+        "yeomans-2017"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Jordania",
+      "certeza": "demostrado",
+      "nota": "En ʿUyun al-Hammam hay un zorro enterrado con una persona, hace unos 16.000 años."
+    },
+    "forma": {
+      "alto": 0.36,
+      "largo": 0.55,
+      "ancho": 0.17,
+      "lomo": "#c4703a",
+      "vientre": "#f3e8d8",
+      "cuello": 0.12,
+      "cabeza": 1.15,
+      "cuernos": "ninguno",
+      "orejas": 1.7,
+      "cola": "pincel",
+      "giba": 0,
+      "colorCuerno": "#4a4038",
+      "hocico": 1.3
+    },
+    "densidad": {
+      "estepa": 0.8,
+      "colinas": 1,
+      "bosque": 1
+    },
+    "manada": [
+      1,
+      1
+    ],
+    "activo": "siempre",
+    "andar": 1.5,
+    "correr": 9.8,
+    "ve": 18,
+    "vida": 16,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "vuelve": 5
+  },
+  {
+    "id": "lobo",
+    "nombre": "Lobo",
+    "cientifico": "Canis lupus",
+    "texto": "Sale de noche y en grupo. Teme al fuego: junto a una hoguera no se acerca.",
+    "respaldo": {
+      "fuentes": [
+        "maher-2011",
+        "davis-valla-1978"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Hay restos de lobo en ʿUyun al-Hammam y Hilazon Tachtit. Que ataquen a personas es una licencia del juego."
+    },
+    "forma": {
+      "alto": 0.72,
+      "largo": 0.88,
+      "ancho": 0.28,
+      "lomo": "#7d7568",
+      "vientre": "#cfc4b0",
+      "cuello": 0.2,
+      "cabeza": 1.25,
+      "cuernos": "ninguno",
+      "orejas": 1.3,
+      "cola": "pincel",
+      "giba": 0,
+      "colorCuerno": "#4a4038",
+      "hocico": 1.4
+    },
+    "densidad": {
+      "estepa": 2,
+      "bosque": 2.2,
+      "colinas": 1.6,
+      "montana": 1.4,
+      "valle": 0.7
+    },
+    "manada": [
+      2,
+      3
+    ],
+    "activo": "noche",
+    "andar": 1.8,
+    "correr": 8,
+    "ve": 30,
+    "vida": 40,
+    "caracter": "caza",
+    "enfado": 24,
+    "dano": 11,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 2,
+        "max": 3
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "vuelve": 6
+  }
+]

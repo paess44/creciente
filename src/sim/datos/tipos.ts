@@ -1,0 +1,334 @@
+/**
+ * Contrato de los datos de una época. El motor solo conoce estos tipos:
+ * todo lo histórico vive en `src/epocas/<época>/` como JSON.
+ */
+
+// ── Rigor ────────────────────────────────────────────────────────────────
+
+export type Certeza = 'demostrado' | 'probable' | 'hipotesis';
+
+export interface Fuente {
+  id: string;
+  autores: string;
+  /** Nulo si la página no lleva fecha. */
+  anio: number | null;
+  titulo: string;
+  publicacion: string;
+  url: string;
+  /** Hasta dónde se ha comprobado: pasajes buscados en el artículo completo, resumen, o solo la referencia. */
+  comprobado: 'texto' | 'resumen' | 'referencia';
+  /** Autoría, año o título sin contrastar con la página original. */
+  citaPorConfirmar?: boolean;
+}
+
+/** Respaldo histórico obligatorio de toda ficha. */
+export interface Respaldo {
+  /** Ids de `fuentes.json`. Vacío solo si `pendiente` es true. */
+  fuentes: string[];
+  epoca: string;
+  region: string;
+  certeza: Certeza;
+  /** Verdadero cuando no se ha encontrado fuente: nunca se inventa. */
+  pendiente?: boolean;
+  nota?: string;
+}
+
+export interface Ficha {
+  id: string;
+  nombre: string;
+  respaldo: Respaldo;
+}
+
+// ── Mundo (fase 1) ───────────────────────────────────────────────────────
+
+export const BIOMAS = ['valle', 'bosque', 'estepa', 'marisma', 'colinas', 'montana'] as const;
+export type BiomaId = (typeof BIOMAS)[number];
+
+export interface Bioma extends Ficha {
+  id: BiomaId;
+  /** Dos tonos de suelo (hex) que el generador mezcla con ruido. */
+  suelo: [string, string];
+}
+
+export type ModeloPlanta =
+  | 'copa-ancha' | 'copa-redonda' | 'alamo' | 'enebro' | 'arbusto'
+  | 'carrizo' | 'hierba' | 'espigas' | 'artemisia' | 'rama';
+export type ModeloRoca = 'penasco' | 'aguja' | 'abrigo' | 'canto';
+
+export interface ElementoMundo extends Ficha {
+  modelo: ModeloPlanta | ModeloRoca;
+  /** `alta`: se ve de lejos y puede chocar. `baja`: solo cerca del jugador. */
+  capa: 'alta' | 'baja';
+  /** Ejemplares por hectárea en cada bioma. */
+  densidad: Partial<Record<BiomaId, number>>;
+  /** Escala mínima y máxima sobre el modelo base. */
+  escala: [number, number];
+  color: string;
+  colorSecundario?: string;
+  /** Radio del tronco con escala 1, en metros (0 = se atraviesa). */
+  tronco?: number;
+  pendienteMax: number;
+  /** Profundidad de agua admitida [mín, máx]; negativa = en seco. */
+  agua: [number, number];
+  /** Solo aparece a menos de `radio` metros de este hito. */
+  cercaDe?: { hito: string; radio: number };
+  /** Lo que se le puede sacar, por orden de preferencia. */
+  aprovechar?: Aprovechamiento[];
+}
+
+export type Uso = 'cortar' | 'picar' | 'clavar';
+
+/** Una forma de sacar algo de una planta o una roca. */
+export interface Aprovechamiento {
+  id: string;
+  verbo: string;
+  da: { objeto: string; material: string; min: number; max: number }[];
+  /** Días de juego que tarda en volver. */
+  renueva: number;
+  /** Herramienta necesaria; sin él se hace con las manos y de una vez. */
+  uso?: Uso;
+  /** Daño que aguanta con escala 1 antes de dar su fruto. */
+  aguante?: number;
+  /** Veces que se puede repetir antes de agotarse. */
+  cargas?: number;
+  /** El ejemplar desaparece al aprovecharlo. */
+  quita?: boolean;
+}
+
+export interface PlantaDef extends ElementoMundo {
+  cientifico: string;
+}
+
+export interface RocaDef extends ElementoMundo {
+  modelo: ModeloRoca;
+  /** Material que dará en la fase 2 (id de materiales.json). */
+  material: string;
+}
+
+export interface RioDef {
+  nombre: string;
+  /** Puntos aguas abajo: [x, z, nivel del agua, semianchura]. */
+  puntos: [number, number, number, number][];
+  /** Si desemboca en otro río: índice del río y del punto. */
+  desemboca?: [number, number];
+}
+
+export type HitoDef =
+  | { id: string; nombre: string; tipo: 'volcan' | 'mesa' | 'picos'; x: number; z: number; radio: number; alto: number }
+  | { id: string; nombre: string; tipo: 'agujas' | 'arbol' | 'cueva'; x: number; z: number; elemento: string };
+
+export interface MundoDef {
+  lado: number;
+  /** Dirección hacia la que sube el terreno (unitaria). */
+  haciaMontana: [number, number];
+  /** Tramo de esa dirección donde nacen colinas y montaña. */
+  colinas: [number, number];
+  montana: [number, number];
+  cotaNieve: number;
+  marisma: { x: number; z: number; radio: number };
+  rios: RioDef[];
+  hitos: HitoDef[];
+  inicio: { x: number; z: number; rumbo: number };
+  colores: { roca: string; rocaOscura: string; orilla: string; nieve: string; volcan: string };
+}
+
+export interface TiempoDef {
+  segundosPorDia: number;
+  diasPorAnio: number;
+  latitud: number;
+  /** Fracción de día (0-1) y día del año al empezar; día 0 = equinoccio de primavera. */
+  horaInicial: number;
+  diaInicial: number;
+  /** Aire en °C: media anual, cuánto oscila en el año y en el día, y cambio por metro de altura. */
+  temperatura: { media: number; estacion: number; dia: number; porMetro: number };
+}
+
+// ── Animales ─────────────────────────────────────────────────────────────
+
+/** Medidas en metros y proporciones para dibujarlo. */
+export interface FormaAnimal {
+  alto: number; largo: number; ancho: number;
+  cuello: number; cabeza: number; orejas: number; giba: number; hocico?: number;
+  cuernos: 'ninguno' | 'lira' | 'caracol' | 'sable' | 'colmillos' | 'toro';
+  cola: 'corta' | 'borla' | 'larga' | 'pincel';
+  barba?: boolean;
+  lomo: string; vientre: string; colorCuerno: string;
+}
+
+export interface AnimalDef extends Ficha {
+  cientifico: string;
+  texto: string;
+  forma: FormaAnimal;
+  /** Peso relativo de cada bioma: grupos por km². */
+  densidad: Partial<Record<BiomaId, number>>;
+  manada: [number, number];
+  activo: 'dia' | 'noche' | 'siempre';
+  andar: number;
+  correr: number;
+  /** Metros a los que detecta a alguien que anda. */
+  ve: number;
+  vida: number;
+  caracter: 'huye' | 'embiste' | 'caza';
+  /** Distancia a la que se siente amenazado o se fija en alguien. */
+  enfado?: number;
+  dano: number;
+  /** Pendiente máxima (tangente) por la que anda. */
+  trepa?: number;
+  da: { objeto: string; material: string; min: number; max: number }[];
+  /** Días que tarda la zona en recuperarse de una pieza cazada. */
+  vuelve: number;
+}
+
+// ── Materiales, objetos e inventario (estructura; el sistema llega en fases 2 y 3) ──
+
+/** Propiedades físicas. Unidades en el nombre; `null` = desconocida o no aplicable. */
+export interface PropiedadesMaterial {
+  durezaMohs: number | null;
+  /** 0 = tenaz, 1 = se rompe como el vidrio. */
+  fragilidad: number | null;
+  /** 0 = nada moldeable, 1 = se moldea a mano. */
+  plasticidad: number | null;
+  densidadKgM3: number | null;
+  ignicionC: number | null;
+  fusionC: number | null;
+  /** 0 = inocuo, 1 = mortal en pequeña dosis. */
+  toxicidad: number | null;
+  energiaKcal100g: number | null;
+}
+
+export interface MaterialDef extends Ficha {
+  propiedades: PropiedadesMaterial;
+  color: string;
+  /** Aguante como mango, de 0 a 1. Escala propia del juego. */
+  tenacidad?: number;
+  /** Procedencia de los valores físicos, aparte del respaldo histórico. `estimadas`: valores de juego, sin medir. */
+  fuentePropiedades: { fuentes: string[]; pendiente: boolean; estimadas?: (keyof PropiedadesMaterial)[] };
+}
+
+export type RolPieza = 'cabeza' | 'mango' | 'atadura' | 'adhesivo' | 'cuerpo';
+export type FormaObjeto =
+  | 'piedra' | 'rama' | 'tronco' | 'haz' | 'fruto' | 'lasca' | 'cordel' | 'cuchillo' | 'hacha' | 'lanza' | 'cesta'
+  | 'carne' | 'asado' | 'piel' | 'hueso' | 'cuerno' | 'punzon' | 'taladro' | 'monton' | 'torta' | 'zurron' | 'odre' | 'capa';
+
+/** Lo que se monta en el suelo y se queda ahí. */
+export type TipoLugar = 'hoguera' | 'cama' | 'choza';
+
+export interface ObjetoDef extends Ficha {
+  /** Para qué sirve, en una frase. */
+  sirve?: string;
+  forma: FormaObjeto;
+  /** Piezas que lo forman. Un objeto simple tiene un solo `cuerpo`. */
+  piezas: { rol: RolPieza; materiales: string[]; opcional?: boolean }[];
+  /** 0 = suma de lo que pesan sus piezas. */
+  masaKg: number;
+  volumenL: number;
+  /** Para qué sirve empuñado y con cuánta fuerza, antes de contar los materiales. */
+  uso?: Partial<Record<Uso, number>>;
+  /** Golpes que aguanta con materiales normales. */
+  vida?: number;
+  /** Aliento que da ahora mismo, y cuánto quita el hambre y cambia la salud. */
+  comestible?: { energia: number; texto: string; comida: number; salud?: number };
+  /** Se puede lanzar: alcance en metros y daño por punto de eficacia. */
+  lanzable?: { alcance: number; dano: number };
+  /** Lleva agua. El desgaste del objeto es lo que se ha bebido. */
+  bebida?: { tragos: number; agua: number };
+  /** Días que alimenta una hoguera. */
+  combustible?: number;
+  /** Sirve para encender fuego. */
+  prende?: boolean;
+  /** Grados que protege puesto. */
+  abrigo?: number;
+  /** Si contiene cosas: cuánto y de qué tipo. */
+  contenedor?: { volumenL: number; pesoMaxKg: number; admite: ('solido' | 'grano' | 'liquido')[]; max?: number };
+  /** Preparado para una fase posterior: todavía no se puede hacer. */
+  futura?: boolean;
+}
+
+/** Estado de un objeto concreto. */
+export interface Objeto {
+  def: string;
+  piezas: { rol: RolPieza; material: string; masaKg: number }[];
+  /** 0 = nuevo, 1 = roto. */
+  desgaste: number;
+}
+
+/** Los objetos iguales comparten clave (`claveDe`) y se apilan. */
+export interface Inventario {
+  carga: Objeto[];
+  /** Clave de lo empuñado. */
+  mano: string | null;
+  barra: (string | null)[];
+  /** Clave de lo que se lleva puesto. */
+  puesto: string | null;
+}
+
+export type RolTecnica = RolPieza | 'percutor' | 'util';
+
+/** Una manera de transformar o montar cosas. */
+export interface TecnicaDef extends Ficha {
+  edad: string;
+  verbo: string;
+  piezas: { rol: RolTecnica; nombre: string; objeto: string; cuantos: number; conserva?: boolean }[];
+  /** Condición física. Si no se cumple, el intento falla y enseña por qué. */
+  exige?: { rol: RolTecnica; propiedad: keyof PropiedadesMaterial; minimo: number };
+  fallo?: string;
+  /** Un objeto o algo que se queda montado en el suelo. */
+  resultado: { objeto?: string; lugar?: TipoLugar; cuantos: number; materialDe?: RolTecnica };
+  /** Solo se puede hacer al lado de esto. */
+  cerca?: TipoLugar;
+  pista: string;
+  porque: string;
+}
+
+export interface EpocaDef {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  anioInicial: number;
+  region: string;
+  tiempo: TiempoDef;
+  /** Grandes etapas del progreso, en orden. */
+  edades: { id: string; nombre: string; texto: string }[];
+}
+
+/** Algo que se puede contar. Con `coger`, `beber`, `tecnica`… cuenta lo que se hace; con `sabe`, `vistos`, `dias` y `comida`, cómo se está. */
+export interface TareaDef {
+  tipo: 'andar' | 'girar' | 'coger' | 'tecnica' | 'beber' | 'comer' | 'dormir' | 'humo' | 'sabe' | 'vistos' | 'dias' | 'comida' | 'gente';
+  n: number;
+  texto?: string;
+  objeto?: string;
+  tecnica?: string;
+  /** Si no, el del paso. */
+  icono?: string;
+  /** Comienzo de las claves del cuaderno que cuentan. */
+  clave?: string;
+  senala?: 'andar' | 'mirar' | 'accion' | 'mochila';
+  /** Por qué no se puede todavía. */
+  luego?: string;
+}
+export interface PasoDef { id: string; nombre: string; icono: string; tareas: TareaDef[] }
+export interface ObjetivoDef { id: string; nombre: string; icono: string; texto: string; tarea: TareaDef }
+/** Cómo se enseña el principio y qué se puede perseguir después. */
+export interface GuiaDef {
+  pasos: PasoDef[];
+  principal: { id: string; nombre: string; icono: string; texto: string; tareas: TareaDef[] };
+  objetivos: ObjetivoDef[];
+  pistas: Record<'agua' | 'comida' | 'fuego' | 'dormir' | 'objeto', string>;
+  encuentro: string;
+}
+
+export interface Epoca {
+  guia: GuiaDef;
+  info: EpocaDef;
+  mundo: MundoDef;
+  biomas: Bioma[];
+  flora: PlantaDef[];
+  rocas: RocaDef[];
+  /** Lo que hay tirado por el suelo: ramas, cantos… */
+  sueltos: ElementoMundo[];
+  materiales: MaterialDef[];
+  objetos: ObjetoDef[];
+  tecnicas: TecnicaDef[];
+  animales: AnimalDef[];
+  fuentes: Fuente[];
+}

@@ -1,0 +1,775 @@
+[
+  {
+    "id": "silex",
+    "nombre": "Sílex",
+    "propiedades": {
+      "durezaMohs": 7,
+      "fragilidad": 0.8,
+      "plasticidad": 0,
+      "densidadKgM3": 2620,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [
+        "cameo-silex",
+        "rocktumbler-mohs"
+      ],
+      "pendiente": false,
+      "estimadas": [
+        "fragilidad"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces",
+        "gaziantep-2025"
+      ],
+      "epoca": "Paleolítico en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "color": "#6f5a48"
+  },
+  {
+    "id": "caliza",
+    "nombre": "Caliza",
+    "propiedades": {
+      "durezaMohs": 3,
+      "fragilidad": 0.45,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [
+        "usgs-minerales"
+      ],
+      "pendiente": true,
+      "estimadas": [
+        "fragilidad"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "friesem-2019",
+        "gobekli-geologia-2022"
+      ],
+      "epoca": "Natufiense tardío (cal); PPNA (pilares)",
+      "region": "Levante y sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Quemada por encima de 700 °C da cal viva."
+    },
+    "color": "#cbbd9b"
+  },
+  {
+    "id": "obsidiana",
+    "nombre": "Obsidiana",
+    "propiedades": {
+      "durezaMohs": 5.5,
+      "fragilidad": 1,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [
+        "rocktumbler-mohs"
+      ],
+      "pendiente": true,
+      "estimadas": [
+        "fragilidad"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "obsidiana-chia-sabz"
+      ],
+      "epoca": "Neolítico precerámico",
+      "region": "Anatolia oriental",
+      "certeza": "demostrado"
+    },
+    "color": "#26252e"
+  },
+  {
+    "id": "malaquita",
+    "nombre": "Malaquita",
+    "propiedades": {
+      "durezaMohs": 3.75,
+      "fragilidad": 0.4,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": null,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [
+        "rocktumbler-mohs"
+      ],
+      "pendiente": true,
+      "estimadas": [
+        "fragilidad"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "bar-yosef-mayer-2008"
+      ],
+      "epoca": "Natufiense tardío - PPNB",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "color": "#3f9a76"
+  },
+  {
+    "id": "basalto",
+    "nombre": "Basalto",
+    "propiedades": {
+      "durezaMohs": 6,
+      "fragilidad": 0.3,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": [
+        "fragilidad",
+        "durezaMohs"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "elwad-basalto-2021",
+        "shubayqa-molienda"
+      ],
+      "epoca": "Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "color": "#5f5855"
+  },
+  {
+    "id": "betun",
+    "nombre": "Betún",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": null,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": null,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "boeda-1996"
+      ],
+      "epoca": "Paleolítico medio en adelante",
+      "region": "Siria",
+      "certeza": "demostrado"
+    },
+    "color": "#1d1a18"
+  },
+  {
+    "id": "madera-taray",
+    "nombre": "Madera de taray",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "probable"
+    },
+    "color": "#8a5f4c",
+    "tenacidad": 0.65
+  },
+  {
+    "id": "madera-roble",
+    "nombre": "Madera de roble",
+    "color": "#7d6243",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021",
+        "rossner-2018",
+        "wwf-zagros",
+        "van-zeist-bottema-1977"
+      ],
+      "epoca": "Holoceno temprano en adelante",
+      "region": "Zagros",
+      "certeza": "probable",
+      "nota": "En la leña de Gusir Höyük el roble es muy minoritario: en el juego hay más del que habría. La especie concreta sale de la vegetación actual."
+    },
+    "tenacidad": 0.95
+  },
+  {
+    "id": "madera-pistacho",
+    "nombre": "Madera de pistacho",
+    "color": "#8d6b45",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros central, sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Carbón de Pistacia y Amygdalus en los dos yacimientos, y cáscaras en Gusir Höyük. La especie concreta es una deducción."
+    },
+    "tenacidad": 1
+  },
+  {
+    "id": "madera-almendro",
+    "nombre": "Madera de almendro",
+    "color": "#83624a",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021"
+      ],
+      "epoca": "Final del Dryas Reciente - PPNA",
+      "region": "Zagros central, sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Carbón de Pistacia y Amygdalus en los dos yacimientos, y cáscaras en Gusir Höyük. La especie concreta es una deducción."
+    },
+    "tenacidad": 0.9
+  },
+  {
+    "id": "madera-alamo",
+    "nombre": "Madera de álamo",
+    "color": "#b59c78",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "demostrado"
+    },
+    "tenacidad": 0.45
+  },
+  {
+    "id": "fibra-vegetal",
+    "nombre": "Fibra vegetal",
+    "color": "#b9ab62",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "liu-2022",
+        "nadel-2004"
+      ],
+      "epoca": "Desde hace unos 23.000 años",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Cuerda de una planta monocotiledónea en Ohalo II. La especie no se ha identificado."
+    }
+  },
+  {
+    "id": "pistacho",
+    "nombre": "Pistacho",
+    "color": "#8f9a55",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021"
+      ],
+      "epoca": "PPNA",
+      "region": "Sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Cáscaras quemadas en Gusir Höyük."
+    }
+  },
+  {
+    "id": "almendra",
+    "nombre": "Almendra amarga",
+    "color": "#a8794c",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0.5,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "gusir-2021",
+        "kabukcu-2022"
+      ],
+      "epoca": "Paleolítico - PPNA",
+      "region": "Sureste de Anatolia, Zagros",
+      "certeza": "demostrado",
+      "nota": "La almendra silvestre es tóxica cruda: hay que tratarla antes de comerla."
+    }
+  },
+  {
+    "id": "bellota",
+    "nombre": "Bellota",
+    "color": "#9a7038",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0.2,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico",
+      "region": "Zagros",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Hay robles, pero no he encontrado fuente de que se comieran bellotas en la zona y la época."
+    }
+  },
+  {
+    "id": "cereal-silvestre",
+    "nombre": "Grano silvestre",
+    "color": "#cfae5c",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2018",
+        "weiss-zohary-2011"
+      ],
+      "epoca": "Epipaleolítico - Neolítico",
+      "region": "Creciente Fértil",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "carne",
+    "nombre": "Carne",
+    "color": "#b8504a",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "yeomans-2017",
+        "starkovich-stiner-2009"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "carne-asada",
+    "nombre": "Carne asada",
+    "color": "#7c4527",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Huesos de uro con marcas de corte y aprovechados a fondo en Hilazon Tachtit. El asado concreto es una deducción."
+    }
+  },
+  {
+    "id": "piel",
+    "nombre": "Piel",
+    "color": "#b08a5c",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "La piel no se conserva; quedan las huellas de trabajarla en las herramientas."
+    }
+  },
+  {
+    "id": "piel-raspada",
+    "nombre": "Piel raspada",
+    "color": "#d0a878",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Huellas de uso de trabajo de pieles en el Natufiense."
+    }
+  },
+  {
+    "id": "hueso",
+    "nombre": "Hueso",
+    "color": "#e8dcc0",
+    "propiedades": {
+      "durezaMohs": 3.5,
+      "fragilidad": 0.3,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": [
+        "durezaMohs",
+        "fragilidad"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "cuerno",
+    "nombre": "Cuerno",
+    "color": "#8a7a64",
+    "propiedades": {
+      "durezaMohs": 3,
+      "fragilidad": 0.15,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": [
+        "durezaMohs",
+        "fragilidad"
+      ]
+    },
+    "respaldo": {
+      "fuentes": [
+        "maher-2011"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Cuernos de gacela puestos en tumbas epipaleolíticas; usarlos como punta es una deducción."
+    }
+  },
+  {
+    "id": "tendon",
+    "nombre": "Tendón",
+    "color": "#e6cfae",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Cose bien y encoge al secarse, pero no he encontrado una fuente de la zona."
+    }
+  },
+  {
+    "id": "tuetano",
+    "nombre": "Tuétano",
+    "color": "#e8b98a",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado",
+      "nota": "En Hilazon Tachtit abrieron todos los huesos de uro que tenían tuétano."
+    }
+  },
+  {
+    "id": "harina",
+    "nombre": "Harina",
+    "color": "#eadcb8",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "piperno-2004",
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "pan",
+    "nombre": "Pan",
+    "color": "#c08a4a",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true,
+      "estimadas": []
+    },
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Epipaleolítico - Neolítico inicial",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    }
+  }
+]

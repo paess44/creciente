@@ -1,0 +1,114 @@
+[
+  {
+    "id": "silex",
+    "nombre": "Sílex"
+  },
+  {
+    "id": "obsidiana",
+    "nombre": "Obsidiana (lejos)"
+  },
+  {
+    "id": "piedra-dura",
+    "nombre": "Basalto y piedra dura"
+  },
+  {
+    "id": "caliza",
+    "nombre": "Caliza"
+  },
+  {
+    "id": "madera",
+    "nombre": "Madera y ramas"
+  },
+  {
+    "id": "carrizo",
+    "nombre": "Carrizo y juncos"
+  },
+  {
+    "id": "fibra-planta",
+    "nombre": "Plantas de fibra"
+  },
+  {
+    "id": "hierba",
+    "nombre": "Hierba seca"
+  },
+  {
+    "id": "cereal-silvestre",
+    "nombre": "Cereal silvestre en pie"
+  },
+  {
+    "id": "legumbre-silvestre",
+    "nombre": "Legumbres silvestres"
+  },
+  {
+    "id": "frutos",
+    "nombre": "Frutos secos y bayas"
+  },
+  {
+    "id": "presa-grande",
+    "nombre": "Animales grandes"
+  },
+  {
+    "id": "presa-pequena",
+    "nombre": "Liebres, aves y tortugas"
+  },
+  {
+    "id": "peces",
+    "nombre": "Peces"
+  },
+  {
+    "id": "lobos",
+    "nombre": "Lobos"
+  },
+  {
+    "id": "ovejas-salvajes",
+    "nombre": "Ovejas salvajes"
+  },
+  {
+    "id": "cabras-salvajes",
+    "nombre": "Cabras salvajes"
+  },
+  {
+    "id": "uros",
+    "nombre": "Uros"
+  },
+  {
+    "id": "jabalies",
+    "nombre": "Jabalíes"
+  },
+  {
+    "id": "betun",
+    "nombre": "Betún natural (en pocos sitios)"
+  },
+  {
+    "id": "arcilla",
+    "nombre": "Arcilla y barro"
+  },
+  {
+    "id": "agua",
+    "nombre": "Agua"
+  },
+  {
+    "id": "arena",
+    "nombre": "Arena"
+  },
+  {
+    "id": "piedra-verde",
+    "nombre": "Piedras verdes"
+  },
+  {
+    "id": "cobre-nativo",
+    "nombre": "Cobre nativo (raro)"
+  },
+  {
+    "id": "mineral-cobre",
+    "nombre": "Mineral de cobre"
+  },
+  {
+    "id": "estano",
+    "nombre": "Estaño (muy lejos)"
+  },
+  {
+    "id": "burros-domesticos",
+    "nombre": "Burros domésticos llegados de África"
+  }
+]

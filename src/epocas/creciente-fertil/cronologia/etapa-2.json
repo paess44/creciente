@@ -1,0 +1,874 @@
+[
+  {
+    "id": "siembra",
+    "nombre": "Sembrar cereal silvestre",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "willcox-2012",
+        "arranz-otaegui-2016",
+        "weide-2023"
+      ],
+      "epoca": "PPNA",
+      "region": "Éufrates medio y Levante",
+      "certeza": "probable",
+      "nota": "Discutido: estudios recientes no ven prueba clara de cultivo en varios sitios del Levante sur. En el Éufrates (Jerf el Ahmar) el caso es más fuerte."
+    },
+    "requiere": {
+      "tecnicas": [
+        "siega",
+        "guardar"
+      ],
+      "materiales": [
+        "espigas"
+      ],
+      "gente": 3,
+      "excedente": true
+    },
+    "produce": [
+      "cosecha"
+    ],
+    "acciones": [
+      "limpiar el terreno",
+      "sembrar",
+      "esperar"
+    ],
+    "principio": "Una semilla enterrada y sin competencia da muchas. La planta sigue siendo silvestre.",
+    "calidad": {
+      "mala": "Se la comen los pájaros",
+      "buena": "Más que lo sembrado",
+      "excelente": "Cosecha para meses"
+    },
+    "fallos": [
+      "Se siembra tarde y falta agua",
+      "Se lo comen gacelas y pájaros"
+    ],
+    "pistas": [
+      "Donde se cayó grano el año pasado, hoy hay un corro verde."
+    ],
+    "coste": "Ata a un sitio y quita terreno a lo demás."
+  },
+  {
+    "id": "semilla",
+    "nombre": "Guardar semilla",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "willcox-2012"
+      ],
+      "epoca": "PPNA",
+      "region": "Éufrates medio",
+      "certeza": "probable",
+      "nota": "Se deduce de que se siembra fuera del lugar natural del cereal."
+    },
+    "requiere": {
+      "tecnicas": [
+        "siembra"
+      ],
+      "materiales": [
+        "cosecha",
+        "cesta"
+      ],
+      "gente": 3,
+      "excedente": true
+    },
+    "produce": [
+      "semilla"
+    ],
+    "acciones": [
+      "elegir",
+      "secar",
+      "apartar"
+    ],
+    "principio": "El grano seco duerme; con humedad despierta o se pudre.",
+    "calidad": {
+      "mala": "Nace la mitad",
+      "buena": "Nace casi toda",
+      "excelente": "Nace toda y de las mejores espigas"
+    },
+    "fallos": [
+      "En un mal invierno alguien se la come"
+    ],
+    "pistas": [
+      "Si te comes todo hoy, no hay nada que sembrar."
+    ],
+    "coste": "Hambre hoy para comer mañana."
+  },
+  {
+    "id": "legumbres",
+    "nombre": "Sembrar legumbres",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2016",
+        "chogha-golan-2015"
+      ],
+      "epoca": "PPNA",
+      "region": "Sureste de Turquía y Zagros",
+      "certeza": "probable",
+      "nota": "En esa zona pesaban más las legumbres y los frutos secos que el trigo."
+    },
+    "requiere": {
+      "tecnicas": [
+        "recolectar",
+        "semilla"
+      ],
+      "materiales": [
+        "legumbres"
+      ],
+      "gente": 3,
+      "excedente": true
+    },
+    "produce": [
+      "cosecha-legumbre"
+    ],
+    "acciones": [
+      "sembrar",
+      "remojar"
+    ],
+    "principio": "Las raíces alojan bacterias que toman nitrógeno del aire y dejan mejor la tierra.",
+    "calidad": {
+      "mala": "Pocas vainas",
+      "buena": "Comida segura",
+      "excelente": "Alimenta a la gente y a la tierra"
+    },
+    "fallos": [
+      "Muchas semillas silvestres tardan años en brotar"
+    ],
+    "pistas": [
+      "Donde hubo garbanzos, el trigo crece mejor."
+    ],
+    "coste": "Más tierra ocupada."
+  },
+  {
+    "id": "barro",
+    "nombre": "Muros de barro",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "balbo-2012",
+        "khalaily-2007"
+      ],
+      "epoca": "PPNA y PPNB antiguo",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "Tu documento ponía el adobe en la etapa 3. En Jericó ya hay muros de barro y adobe en esta."
+    },
+    "requiere": {
+      "tecnicas": [
+        "abrigo"
+      ],
+      "materiales": [
+        "arcilla",
+        "agua",
+        "hierba"
+      ],
+      "gente": 2
+    },
+    "produce": [
+      "muro-barro",
+      "adobe"
+    ],
+    "acciones": [
+      "pisar",
+      "moldear",
+      "secar al sol"
+    ],
+    "principio": "La paja reparte la tensión y evita grietas. El barro seco aguanta peso, no lluvia.",
+    "calidad": {
+      "mala": "Se cae con la lluvia",
+      "buena": "Aguanta años si se repara",
+      "excelente": "Pared recta y enlucida"
+    },
+    "fallos": [
+      "Sin paja, se raja",
+      "Se levanta con el barro aún mojado"
+    ],
+    "pistas": [
+      "La huella del barro, al día siguiente, es dura."
+    ],
+    "coste": "Hoyos junto al río donde se saca el barro."
+  },
+  {
+    "id": "casa-redonda",
+    "nombre": "Casa redonda semienterrada",
+    "etapa": 2,
+    "fecha": [
+      -10000,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "balbo-2012",
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Natufiense y PPNA",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "barro",
+        "cuna"
+      ],
+      "materiales": [
+        "adobe",
+        "caliza",
+        "madera"
+      ],
+      "gente": 3
+    },
+    "produce": [
+      "casa"
+    ],
+    "acciones": [
+      "cavar",
+      "apilar piedra",
+      "techar"
+    ],
+    "principio": "La tierra cambia poco de temperatura: abriga en invierno y refresca en verano.",
+    "calidad": {
+      "mala": "Gotea",
+      "buena": "Seca y firme",
+      "excelente": "Pasa de padres a hijos"
+    },
+    "fallos": [
+      "El techo pesa más de lo que aguantan los postes"
+    ],
+    "pistas": [
+      "Bajo el suelo, el día y la noche se parecen."
+    ],
+    "coste": "Madera, piedra y mucho trabajo."
+  },
+  {
+    "id": "granero",
+    "nombre": "Granero de suelo elevado",
+    "etapa": 2,
+    "fecha": [
+      -9350,
+      -9175
+    ],
+    "respaldo": {
+      "fuentes": [
+        "kuijt-finlayson-2009"
+      ],
+      "epoca": "PPNA, hace unos 11.300-11.175 años",
+      "region": "Dhra, Jordania",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "barro",
+        "cuna",
+        "guardar"
+      ],
+      "materiales": [
+        "muro-barro",
+        "tabla",
+        "cosecha"
+      ],
+      "gente": 4,
+      "excedente": true
+    },
+    "produce": [
+      "grano-guardado"
+    ],
+    "acciones": [
+      "levantar piedras con muesca",
+      "cruzar vigas",
+      "cubrir"
+    ],
+    "principio": "El aire que pasa por debajo se lleva la humedad, y el hueco se lo pone difícil a los ratones.",
+    "calidad": {
+      "mala": "Se pierde la mitad",
+      "buena": "Llega a la siguiente cosecha",
+      "excelente": "Sobra para repartir"
+    },
+    "fallos": [
+      "Grano guardado húmedo: se calienta y fermenta",
+      "Una tabla toca el suelo y suben los ratones"
+    ],
+    "pistas": [
+      "Lo que está en el suelo se moja primero."
+    ],
+    "coste": "Hay algo que robar y que defender."
+  },
+  {
+    "id": "ratones",
+    "nombre": "Mantener a raya a los ratones",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "weissbrod-2017"
+      ],
+      "epoca": "Desde hace 15.000 años",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "El ratón casero vive con la gente desde el Natufiense."
+    },
+    "requiere": {
+      "tecnicas": [
+        "granero",
+        "perro"
+      ],
+      "materiales": [
+        "grano-guardado",
+        "perro"
+      ]
+    },
+    "produce": [
+      "grano-a-salvo"
+    ],
+    "acciones": [
+      "tapar",
+      "limpiar",
+      "vigilar"
+    ],
+    "principio": "Un almacén es comida fija: crece todo lo que vive de ella.",
+    "calidad": {
+      "mala": "Agujeros por todas partes",
+      "buena": "Pérdidas pequeñas",
+      "excelente": "Casi ninguna"
+    },
+    "fallos": [
+      "Dejar restos junto al granero"
+    ],
+    "pistas": [
+      "Donde hay grano, por la noche hay ruiditos."
+    ],
+    "coste": "Trabajo diario."
+  },
+  {
+    "id": "cantera",
+    "nombre": "Sacar grandes bloques",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "dai-canteras",
+        "dietrich-schmidt-2010"
+      ],
+      "epoca": "PPNA",
+      "region": "Göbekli Tepe",
+      "certeza": "demostrado",
+      "nota": "Las canteras están a menos de 500 metros, con pilares a medio sacar."
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "cuna"
+      ],
+      "materiales": [
+        "silex",
+        "caliza",
+        "madera"
+      ],
+      "gente": 6,
+      "excedente": true
+    },
+    "produce": [
+      "bloque"
+    ],
+    "acciones": [
+      "picar una zanja",
+      "hacer palanca"
+    ],
+    "principio": "La caliza sale en capas: se libera el contorno y se despega por la junta natural.",
+    "calidad": {
+      "mala": "Se parte en dos",
+      "buena": "Bloque entero",
+      "excelente": "Pilar en forma de T"
+    },
+    "fallos": [
+      "Una grieta escondida lo rompe al levantarlo"
+    ],
+    "pistas": [
+      "La roca tiene capas, como la leña."
+    ],
+    "coste": "Semanas de comida para quien pica."
+  },
+  {
+    "id": "arrastre",
+    "nombre": "Mover bloques con cuerdas y trineo",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "dai-canteras"
+      ],
+      "epoca": "PPNA",
+      "region": "Göbekli Tepe",
+      "certeza": "hipotesis",
+      "nota": "No queda ninguna huella del transporte. Trineo y maderos se proponen por comparación con pueblos actuales."
+    },
+    "requiere": {
+      "tecnicas": [
+        "cantera",
+        "cordel",
+        "cuna"
+      ],
+      "materiales": [
+        "bloque",
+        "cuerda",
+        "tabla"
+      ],
+      "gente": 20,
+      "excedente": true
+    },
+    "produce": [
+      "bloque-en-obra"
+    ],
+    "acciones": [
+      "atar",
+      "hacer palanca",
+      "tirar a la vez"
+    ],
+    "principio": "Rozamiento: sobre maderos lisos hace falta mucha menos fuerza que sobre la tierra.",
+    "calidad": {
+      "mala": "No se mueve",
+      "buena": "Unos metros cada tirón",
+      "excelente": "Avanza sin parar"
+    },
+    "fallos": [
+      "Se rompe una cuerda",
+      "El trineo se hunde en barro"
+    ],
+    "pistas": [
+      "Lo que diez no levantan, diez lo arrastran."
+    ],
+    "coste": "Mucha gente sin buscar comida."
+  },
+  {
+    "id": "izar",
+    "nombre": "Levantar pilares",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "dietrich-schmidt-2010",
+        "dai-canteras"
+      ],
+      "epoca": "PPNA",
+      "region": "Göbekli Tepe",
+      "certeza": "hipotesis",
+      "nota": "Los pilares centrales miden 5,5 metros y pesan unas 8-10 toneladas. Cómo los ponían de pie no se sabe."
+    },
+    "requiere": {
+      "tecnicas": [
+        "arrastre"
+      ],
+      "materiales": [
+        "bloque-en-obra",
+        "cuerda",
+        "tabla"
+      ],
+      "gente": 20,
+      "excedente": true
+    },
+    "produce": [
+      "pilar"
+    ],
+    "acciones": [
+      "hacer palanca",
+      "calzar",
+      "tirar"
+    ],
+    "principio": "Palanca: con un brazo largo se sube poco a poco, y se calza cada palmo ganado.",
+    "calidad": {
+      "mala": "Queda torcido",
+      "buena": "Firme en su base",
+      "excelente": "Recto y encajado"
+    },
+    "fallos": [
+      "Se escapa un calce y cae"
+    ],
+    "pistas": [
+      "Sube un dedo, pon una piedra. Otra vez."
+    ],
+    "coste": "Peligro para quien está debajo."
+  },
+  {
+    "id": "relieve",
+    "nombre": "Tallar relieves en piedra",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "dietrich-2019"
+      ],
+      "epoca": "PPNA",
+      "region": "Göbekli Tepe",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "cantera"
+      ],
+      "materiales": [
+        "bloque",
+        "silex"
+      ]
+    },
+    "produce": [
+      "relieve"
+    ],
+    "acciones": [
+      "marcar",
+      "rebajar",
+      "pulir"
+    ],
+    "principio": "El sílex es mucho más duro que la caliza y la raya sin gastarse apenas.",
+    "calidad": {
+      "mala": "Un garabato",
+      "buena": "Se reconoce al animal",
+      "excelente": "Parece que se mueve"
+    },
+    "fallos": [
+      "Un golpe de más y salta el dibujo"
+    ],
+    "pistas": [
+      "Una piedra marca a otra si es más dura."
+    ],
+    "coste": "Tiempo de alguien a quien otros dan de comer."
+  },
+  {
+    "id": "obra-comun",
+    "nombre": "Edificio comunal",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "dietrich-2019",
+        "dietrich-schmidt-2010"
+      ],
+      "epoca": "PPNA",
+      "region": "Göbekli Tepe y Jerf el Ahmar",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "izar",
+        "casa-redonda",
+        "banquete"
+      ],
+      "materiales": [
+        "pilar",
+        "caliza",
+        "adobe"
+      ],
+      "gente": 20,
+      "excedente": true
+    },
+    "produce": [
+      "edificio-comunal"
+    ],
+    "acciones": [
+      "planear",
+      "apilar",
+      "reunirse"
+    ],
+    "principio": "Un muro circular reparte el empuje y se sostiene mejor que uno recto sin esquinas trabadas.",
+    "calidad": {
+      "mala": "Se abandona a medias",
+      "buena": "Se termina",
+      "excelente": "Viene gente de otros valles"
+    },
+    "fallos": [
+      "Se acaba la comida antes que la obra"
+    ],
+    "pistas": [
+      "Hay cosas que solo se hacen entre todos."
+    ],
+    "coste": "Piedra, madera y meses de comida."
+  },
+  {
+    "id": "banquete",
+    "nombre": "Moler y cocinar para muchos",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -8000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "dietrich-2019",
+        "munro-grosman-2010"
+      ],
+      "epoca": "PPNA y PPNB antiguo",
+      "region": "Göbekli Tepe",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "moler",
+        "asar",
+        "pan"
+      ],
+      "materiales": [
+        "harina",
+        "carne",
+        "fuego"
+      ],
+      "gente": 8,
+      "excedente": true
+    },
+    "produce": [
+      "comida-comun"
+    ],
+    "acciones": [
+      "moler en grupo",
+      "asar",
+      "repartir"
+    ],
+    "principio": "Cocinar junto ahorra leña y permite que unos cocinen mientras otros hacen obra.",
+    "calidad": {
+      "mala": "No llega para todos",
+      "buena": "Comen todos",
+      "excelente": "Se recuerda durante años"
+    },
+    "fallos": [
+      "Se invita a más gente de la que se puede alimentar"
+    ],
+    "pistas": [
+      "Con la barriga llena, la gente se queda a ayudar."
+    ],
+    "coste": "Gasta la reserva de golpe."
+  },
+  {
+    "id": "hacha-tala",
+    "nombre": "Hachas para talar y desbastar",
+    "etapa": 2,
+    "fecha": [
+      -9600,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "yerkes-2012"
+      ],
+      "epoca": "PPNA y PPNB",
+      "region": "Levante sur",
+      "certeza": "demostrado",
+      "nota": "El uso cambia con el tiempo: de trabajar madera a talar árboles."
+    },
+    "requiere": {
+      "tecnicas": [
+        "enmangar",
+        "cuna"
+      ],
+      "materiales": [
+        "silex",
+        "madera",
+        "cuerda"
+      ]
+    },
+    "produce": [
+      "hacha-pesada",
+      "viga"
+    ],
+    "acciones": [
+      "tallar",
+      "enmangar",
+      "talar"
+    ],
+    "principio": "Un filo grueso aguanta el golpe; uno fino corta más, pero salta.",
+    "calidad": {
+      "mala": "Salta el filo",
+      "buena": "Tala árboles medianos",
+      "excelente": "Tala y desbasta sin afilar en días"
+    },
+    "fallos": [
+      "Se golpea de lado y se parte"
+    ],
+    "pistas": [
+      "Para techos grandes hacen falta troncos grandes."
+    ],
+    "coste": "El bosque se aleja de la aldea."
+  },
+  {
+    "id": "puntas-muesca",
+    "nombre": "Puntas de flecha con muescas",
+    "etapa": 2,
+    "fecha": [
+      -9700,
+      -8650
+    ],
+    "respaldo": {
+      "fuentes": [
+        "khiam-funcion"
+      ],
+      "epoca": "PPNA",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "Son las puntas de El Khiam. Unas tienen marcas de impacto y otras sirvieron para agujerear cuero."
+    },
+    "requiere": {
+      "tecnicas": [
+        "arco",
+        "retoque"
+      ],
+      "materiales": [
+        "microlito",
+        "flecha"
+      ]
+    },
+    "produce": [
+      "flecha-firme"
+    ],
+    "acciones": [
+      "tallar muescas",
+      "atar"
+    ],
+    "principio": "La muesca impide que la punta resbale dentro de la atadura al chocar.",
+    "calidad": {
+      "mala": "Se tuerce",
+      "buena": "No se suelta",
+      "excelente": "Entra y no sale"
+    },
+    "fallos": [
+      "La muesca es muy honda y parte la punta"
+    ],
+    "pistas": [
+      "La cuerda agarra mejor donde hay un hueco."
+    ],
+    "coste": "Se caza más, y hay menos."
+  },
+  {
+    "id": "cuentas",
+    "nombre": "Cuentas de piedra verde",
+    "etapa": 2,
+    "fecha": [
+      -11000,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "bar-yosef-mayer-2008"
+      ],
+      "epoca": "Fin del Natufiense y Neolítico",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "cordel"
+      ],
+      "materiales": [
+        "piedra-verde",
+        "silex",
+        "arena",
+        "cuerda"
+      ]
+    },
+    "produce": [
+      "cuenta"
+    ],
+    "acciones": [
+      "girar una broca",
+      "pulir",
+      "ensartar"
+    ],
+    "principio": "Abrasión: girar una punta dura con arena come la piedra blanda poco a poco.",
+    "calidad": {
+      "mala": "Se rompe al agujerearla",
+      "buena": "Colgante",
+      "excelente": "Collar de cuentas iguales"
+    },
+    "fallos": [
+      "Se aprieta demasiado al final y salta"
+    ],
+    "pistas": [
+      "Una piedra del color de los brotes."
+    ],
+    "coste": "Casi ninguno."
+  },
+  {
+    "id": "trueque",
+    "nombre": "Cambiar cosas con otros grupos",
+    "etapa": 2,
+    "fecha": [
+      -10000,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "obsidiana-chia-sabz",
+        "bar-yosef-mayer-2008"
+      ],
+      "epoca": "Desde antes de las aldeas",
+      "region": "Zagros, Anatolia y Levante",
+      "certeza": "demostrado",
+      "nota": "Tu documento ponía el comercio a distancia en la etapa 5. La obsidiana ya viajaba cientos de kilómetros mucho antes."
+    },
+    "requiere": {
+      "tecnicas": [
+        "cuentas",
+        "cesteria"
+      ],
+      "materiales": [
+        "cuenta",
+        "cesta",
+        "obsidiana"
+      ],
+      "gente": 2,
+      "excedente": true
+    },
+    "produce": [
+      "obsidiana-traida"
+    ],
+    "acciones": [
+      "caminar",
+      "ofrecer",
+      "aceptar"
+    ],
+    "principio": "Cada uno da lo que le sobra: ganan los dos.",
+    "calidad": {
+      "mala": "Se va enfadado",
+      "buena": "Trato justo",
+      "excelente": "Vuelve cada año"
+    },
+    "fallos": [
+      "Ofrecer lo que ellos ya tienen"
+    ],
+    "pistas": [
+      "Esa piedra negra no es de aquí."
+    ],
+    "coste": "También viajan las enfermedades."
+  }
+]

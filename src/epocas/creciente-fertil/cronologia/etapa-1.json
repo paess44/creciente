@@ -1,0 +1,1371 @@
+[
+  {
+    "id": "talla",
+    "nombre": "Talla de sílex",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces",
+        "obsidiana-chia-sabz"
+      ],
+      "epoca": "Muy anterior al 10.000 a. C.",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [],
+      "materiales": [
+        "silex",
+        "piedra-dura"
+      ]
+    },
+    "produce": [
+      "lasca"
+    ],
+    "juego": [
+      "tallar-lascas"
+    ],
+    "acciones": [
+      "golpear"
+    ],
+    "principio": "Fractura concoidea: el golpe se propaga por una piedra vítrea y suelta una lámina con filo.",
+    "calidad": {
+      "mala": "Trozos romos y gruesos",
+      "buena": "Lascas con filo de un palmo de uso",
+      "excelente": "Láminas largas, rectas y casi iguales"
+    },
+    "fallos": [
+      "La piedra tiene grano y se desmenuza",
+      "El golpe cae lejos del borde y no salta nada"
+    ],
+    "pistas": [
+      "Unas piedras suenan a cristal y otras a tierra.",
+      "Cerca del borde, el golpe corre mejor."
+    ],
+    "coste": "El sílex bueno de la zona se va acabando."
+  },
+  {
+    "id": "retoque",
+    "nombre": "Retoque a presión",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "yaroshevich-2010",
+        "groman-2020"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "La presión en sí es una deducción a partir del acabado de los microlitos."
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "hueso-asta"
+      ],
+      "materiales": [
+        "lasca",
+        "punta-hueso"
+      ]
+    },
+    "produce": [
+      "microlito"
+    ],
+    "acciones": [
+      "apretar"
+    ],
+    "principio": "Presión: una punta de hueso o asta arranca esquirlas pequeñas donde se quiere, sin el riesgo del golpe.",
+    "calidad": {
+      "mala": "Borde mellado",
+      "buena": "Borde regular",
+      "excelente": "Pieza pequeña, simétrica y lista para enmangar"
+    },
+    "fallos": [
+      "Se aprieta demasiado y la lámina se parte"
+    ],
+    "pistas": [
+      "El hueso no rompe la piedra, pero la muerde."
+    ],
+    "coste": "Casi ninguno."
+  },
+  {
+    "id": "cordel",
+    "nombre": "Cordelería",
+    "etapa": 1,
+    "fecha": [
+      -21000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "nadel-1994"
+      ],
+      "epoca": "Ohalo II, hace unos 23.000 años",
+      "region": "Valle del Jordán",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [],
+      "materiales": [
+        "fibra-planta"
+      ]
+    },
+    "produce": [
+      "cuerda"
+    ],
+    "juego": [
+      "torcer-cordel"
+    ],
+    "acciones": [
+      "torcer",
+      "trenzar"
+    ],
+    "principio": "Fricción: al torcer, las fibras se aprietan unas contra otras y no resbalan.",
+    "calidad": {
+      "mala": "Se deshace al mojarse",
+      "buena": "Aguanta el peso de una carga",
+      "excelente": "Larga, igual y resistente"
+    },
+    "fallos": [
+      "Las fibras están verdes y al secar se aflojan"
+    ],
+    "pistas": [
+      "Una hierba se rompe; muchas torcidas, no."
+    ],
+    "coste": "Se arranca carrizo y hierba."
+  },
+  {
+    "id": "enmangar",
+    "nombre": "Herramientas enmangadas",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces",
+        "boeda-1996",
+        "yerkes-2012"
+      ],
+      "epoca": "Epipaleolítico y Neolítico",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "cordel"
+      ],
+      "materiales": [
+        "lasca",
+        "madera",
+        "cuerda"
+      ]
+    },
+    "produce": [
+      "cuchillo",
+      "hacha"
+    ],
+    "juego": [
+      "montar-cuchillo",
+      "montar-hacha"
+    ],
+    "acciones": [
+      "encajar",
+      "atar"
+    ],
+    "principio": "Palanca: el mango alarga el brazo y la piedra golpea con más velocidad.",
+    "calidad": {
+      "mala": "La piedra baila",
+      "buena": "Firme para muchos golpes",
+      "excelente": "No se mueve ni al partir leña"
+    },
+    "fallos": [
+      "La atadura se afloja",
+      "El mango es de madera blanda y se parte"
+    ],
+    "pistas": [
+      "Tu mano sufre más que la piedra."
+    ],
+    "coste": "Ramas y árboles jóvenes."
+  },
+  {
+    "id": "cuna",
+    "nombre": "Partir madera con cuñas",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin fuente todavía",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "enmangar"
+      ],
+      "materiales": [
+        "madera",
+        "hacha"
+      ]
+    },
+    "produce": [
+      "tabla"
+    ],
+    "acciones": [
+      "clavar cuñas",
+      "golpear"
+    ],
+    "principio": "Cuña: convierte un golpe hacia abajo en un empuje hacia los lados que abre la veta.",
+    "calidad": {
+      "mala": "Se astilla",
+      "buena": "Se abre por la veta",
+      "excelente": "Tablas rectas"
+    },
+    "fallos": [
+      "La madera tiene nudos y la cuña se queda atrapada"
+    ],
+    "pistas": [
+      "La madera tiene un sentido en el que se deja abrir."
+    ],
+    "coste": "Se tala."
+  },
+  {
+    "id": "hueso-asta",
+    "nombre": "Hueso y asta pulidos",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "despiece"
+      ],
+      "materiales": [
+        "lasca",
+        "hueso",
+        "arena"
+      ]
+    },
+    "produce": [
+      "punta-hueso",
+      "punzon"
+    ],
+    "juego": [
+      "punzon",
+      "punta-hueso",
+      "punta-cuerno"
+    ],
+    "acciones": [
+      "cortar",
+      "raspar",
+      "pulir"
+    ],
+    "principio": "Abrasión: el hueso se desgasta contra arena o piedra áspera hasta dejar punta.",
+    "calidad": {
+      "mala": "Punta roma",
+      "buena": "Punta firme",
+      "excelente": "Punta fina y lisa que no engancha"
+    },
+    "fallos": [
+      "El hueso está seco y se raja"
+    ],
+    "pistas": [
+      "El hueso no salta en lascas, pero se deja lijar."
+    ],
+    "coste": "Ninguno: aprovecha restos."
+  },
+  {
+    "id": "lanza",
+    "nombre": "Lanza",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "yaroshevich-2010"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "Hay puntas y experimentos; no se conserva ninguna lanza de madera de la zona."
+    },
+    "requiere": {
+      "tecnicas": [
+        "enmangar"
+      ],
+      "materiales": [
+        "lasca",
+        "madera",
+        "cuerda"
+      ]
+    },
+    "produce": [
+      "lanza"
+    ],
+    "juego": [
+      "montar-lanza",
+      "lanza-punta"
+    ],
+    "acciones": [
+      "atar",
+      "clavar",
+      "lanzar"
+    ],
+    "principio": "Toda la fuerza del brazo llega a una punta muy pequeña.",
+    "calidad": {
+      "mala": "Se desvía",
+      "buena": "Vuela recta",
+      "excelente": "Recta y equilibrada"
+    },
+    "fallos": [
+      "El astil está torcido",
+      "La punta se rompe contra el hueso"
+    ],
+    "pistas": [
+      "De cerca asusta; de lejos hace falta algo que vuele."
+    ],
+    "coste": "Permite cazar más de lo que se repone."
+  },
+  {
+    "id": "arco",
+    "nombre": "Arco y flechas",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "yaroshevich-2010",
+        "groman-2020"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "Prueba indirecta: microlitos usados como puntas y piedras que podrían enderezar astiles. No se conserva ningún arco de la zona."
+    },
+    "requiere": {
+      "tecnicas": [
+        "retoque",
+        "cordel",
+        "cuna"
+      ],
+      "materiales": [
+        "microlito",
+        "tabla",
+        "cuerda"
+      ]
+    },
+    "produce": [
+      "arco",
+      "flecha"
+    ],
+    "acciones": [
+      "tallar",
+      "tensar",
+      "disparar"
+    ],
+    "principio": "Energía elástica: la madera doblada guarda el esfuerzo lento del brazo y lo suelta de golpe.",
+    "calidad": {
+      "mala": "Se rompe al tensarlo",
+      "buena": "Alcanza a una gacela quieta",
+      "excelente": "Fuerte y constante"
+    },
+    "fallos": [
+      "La madera está seca o tiene un nudo",
+      "La cuerda se moja y se estira"
+    ],
+    "pistas": [
+      "Una rama doblada quiere volver a su sitio."
+    ],
+    "coste": "Permite cazar más de lo que se repone."
+  },
+  {
+    "id": "trampas",
+    "nombre": "Lazos y trampas",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin prueba directa encontrada",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "nota": "Aumentan liebres y aves en los yacimientos, pero eso no dice cómo se cazaban.",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "cordel"
+      ],
+      "materiales": [
+        "cuerda",
+        "madera"
+      ]
+    },
+    "produce": [
+      "presa-pequena-cazada"
+    ],
+    "acciones": [
+      "atar",
+      "esconder",
+      "esperar"
+    ],
+    "principio": "El animal pone la fuerza: al tirar, el nudo se cierra.",
+    "calidad": {
+      "mala": "Se escapa",
+      "buena": "Cae algo de vez en cuando",
+      "excelente": "Casi siempre hay algo"
+    },
+    "fallos": [
+      "Está fuera del paso de los animales",
+      "Un zorro llega antes que tú"
+    ],
+    "pistas": [
+      "Las liebres pasan siempre por el mismo sitio."
+    ],
+    "coste": "Vacía de liebres la zona si se ponen muchas."
+  },
+  {
+    "id": "pesca",
+    "nombre": "Pesca con anzuelo y red",
+    "etapa": 1,
+    "fecha": [
+      -21000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "pedergnana-2021",
+        "nadel-1994"
+      ],
+      "epoca": "Anzuelos de hueso hace 15.000-12.000 años; pesas de red, más antiguas",
+      "region": "Valle del Jordán",
+      "certeza": "demostrado",
+      "nota": "No estaba en tu documento: lo añado porque está bien probado."
+    },
+    "requiere": {
+      "tecnicas": [
+        "cordel",
+        "hueso-asta"
+      ],
+      "materiales": [
+        "cuerda",
+        "punta-hueso",
+        "peces"
+      ]
+    },
+    "produce": [
+      "pescado"
+    ],
+    "acciones": [
+      "echar el sedal",
+      "echar la red",
+      "esperar"
+    ],
+    "principio": "El anzuelo aprovecha el tirón del pez para clavarse; la red deja pasar el agua y no el cuerpo.",
+    "calidad": {
+      "mala": "Pican y se sueltan",
+      "buena": "Un pez al rato",
+      "excelente": "Una red llena"
+    },
+    "fallos": [
+      "El sedal se rompe",
+      "El anzuelo es demasiado grande"
+    ],
+    "pistas": [
+      "Donde el agua se remansa, algo se mueve."
+    ],
+    "coste": "El tramo de río se queda sin peces una temporada."
+  },
+  {
+    "id": "despiece",
+    "nombre": "Despiece y tuétano",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "munro-grosman-2010"
+      ],
+      "epoca": "Natufiense final",
+      "region": "Hilazon Tachtit",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "talla",
+        "lanza"
+      ],
+      "materiales": [
+        "lasca",
+        "presa-grande",
+        "piedra-dura"
+      ]
+    },
+    "produce": [
+      "carne",
+      "piel",
+      "hueso",
+      "tendon"
+    ],
+    "juego": [
+      "sacar-tuetano"
+    ],
+    "acciones": [
+      "cortar",
+      "golpear"
+    ],
+    "principio": "Un filo separa por las articulaciones, donde el tejido es más débil. El tuétano es casi todo grasa.",
+    "calidad": {
+      "mala": "Se pierde media presa",
+      "buena": "Carne, piel y huesos enteros",
+      "excelente": "No se tira nada"
+    },
+    "fallos": [
+      "El filo se embota a la mitad",
+      "La piel sale con agujeros"
+    ],
+    "pistas": [
+      "Lo mejor está dentro del hueso."
+    ],
+    "coste": "Los restos atraen a lobos y zorros."
+  },
+  {
+    "id": "fuego",
+    "nombre": "Fuego por fricción",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "goren-inbar-2012",
+        "piperno-2004"
+      ],
+      "epoca": "El fuego es muy anterior; las piezas de taladro más antiguas, de barro, tienen unos 8.000 años",
+      "region": "Próximo Oriente",
+      "certeza": "probable",
+      "nota": "El taladro de madera en esta época es una deducción."
+    },
+    "requiere": {
+      "tecnicas": [],
+      "materiales": [
+        "madera",
+        "hierba"
+      ],
+      "temperaturaC": [
+        400,
+        900
+      ]
+    },
+    "produce": [
+      "fuego"
+    ],
+    "juego": [
+      "palos-fuego",
+      "hoguera"
+    ],
+    "acciones": [
+      "girar",
+      "soplar"
+    ],
+    "principio": "Fricción: el roce calienta el polvo de madera hasta que se vuelve brasa.",
+    "calidad": {
+      "mala": "Solo humo",
+      "buena": "Prende al rato",
+      "excelente": "Prende enseguida, hasta con viento"
+    },
+    "fallos": [
+      "La madera está húmeda",
+      "La yesca es demasiado gruesa"
+    ],
+    "pistas": [
+      "Tus manos se calientan al frotarlas. La madera también."
+    ],
+    "coste": "Gasta leña todos los días."
+  },
+  {
+    "id": "asar",
+    "nombre": "Asar y cocinar en brasas",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "kabukcu-2022",
+        "piperno-2004"
+      ],
+      "epoca": "Paleolítico superior en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "fuego"
+      ],
+      "materiales": [
+        "fuego",
+        "carne"
+      ],
+      "temperaturaC": [
+        150,
+        300
+      ]
+    },
+    "produce": [
+      "comida-asada"
+    ],
+    "juego": [
+      "asar-carne"
+    ],
+    "acciones": [
+      "asar",
+      "dar la vuelta"
+    ],
+    "principio": "El calor cambia las proteínas y el almidón: se digiere mejor y mata parásitos.",
+    "calidad": {
+      "mala": "Quemada por fuera y cruda por dentro",
+      "buena": "Hecha",
+      "excelente": "Jugosa y para varios días"
+    },
+    "fallos": [
+      "Llama en vez de brasa"
+    ],
+    "pistas": [
+      "La brasa cocina mejor que la llama."
+    ],
+    "coste": "Algo más de leña."
+  },
+  {
+    "id": "piedras-calientes",
+    "nombre": "Cocer con piedras calientes",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin fuente clara para esta época",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "nota": "En Ohalo II hay piedras agrietadas por el fuego, pero no se sabe si cocían con ellas.",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "fuego",
+        "coser"
+      ],
+      "materiales": [
+        "fuego",
+        "piedra-dura",
+        "agua",
+        "recipiente-piel"
+      ]
+    },
+    "produce": [
+      "caldo"
+    ],
+    "acciones": [
+      "calentar piedras",
+      "echarlas al agua"
+    ],
+    "principio": "La piedra guarda calor y se lo pasa al agua: hierve sin poner el recipiente al fuego.",
+    "calidad": {
+      "mala": "Agua templada",
+      "buena": "Caldo",
+      "excelente": "Caldo que hierve todo el rato"
+    },
+    "fallos": [
+      "La piedra tiene agua dentro y estalla"
+    ],
+    "pistas": [
+      "La piedra del hogar sigue caliente cuando el fuego ya no está."
+    ],
+    "coste": "Leña."
+  },
+  {
+    "id": "curtir",
+    "nombre": "Raspar y trabajar la piel",
+    "etapa": 1,
+    "fecha": [
+      -21000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Natufiense",
+      "region": "Levante",
+      "certeza": "probable",
+      "nota": "El desgaste de los útiles de hueso indica trabajo de piel; el curtido en sí no deja huella."
+    },
+    "requiere": {
+      "tecnicas": [
+        "despiece"
+      ],
+      "materiales": [
+        "piel",
+        "lasca"
+      ]
+    },
+    "produce": [
+      "cuero"
+    ],
+    "juego": [
+      "raspar-piel"
+    ],
+    "acciones": [
+      "raspar",
+      "frotar",
+      "secar"
+    ],
+    "principio": "Quitar la grasa y la carne evita que se pudra; el humo y la grasa la mantienen flexible.",
+    "calidad": {
+      "mala": "Se pudre o queda rígida",
+      "buena": "Flexible",
+      "excelente": "Suave y casi impermeable"
+    },
+    "fallos": [
+      "Se seca al sol demasiado rápido y se acartona"
+    ],
+    "pistas": [
+      "La piel fresca huele mal en dos días."
+    ],
+    "coste": "Mal olor que atrae moscas."
+  },
+  {
+    "id": "coser",
+    "nombre": "Coser pieles",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "gilligan-2024",
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Agujas con ojo desde hace 40.000 años en Siberia; punzones en el Natufiense",
+      "region": "Eurasia y Levante",
+      "certeza": "probable",
+      "nota": "No he encontrado agujas con ojo en el Levante de esta época. Punzones, sí."
+    },
+    "requiere": {
+      "tecnicas": [
+        "curtir",
+        "hueso-asta"
+      ],
+      "materiales": [
+        "cuero",
+        "punzon",
+        "tendon"
+      ]
+    },
+    "produce": [
+      "ropa",
+      "recipiente-piel"
+    ],
+    "juego": [
+      "coser-zurron",
+      "coser-odre",
+      "coser-capa"
+    ],
+    "acciones": [
+      "agujerear",
+      "pasar el hilo"
+    ],
+    "principio": "El tendón encoge al secarse y aprieta la costura.",
+    "calidad": {
+      "mala": "Entra el aire",
+      "buena": "Abriga",
+      "excelente": "Abriga y no deja pasar agua"
+    },
+    "fallos": [
+      "Los agujeros están muy al borde y se rasga"
+    ],
+    "pistas": [
+      "Un agujero y un hilo hacen de dos pieles una."
+    ],
+    "coste": "Ninguno nuevo."
+  },
+  {
+    "id": "cesteria",
+    "nombre": "Cestería",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "belfer-cohen-1991",
+        "solazzo-2016"
+      ],
+      "epoca": "Desgaste en útiles natufienses; cestos conservados, del Neolítico precerámico",
+      "region": "Levante",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "cordel",
+        "hueso-asta"
+      ],
+      "materiales": [
+        "carrizo",
+        "cuerda",
+        "punzon"
+      ]
+    },
+    "produce": [
+      "cesta"
+    ],
+    "juego": [
+      "tejer-cesta"
+    ],
+    "acciones": [
+      "entrelazar"
+    ],
+    "principio": "Cada vara aprieta a la siguiente: el roce sujeta el conjunto sin nudos.",
+    "calidad": {
+      "mala": "Se cae el grano",
+      "buena": "Lleva fruta y leña",
+      "excelente": "Tan tupida que guarda harina"
+    },
+    "fallos": [
+      "El carrizo está seco y se quiebra"
+    ],
+    "pistas": [
+      "Mojado se dobla; seco se parte."
+    ],
+    "coste": "Se corta carrizo de la orilla."
+  },
+  {
+    "id": "abrigo",
+    "nombre": "Choza y lecho",
+    "etapa": 1,
+    "fecha": [
+      -21000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "nadel-2004"
+      ],
+      "epoca": "Ohalo II, hace unos 23.000 años",
+      "region": "Valle del Jordán",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "cordel"
+      ],
+      "materiales": [
+        "madera",
+        "carrizo",
+        "hierba"
+      ]
+    },
+    "produce": [
+      "choza"
+    ],
+    "juego": [
+      "cama",
+      "choza"
+    ],
+    "acciones": [
+      "clavar",
+      "cubrir",
+      "extender hierba"
+    ],
+    "principio": "El aire quieto entre la hierba aísla del suelo frío y del viento.",
+    "calidad": {
+      "mala": "Se cuela el viento",
+      "buena": "Se duerme bien",
+      "excelente": "Seca y caliente en invierno"
+    },
+    "fallos": [
+      "Está en un hoyo y se encharca"
+    ],
+    "pistas": [
+      "El frío de la noche viene de abajo."
+    ],
+    "coste": "Ramas y hierba de alrededor."
+  },
+  {
+    "id": "siega",
+    "nombre": "Segar cereal silvestre",
+    "etapa": 1,
+    "fecha": [
+      -21000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "ohalo-hoces",
+        "belfer-cohen-1991"
+      ],
+      "epoca": "Hoces compuestas desde hace 23.000 años; comunes en el Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "enmangar",
+        "retoque"
+      ],
+      "materiales": [
+        "microlito",
+        "madera",
+        "cereal-silvestre"
+      ]
+    },
+    "produce": [
+      "espigas"
+    ],
+    "acciones": [
+      "segar",
+      "atar en haces"
+    ],
+    "principio": "Varios filos pequeños en fila cortan muchos tallos de una pasada, y si se rompe uno se cambia solo ese.",
+    "calidad": {
+      "mala": "Se pierde medio grano",
+      "buena": "Un haz en poco rato",
+      "excelente": "Casi no cae grano al suelo"
+    },
+    "fallos": [
+      "Se siega tarde y la espiga silvestre ya ha soltado el grano"
+    ],
+    "pistas": [
+      "El grano maduro no espera: cae al tocarlo."
+    ],
+    "coste": "Lo que se siega no vuelve a brotar allí el año siguiente."
+  },
+  {
+    "id": "recolectar",
+    "nombre": "Recolectar por estaciones",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "kabukcu-2022",
+        "chogha-golan-2015"
+      ],
+      "epoca": "Paleolítico superior en adelante",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [],
+      "materiales": [
+        "frutos",
+        "legumbre-silvestre",
+        "cereal-silvestre"
+      ]
+    },
+    "produce": [
+      "frutos-recogidos",
+      "legumbres"
+    ],
+    "acciones": [
+      "coger",
+      "remojar",
+      "tostar"
+    ],
+    "principio": "Muchas semillas silvestres amargan: el remojo se lleva parte de lo que sienta mal.",
+    "calidad": {
+      "mala": "Dolor de tripa",
+      "buena": "Comida del día",
+      "excelente": "Reserva para semanas"
+    },
+    "fallos": [
+      "Se come cruda una almendra amarga"
+    ],
+    "pistas": [
+      "Cada estación tiene su despensa."
+    ],
+    "coste": "Lo que recoges no se lo comen los animales."
+  },
+  {
+    "id": "moler",
+    "nombre": "Moler en piedra",
+    "etapa": 1,
+    "fecha": [
+      -21000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "piperno-2004",
+        "elwad-basalto-2021",
+        "shubayqa-molienda"
+      ],
+      "epoca": "Desde hace 23.000 años; muy común en el Natufiense",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "siega"
+      ],
+      "materiales": [
+        "espigas",
+        "piedra-dura"
+      ]
+    },
+    "produce": [
+      "harina"
+    ],
+    "juego": [
+      "moler-grano"
+    ],
+    "acciones": [
+      "machacar",
+      "moler"
+    ],
+    "principio": "Abrasión: el grano se rompe entre dos piedras ásperas y el almidón queda libre.",
+    "calidad": {
+      "mala": "Con cáscaras y arena",
+      "buena": "Harina gruesa",
+      "excelente": "Harina fina"
+    },
+    "fallos": [
+      "La piedra es blanda y la harina sale con arena"
+    ],
+    "pistas": [
+      "Entero no alimenta tanto como roto."
+    ],
+    "coste": "Horas de trabajo y dientes gastados."
+  },
+  {
+    "id": "pan",
+    "nombre": "Pan plano",
+    "etapa": 1,
+    "fecha": [
+      -12400,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "arranz-otaegui-2018"
+      ],
+      "epoca": "Shubayqa 1, hace unos 14.400 años",
+      "region": "Noreste de Jordania",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "moler",
+        "fuego"
+      ],
+      "materiales": [
+        "harina",
+        "agua",
+        "fuego"
+      ],
+      "temperaturaC": [
+        200,
+        300
+      ]
+    },
+    "produce": [
+      "pan"
+    ],
+    "juego": [
+      "cocer-torta"
+    ],
+    "acciones": [
+      "amasar",
+      "cocer"
+    ],
+    "principio": "El agua une la harina y el calor fija el almidón. Sin levadura, queda plano.",
+    "calidad": {
+      "mala": "Quemado y crudo",
+      "buena": "Torta que llena",
+      "excelente": "Fina, crujiente y para el viaje"
+    },
+    "fallos": [
+      "Demasiada agua: se pega a la piedra"
+    ],
+    "pistas": [
+      "La papilla que cae en la piedra caliente se vuelve otra cosa."
+    ],
+    "coste": "Mucho trabajo para poca comida."
+  },
+  {
+    "id": "cal",
+    "nombre": "Quemar caliza para hacer cal",
+    "etapa": 1,
+    "fecha": [
+      -12500,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "friesem-2019",
+        "mignardi-2021"
+      ],
+      "epoca": "Natufiense",
+      "region": "Nahal Ein Gev II y Hayonim",
+      "certeza": "demostrado",
+      "nota": "Tu documento decía «a pequeña escala». La propia F3 habla de producción a gran escala al final del Natufiense, para cubrir tumbas."
+    },
+    "requiere": {
+      "tecnicas": [
+        "fuego"
+      ],
+      "materiales": [
+        "caliza",
+        "madera",
+        "fuego",
+        "agua"
+      ],
+      "temperaturaC": [
+        700,
+        900
+      ]
+    },
+    "produce": [
+      "cal"
+    ],
+    "acciones": [
+      "quemar",
+      "apagar con agua",
+      "extender"
+    ],
+    "principio": "A más de 700 °C la caliza pierde gas y se vuelve cal viva; con agua hace pasta, y al aire vuelve a ser piedra.",
+    "calidad": {
+      "mala": "Piedra a medio quemar",
+      "buena": "Pasta que endurece",
+      "excelente": "Enlucido liso y duro"
+    },
+    "fallos": [
+      "El fuego no dura y el centro queda crudo",
+      "Quema la piel"
+    ],
+    "pistas": [
+      "Una piedra blanca del hogar se deshace al mojarse, y quema."
+    ],
+    "coste": "Muchísima leña."
+  },
+  {
+    "id": "betun",
+    "nombre": "Pegar con betún",
+    "etapa": 1,
+    "fecha": [
+      -23000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "boeda-1996"
+      ],
+      "epoca": "Paleolítico medio en adelante",
+      "region": "Siria",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "fuego",
+        "enmangar"
+      ],
+      "materiales": [
+        "betun",
+        "fuego",
+        "arena"
+      ],
+      "temperaturaC": [
+        80,
+        150
+      ]
+    },
+    "produce": [
+      "pegamento"
+    ],
+    "acciones": [
+      "calentar",
+      "mezclar con arena",
+      "pegar"
+    ],
+    "principio": "Al calentarse se ablanda y moja la piedra; al enfriar, agarra. La arena evita que se agriete.",
+    "calidad": {
+      "mala": "Se despega con el calor",
+      "buena": "Aguanta el trabajo",
+      "excelente": "No se mueve en años"
+    },
+    "fallos": [
+      "Sin arena, se cuartea"
+    ],
+    "pistas": [
+      "Una piedra negra que huele y se pega a los dedos."
+    ],
+    "coste": "Solo sale en unos pocos sitios."
+  },
+  {
+    "id": "perro",
+    "nombre": "Convivir con perros",
+    "etapa": 1,
+    "fecha": [
+      -12000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "davis-valla-1978"
+      ],
+      "epoca": "Natufiense",
+      "region": "Ain Mallaha",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "despiece"
+      ],
+      "materiales": [
+        "lobos",
+        "carne"
+      ]
+    },
+    "produce": [
+      "perro"
+    ],
+    "acciones": [
+      "dar de comer",
+      "criar",
+      "llamar"
+    ],
+    "principio": "Selección: se quedan los menos miedosos, y generación tras generación son más mansos.",
+    "calidad": {
+      "mala": "Ronda y roba",
+      "buena": "Avisa de noche",
+      "excelente": "Caza contigo"
+    },
+    "fallos": [
+      "Un lobo adulto no se amansa"
+    ],
+    "pistas": [
+      "Algunos lobos ya no se van cuando amanece."
+    ],
+    "coste": "Hay que darle de comer."
+  },
+  {
+    "id": "guardar",
+    "nombre": "Secar y guardar comida",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [
+        "kuijt-finlayson-2009",
+        "weissbrod-2017"
+      ],
+      "epoca": "Natufiense",
+      "region": "Levante",
+      "certeza": "hipotesis",
+      "nota": "La prueba directa de almacenes antes de las aldeas es escasa y discutida. Secar y ahumar carne no me consta con fuente."
+    },
+    "requiere": {
+      "tecnicas": [
+        "recolectar",
+        "cesteria",
+        "asar"
+      ],
+      "materiales": [
+        "frutos-recogidos",
+        "cesta",
+        "carne"
+      ]
+    },
+    "produce": [
+      "reserva"
+    ],
+    "acciones": [
+      "secar",
+      "ahumar",
+      "guardar en alto"
+    ],
+    "principio": "Sin agua no crecen mohos ni bacterias.",
+    "calidad": {
+      "mala": "Se enmohece",
+      "buena": "Dura unas semanas",
+      "excelente": "Dura el invierno"
+    },
+    "fallos": [
+      "Se guarda húmeda",
+      "Entran ratones"
+    ],
+    "pistas": [
+      "Lo que se seca al viento tarda en pudrirse."
+    ],
+    "coste": "Atrae ratones: ya vivían con la gente hace 15.000 años."
+  }
+]

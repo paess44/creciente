@@ -1,0 +1,310 @@
+[
+ {
+  "id": 1,
+  "nombre": "Últimos cazadores-recolectores",
+  "desde": -10000,
+  "hasta": -9600,
+  "edad": "piedra",
+  "completa": true,
+  "vive": "Grupos pequeños que se mueven entre pocos sitios, y algún campamento al que siempre se vuelve.",
+  "mecanica": [
+   "percusión",
+   "presión",
+   "cuña",
+   "palanca",
+   "fricción",
+   "abrasión",
+   "energía elástica del arco"
+  ],
+  "problemas": [
+   "Hambre de final de invierno",
+   "Frío de noche",
+   "Depredadores",
+   "Manadas que se marchan",
+   "Ratones en el campamento"
+  ],
+  "hito": {
+   "texto": "Pasar un año entero con un campamento estable y comida guardada para el invierno.",
+   "condiciones": [
+    "El mismo campamento habitado durante las cuatro estaciones",
+    "Comida guardada para una estación sin cosecha",
+    "Abrigo y fuego sin fallar en invierno",
+    "Al menos cinco personas que comen de lo que se guarda"
+   ]
+  },
+  "apoyo": [
+   {
+    "texto": "Los ratones ya vivían en los campamentos estables hace 15.000 años.",
+    "fuentes": [
+     "weissbrod-2017"
+    ]
+   }
+  ],
+  "convivencia": [
+   {
+    "texto": "Mucha gente en grupos pequeños y algunos poblados grandes. El tamaño exacto, sin fuente firme: pendiente.",
+    "fuentes": []
+   },
+   {
+    "texto": "Aparecen zonas ligadas a cada grupo, separadas por tierra que no era de nadie; se propone una amplia alrededor del mar de Galilea.",
+    "fuentes": [
+     "elwad-basalto-2021"
+    ]
+   },
+   {
+    "texto": "Que no hubiera jefes fijos es probable, pero se discute.",
+    "fuentes": [
+     "belfer-cohen-1991"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "nombre": "Primeras aldeas y cultivo",
+  "desde": -9600,
+  "hasta": -8800,
+  "edad": "barro",
+  "completa": true,
+  "vive": "Aldeas de casas redondas. Se siembra lo silvestre, se guarda grano y se levantan obras entre todos.",
+  "mecanica": [
+   "palancas y cuerdas para mover bloques",
+   "rozamiento del arrastre",
+   "suelo elevado y aire bajo el grano",
+   "peso y apoyo de muros"
+  ],
+  "problemas": [
+   "Roedores e insectos en el grano",
+   "Humedad",
+   "Malas cosechas",
+   "Repartir el trabajo y la comida"
+  ],
+  "hito": {
+   "texto": "Varias cosechas seguidas guardando semilla y una obra hecha en grupo.",
+   "condiciones": [
+    "Tres cosechas seguidas sembradas con semilla propia",
+    "Un granero que llega a la siguiente cosecha",
+    "Una obra que una persona sola no podría hacer",
+    "Excedente que da de comer a quien construye"
+   ]
+  },
+  "convivencia": [
+   {
+    "texto": "Grandes comilonas para juntar gente a trabajar. Quien las organiza pudo ganar peso: es una interpretación, no un hecho cerrado.",
+    "fuentes": [
+     "dietrich-feasting-2017"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "nombre": "Domesticación",
+  "desde": -8800,
+  "hasta": -7000,
+  "edad": "barro",
+  "completa": false,
+  "vive": "Plantas y animales cambian poco a poco. Cazar y recolectar sigue saliendo a cuenta.",
+  "mecanica": [
+   "deformación en frío",
+   "endurecimiento y recocido del metal",
+   "muros portantes y vigas",
+   "tensión de la fibra"
+  ],
+  "problemas": [
+   "Tierra atada a un sitio",
+   "Depredadores tras el rebaño",
+   "Bosque gastado en cal y leña",
+   "Enfermedades de vivir juntos"
+  ],
+  "hito": {
+   "texto": "Un cereal y un rebaño seleccionados durante generaciones.",
+   "condiciones": [
+    "Cereal que ya no suelta el grano solo",
+    "Rebaño que cría en cautividad durante generaciones",
+    "La caza y la recolección siguen aportando comida"
+   ]
+  },
+  "apoyo": [
+   {
+    "texto": "Tuberculosis humana en una aldea con ganado, Atlit-Yam, hace unos 9.000 años.",
+    "fuentes": [
+     "hershkovitz-2008"
+    ]
+   }
+  ],
+  "convivencia": [
+   {
+    "texto": "Hubo diferencias entre casas, pero en Çatalhöyük (hacia el final de la etapa y la siguiente) no equivalen por fuerza a una jerarquía. No se da por hecho que se heredara la riqueza.",
+    "fuentes": [
+     "twiss-2024"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "nombre": "Cerámica y leche",
+  "desde": -7000,
+  "hasta": -6000,
+  "edad": "barro",
+  "completa": false,
+  "vive": "Vasijas para cocinar y guardar, leche, telas y las primeras marcas de propiedad.",
+  "mecanica": [
+   "construcción por rollos",
+   "desgrasantes contra las grietas",
+   "dilatación y choque térmico",
+   "porosidad"
+  ],
+  "problemas": [
+   "Piezas que revientan",
+   "Mucha leña",
+   "Enfermedades compartidas con los animales"
+  ],
+  "hito": {
+   "texto": "Cocer de forma fiable y conservar alimentos de una estación a otra.",
+   "condiciones": [
+    "Nueve de cada diez vasijas salen enteras",
+    "Leche o grano que duran de una estación a otra",
+    "Lo guardado se marca y se sabe de quién es"
+   ]
+  }
+ },
+ {
+  "id": 5,
+  "nombre": "Riego y oficios",
+  "desde": -6000,
+  "hasta": -4500,
+  "edad": "barro",
+  "completa": false,
+  "vive": "El agua se lleva al campo, hay quien vive de un oficio y se navega con vela.",
+  "mecanica": [
+   "pendiente y caudal",
+   "compuertas y diques",
+   "tiro de aire en hornos",
+   "empuje del viento"
+  ],
+  "problemas": [
+   "Inundaciones",
+   "Canales atascados",
+   "Disputas por el agua"
+  ],
+  "hito": {
+   "texto": "Un canal que funcione todo el año y gente dedicada a un oficio.",
+   "condiciones": [
+    "Un canal limpio durante doce meses",
+    "Dos personas que viven de un oficio",
+    "Un horno que mantiene la temperatura"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "nombre": "Cobre",
+  "desde": -4500,
+  "hasta": -3500,
+  "edad": "metal",
+  "completa": false,
+  "vive": "Del mineral sale metal. También llegan el torno lento y los animales de tiro.",
+  "mecanica": [
+   "aire forzado",
+   "transferencia de calor",
+   "colada y contracción al enfriar",
+   "giro e inercia"
+  ],
+  "problemas": [
+   "Falta de carbón",
+   "Mineral lejano",
+   "Humos tóxicos",
+   "Coladas defectuosas"
+  ],
+  "hito": {
+   "texto": "Producir herramientas de cobre desde el mineral, no por casualidad.",
+   "condiciones": [
+    "Tres fundiciones seguidas con metal",
+    "Carbón y mineral asegurados",
+    "Alguien más sabe hacerlo"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "nombre": "Rueda, arado y ciudades",
+  "desde": -3500,
+  "hasta": -3000,
+  "edad": "metal",
+  "completa": false,
+  "vive": "Mucha gente junta, almacenes comunes, carros y cuentas escritas.",
+  "mecanica": [
+   "eje y cubo",
+   "rozamiento y grasa",
+   "tiro animal",
+   "reparto de cargas"
+  ],
+  "problemas": [
+   "Caminos",
+   "Cuentas y engaños",
+   "Desigualdad",
+   "Conflictos"
+  ],
+  "hito": {
+   "texto": "Abastecer una población grande con transporte y registros.",
+   "condiciones": [
+    "Carros o burros que traen comida de fuera",
+    "Un almacén común con registros",
+    "Un año sin hambre con mucha gente"
+   ]
+  },
+  "convivencia": [
+   {
+    "texto": "Palacio en Arslantepe hacia el 3300 a. C., en un lugar que no era una ciudad: mandar y vivir en ciudad no llegaron siempre juntos.",
+    "fuentes": [
+     "wengrow-2025"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "nombre": "Bronce",
+  "desde": -3000,
+  "hasta": -2000,
+  "edad": "metal",
+  "completa": false,
+  "vive": "El estaño viene de muy lejos: sin comercio no hay bronce.",
+  "mecanica": [
+   "aleaciones y proporciones",
+   "dureza frente a fragilidad",
+   "empuje del viento"
+  ],
+  "problemas": [
+   "Estaño muy lejano",
+   "Rutas que se cortan",
+   "Tierra que se va salando"
+  ],
+  "hito": {
+   "texto": "Mantener una ruta estable y fabricar bronce de calidad constante.",
+   "condiciones": [
+    "Una ruta de estaño abierta varios años",
+    "Diez coladas con la misma proporción",
+    "Rehacer una herramienta rota fundiéndola"
+   ]
+  },
+  "apoyo": [
+   {
+    "texto": "La sal en los campos se discute sobre todo para el III milenio, no al empezar el riego, y hay quien la cree exagerada.",
+    "fuentes": [
+     "altaweel-2019"
+    ]
+   }
+  ],
+  "convivencia": [
+   {
+    "texto": "La desigualdad extrema aparece también en sitios pequeños, como el cementerio de Başur Höyük. No hay una línea recta de iguales a jefes.",
+    "fuentes": [
+     "wengrow-2025"
+    ]
+   }
+  ]
+ }
+]

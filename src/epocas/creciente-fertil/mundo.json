@@ -1,0 +1,35 @@
+{
+  "lado": 4096,
+  "haciaMontana": [0.7071, -0.7071],
+  "colinas": [-250, 650],
+  "montana": [800, 1900],
+  "cotaNieve": 330,
+  "marisma": { "x": -1330, "z": 1330, "radio": 600 },
+  "rios": [
+    {
+      "nombre": "Río Grande",
+      "puntos": [
+        [1560, -2900, 150, 7], [1250, -2050, 116, 7], [860, -1420, 84, 8], [720, -800, 56, 9],
+        [270, -390, 36, 11], [40, 160, 24, 12], [-420, 430, 15, 14], [-640, 860, 6, 15],
+        [-960, 1090, 0, 17], [-1500, 1500, 0, 20], [-2300, 2200, 0, 22], [-3300, 3100, 0, 26], [-4700, 4400, 0, 30]
+      ]
+    },
+    {
+      "nombre": "Arroyo de Levante",
+      "desemboca": [0, 5],
+      "puntos": [[2900, 60, 110, 4], [2150, 330, 78, 5], [1560, 380, 55, 5], [1000, 260, 40, 6], [480, 330, 30, 7], [40, 160, 24, 8]]
+    }
+  ],
+  "hitos": [
+    { "id": "volcan", "nombre": "La Montaña Negra", "tipo": "volcan", "x": 1330, "z": 1120, "radio": 620, "alto": 235 },
+    { "id": "mesa", "nombre": "La Mesa", "tipo": "mesa", "x": -1150, "z": -780, "radio": 170, "alto": 62 },
+    { "id": "cuernos", "nombre": "Los Cuernos", "tipo": "picos", "x": 1480, "z": -1330, "radio": 330, "alto": 190 },
+    { "id": "agujas", "nombre": "Las Agujas", "tipo": "agujas", "x": 330, "z": 1280, "elemento": "aguja-caliza" },
+    { "id": "arbol", "nombre": "El Pistacho Viejo", "tipo": "arbol", "x": -760, "z": 60, "elemento": "pistacho-viejo" },
+    { "id": "cueva-rio", "nombre": "Abrigo de la Garganta", "tipo": "cueva", "x": 480, "z": -980, "elemento": "abrigo-caliza" },
+    { "id": "cueva-norte", "nombre": "Abrigo del Norte", "tipo": "cueva", "x": 150, "z": -1560, "elemento": "abrigo-caliza" },
+    { "id": "cueva-este", "nombre": "Abrigo del Este", "tipo": "cueva", "x": 1500, "z": -420, "elemento": "abrigo-caliza" }
+  ],
+  "inicio": { "x": -130, "z": 330, "rumbo": 0.75 },
+  "colores": { "roca": "#c4b694", "rocaOscura": "#8d8577", "orilla": "#a98658", "nieve": "#f1f3f2", "volcan": "#5b5250" }
+}

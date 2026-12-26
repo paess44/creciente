@@ -1,0 +1,56 @@
+{
+  "pasos": [
+    { "id": "mover", "nombre": "Muévete y mira", "icono": "andar", "tareas": [
+      { "tipo": "andar", "n": 15, "texto": "Anda con el pulgar izquierdo", "senala": "andar" },
+      { "tipo": "girar", "n": 35, "texto": "Desliza por la derecha para mirar", "senala": "mirar", "icono": "otear" } ] },
+    { "id": "recoger", "nombre": "Recoge lo básico", "icono": "coger", "tareas": [
+      { "tipo": "coger", "objeto": "piedra", "n": 2, "texto": "Coge dos piedras" },
+      { "tipo": "coger", "objeto": "rama", "n": 5, "texto": "Coge cinco ramas" },
+      { "tipo": "coger", "objeto": "fibra", "n": 2, "texto": "Arranca algo de hierba" } ] },
+    { "id": "herramienta", "nombre": "Tu primera herramienta", "icono": "golpear", "tareas": [
+      { "tipo": "tecnica", "tecnica": "tallar-lascas", "n": 1, "texto": "Golpea una piedra con otra", "senala": "mochila" } ] },
+    { "id": "sustento", "nombre": "Bebe y come", "icono": "comer", "tareas": [
+      { "tipo": "beber", "n": 1, "texto": "Bebe agua" },
+      { "tipo": "comer", "n": 1, "texto": "Come algo" } ] },
+    { "id": "fuego", "nombre": "Fuego antes de la noche", "icono": "fuego", "tareas": [
+      { "tipo": "tecnica", "tecnica": "palos-fuego", "n": 1, "texto": "Prepara unos palos de hacer fuego", "senala": "mochila" },
+      { "tipo": "tecnica", "tecnica": "hoguera", "n": 1, "texto": "Enciende una hoguera", "senala": "mochila" } ] },
+    { "id": "dormir", "nombre": "Pasa la noche", "icono": "dormir", "tareas": [
+      { "tipo": "dormir", "n": 1, "texto": "Cuando oscurezca, duerme junto al fuego" } ] },
+    { "id": "humo", "nombre": "Humo a lo lejos", "icono": "humo", "tareas": [
+      { "tipo": "humo", "n": 1, "texto": "Hay humo a lo lejos. No eres el único" } ] }
+  ],
+  "principal": {
+    "id": "anio", "nombre": "Un año en el mismo sitio", "icono": "campamento",
+    "texto": "Pasar un año entero con un campamento estable y comida guardada para el invierno.",
+    "tareas": [
+      { "tipo": "dias", "n": 12, "texto": "Vive un año: 12 días" },
+      { "tipo": "sabe", "tecnica": "cama", "n": 1, "texto": "Una cama en el campamento" },
+      { "tipo": "sabe", "tecnica": "choza", "n": 1, "texto": "Una choza para el frío" },
+      { "tipo": "comida", "n": 12, "texto": "Ten 12 raciones de comida a la vez" },
+      { "tipo": "gente", "n": 5, "texto": "Cinco personas en el campamento", "luego": "Todavía no: llega con las tribus." }
+    ]
+  },
+  "objetivos": [
+    { "id": "mango", "nombre": "Que no se escurra", "icono": "golpear", "texto": "Una herramienta con mango corta mejor y cansa menos.", "tarea": { "tipo": "sabe", "tecnica": "montar-cuchillo", "n": 1 } },
+    { "id": "cargar", "nombre": "Llevar más cosas", "icono": "coger", "texto": "Con las manos no se va lejos.", "tarea": { "tipo": "sabe", "tecnica": "tejer-cesta", "n": 1 } },
+    { "id": "cama", "nombre": "Dormir mejor", "icono": "dormir", "texto": "En el suelo pelado se descansa mal.", "tarea": { "tipo": "sabe", "tecnica": "cama", "n": 1 } },
+    { "id": "techo", "nombre": "Un techo propio", "icono": "campamento", "texto": "El viento de la noche se lleva el calor.", "tarea": { "tipo": "sabe", "tecnica": "choza", "n": 1 } },
+    { "id": "lanza", "nombre": "Mantener las distancias", "icono": "lanzar", "texto": "Para cazar, y para que no te cacen.", "tarea": { "tipo": "sabe", "tecnica": "montar-lanza", "n": 1 } },
+    { "id": "caza", "nombre": "La primera pieza", "icono": "cortar", "texto": "Agáchate, acércate por detrás y ten algo con filo para después.", "tarea": { "tipo": "vistos", "clave": "despiece:", "n": 1 } },
+    { "id": "asar", "nombre": "Cenar caliente", "icono": "fuego", "texto": "La carne cruda sienta mal.", "tarea": { "tipo": "sabe", "tecnica": "asar-carne", "n": 1 } },
+    { "id": "odre", "nombre": "Llevar agua encima", "icono": "agua", "texto": "Así dejas de depender del río.", "tarea": { "tipo": "sabe", "tecnica": "coser-odre", "n": 1 } },
+    { "id": "capa", "nombre": "No pasar frío", "icono": "calor", "texto": "Los animales lo tienen resuelto.", "tarea": { "tipo": "sabe", "tecnica": "coser-capa", "n": 1 } },
+    { "id": "pan", "nombre": "Algo parecido al pan", "icono": "comer", "texto": "Las espigas silvestres dan más de sí de lo que parece.", "tarea": { "tipo": "sabe", "tecnica": "cocer-torta", "n": 1 } },
+    { "id": "sitios", "nombre": "Conocer el territorio", "icono": "otear", "texto": "Llega a tres sitios con nombre. Se ven desde lejos.", "tarea": { "tipo": "vistos", "clave": "hito:", "n": 3 } },
+    { "id": "fauna", "nombre": "Saber quién vive aquí", "icono": "otear", "texto": "Acércate a seis animales distintos, sin que te noten.", "tarea": { "tipo": "vistos", "clave": "animal:", "n": 6 } }
+  ],
+  "pistas": {
+    "agua": "Baja hacia donde el verde es más oscuro",
+    "comida": "Busca árboles con fruto o espigas",
+    "fuego": "Enciende un fuego",
+    "dormir": "Enciende un fuego para dormir",
+    "objeto": "Mira por el suelo, más allá"
+  },
+  "encuentro": "El fuego sigue encendido y hay huellas de varias personas, pero no se ve a nadie. Te han visto llegar."
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Creciente</title>
+  <meta name="claude:search" content="Juego 3D de mundo abierto en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 4 x 4 km corriendo, nadando y trepando, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se enciende fuego y el mapa se dibuja al andar.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <meta name="theme-color" content="#2b2018">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icono-192.png">
+</head>
+<body>
+  <canvas id="lienzo"></canvas>
+
+  <div id="mandos" hidden>
+    <div id="zona"><div class="aro"></div><div class="pomo"></div></div>
+    <div id="estado">
+      <button id="b-mapa" aria-label="Abrir el mapa"><canvas id="mini"></canvas></button>
+      <div id="reloj"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="astro"/></svg><span></span></div>
+      <button id="vitales" aria-label="Cómo estás"></button>
+      <i class="separador"></i>
+      <button id="b-completa" aria-label="Pantalla completa" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="b-mochila" aria-label="Mochila"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19zM9.500 4.500V3.500h5v1M9 14h6v3H9z"/></svg></button>
+      <button id="b-menu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    </div>
+    <button id="consejo" hidden><i></i><span></span><em></em></button>
+    <div id="mano" aria-hidden="true"></div>
+    <div id="aviso" role="status"></div>
+    <div id="ganado" aria-live="polite"></div>
+    <div id="abajo"><div id="energia"><i></i></div><div id="rapida"></div></div>
+    <div id="botones">
+      <button id="b-golpear" class="grande" aria-label="Golpear"><svg viewBox="0 0 24 24"><path/></svg><b></b><u></u></button>
+      <button id="b-accion" aria-label="Usar"><svg viewBox="0 0 24 24"><path/></svg><b></b></button>
+      <button id="b-saltar" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.500l6-6 6 6"/></svg><b>Saltar</b></button>
+      <button id="b-agachar" aria-label="Agacharse"><svg viewBox="0 0 24 24"><path d="M12 5v10M6.500 10.500l5.500 5.500 5.500-5.500M5 20h14"/></svg><b>Agachar</b></button>
+    </div>
+    <div id="cerca"></div>
+    <div id="opciones-accion" hidden></div>
+    <pre id="depuracion" hidden></pre>
+  </div>
+
+  <section id="bolsa" hidden>
+    <header><button data-hoja="guia">Guía</button><button data-hoja="cosas">Mochila</button><button data-hoja="taller">Fabricar</button><button data-hoja="cuaderno">Cuaderno</button><div class="carga"></div><button class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="cuerpo"><div class="lista"></div><div class="ficha"></div></div>
+  </section>
+
+  <div id="velo" role="status"><p></p></div>
+
+  <section id="mapa" hidden>
+    <canvas id="plano"></canvas>
+    <div id="marcas"></div>
+    <button id="b-cerrar-mapa" aria-label="Cerrar el mapa"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </section>
+
+  <section id="portada">
+    <div class="rotulo">
+      <h1>Creciente</h1>
+      <p id="lema">10.000 a. C. Un río, un bosque y todo por aprender.</p>
+      <div class="fila">
+        <button id="b-empezar" class="principal" disabled>Preparando el mundo…</button>
+        <button id="b-nueva" class="suave" hidden>Mundo nuevo</button>
+      </div>
+      <div id="barra"><i></i></div>
+    </div>
+  </section>
+
+  <section id="menu" hidden>
+    <div class="hoja">
+      <header><h2>Pausa</h2><button id="b-seguir" class="principal">Seguir</button></header>
+      <div class="columnas">
+        <div>
+          <h3>Controles</h3>
+          <label>Sensibilidad de la cámara<input id="o-sensibilidad" type="range" min="0.4" max="2.2" step="0.1"></label>
+          <label>Tamaño de los botones<input id="o-tamano" type="range" min="0.8" max="1.4" step="0.05"></label>
+          <label class="si">Zurdo<input id="o-zurdo" type="checkbox"></label>
+          <label class="si">La cámara me sigue sola<input id="o-seguir" type="checkbox"></label>
+          <label class="si">Invertir arriba y abajo<input id="o-invertirY" type="checkbox"></label>
+          <h3>Guía</h3>
+          <label class="si">Avisos y pasos<input id="g-activa" type="checkbox"></label>
+          <button id="g-saltar"></button>
+        </div>
+        <div>
+          <h3>Imagen</h3>
+          <div class="grupo" id="o-calidad" role="group" aria-label="Calidad gráfica">
+            <button data-v="baja">Baja</button><button data-v="media">Media</button><button data-v="alta">Alta</button>
+          </div>
+          <label class="si">Sonido<input id="o-sonido" type="checkbox"></label>
+          <label class="si">Panel de depuración<input id="o-depuracion" type="checkbox"></label>
+          <button id="b-pantalla">Pantalla completa</button>
+          <p id="sin-pantalla" hidden>Aquí el navegador no la permite. Abre el enlace en Chrome o instala el juego.</p>
+          <h3>Partida</h3>
+          <div class="rejilla">
+            <button id="b-exportar">Exportar</button>
+            <button id="b-importar">Importar</button>
+            <button id="b-nueva2">Mundo nuevo</button>
+          </div>
+          <p id="guardado"></p>
+        </div>
+        <div id="taller" hidden>
+          <h3>Depurar</h3>
+          <label>Hora<input id="d-hora" type="range" min="0" max="0.999" step="0.005"></label>
+          <div class="rejilla" id="d-viajes"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dialogo" hidden><div class="hoja"></div></section>
+  <section id="girar"><div><svg viewBox="0 0 48 48"><rect x="6" y="15" width="36" height="20" rx="4"/><path d="M14 10c5-5 15-5 20 0M34 5v5h-5"/></svg><p>Gira el móvil: se juega en horizontal.</p><button id="b-girar" class="principal">Pantalla completa</button><br>
+      <button id="b-vertical">Seguir así</button></div></section>
+  <input id="archivo" type="file" accept=".json,application/json" hidden>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

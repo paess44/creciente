@@ -1,0 +1,1251 @@
+[
+  {
+    "id": "trigo-domestico",
+    "nombre": "Trigo y cebada domésticos",
+    "etapa": 3,
+    "fecha": [
+      -8550,
+      -8250
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zeder-2011",
+        "arranz-otaegui-2016",
+        "weiss-zohary-2011"
+      ],
+      "epoca": "PPNB antiguo",
+      "region": "Levante y sureste de Turquía",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "semilla",
+        "hacha-tala"
+      ],
+      "materiales": [
+        "semilla"
+      ],
+      "gente": 8,
+      "excedente": true
+    },
+    "produce": [
+      "cereal-domestico"
+    ],
+    "principio": "Selección: al segar se pierde el grano que cae y se guarda el que no, hasta que la espiga deja de soltarlo."
+  },
+  {
+    "id": "ovejas",
+    "nombre": "Rebaño de ovejas",
+    "etapa": 3,
+    "fecha": [
+      -8550,
+      -7500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zeder-2011",
+        "stiner-2022"
+      ],
+      "epoca": "PPNB",
+      "region": "Sureste y centro de Anatolia",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "perro",
+        "semilla"
+      ],
+      "materiales": [
+        "ovejas-salvajes"
+      ],
+      "gente": 6,
+      "excedente": true
+    },
+    "produce": [
+      "oveja",
+      "lana-corta"
+    ],
+    "principio": "Se crían las más mansas y se matan machos jóvenes."
+  },
+  {
+    "id": "cabras",
+    "nombre": "Rebaño de cabras",
+    "etapa": 3,
+    "fecha": [
+      -7950,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zeder-2011",
+        "daly-2021"
+      ],
+      "epoca": "PPNB",
+      "region": "Zagros",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "perro",
+        "semilla"
+      ],
+      "materiales": [
+        "cabras-salvajes"
+      ],
+      "gente": 6,
+      "excedente": true
+    },
+    "produce": [
+      "cabra"
+    ],
+    "principio": "Como con las ovejas; aguantan peor pasto y monte."
+  },
+  {
+    "id": "vacas",
+    "nombre": "Primeros cambios en el vacuno",
+    "etapa": 3,
+    "fecha": [
+      -9050,
+      -8050
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zeder-2011"
+      ],
+      "epoca": "Final del PPNA y PPNB",
+      "region": "Éufrates medio",
+      "certeza": "probable",
+      "nota": "La fecha de inicio cae en la etapa 2; se deja en la 3 porque el cambio dura siglos."
+    },
+    "requiere": {
+      "tecnicas": [
+        "ovejas",
+        "casa-redonda"
+      ],
+      "materiales": [
+        "uros"
+      ],
+      "gente": 10,
+      "excedente": true
+    },
+    "produce": [
+      "vaca"
+    ],
+    "principio": "Se controla a unos pocos animales muy grandes; cambian despacio."
+  },
+  {
+    "id": "cerdos",
+    "nombre": "Cerdo",
+    "etapa": 3,
+    "fecha": [
+      -8350,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "zeder-2011"
+      ],
+      "epoca": "PPNB",
+      "region": "Sureste de Anatolia",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "guardar",
+        "casa-redonda"
+      ],
+      "materiales": [
+        "jabalies"
+      ],
+      "gente": 6,
+      "excedente": true
+    },
+    "produce": [
+      "cerdo"
+    ],
+    "principio": "Se acerca a comer restos y se queda."
+  },
+  {
+    "id": "cobre-martillado",
+    "nombre": "Cobre nativo martillado y recocido",
+    "etapa": 3,
+    "fecha": [
+      -8200,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "birch-2013"
+      ],
+      "epoca": "Final del IX milenio",
+      "region": "Çayönü",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "fuego",
+        "trueque"
+      ],
+      "materiales": [
+        "cobre-nativo",
+        "fuego",
+        "piedra-dura"
+      ],
+      "temperaturaC": [
+        300,
+        600
+      ]
+    },
+    "produce": [
+      "cuenta-cobre"
+    ],
+    "principio": "El martillo endurece el metal y lo vuelve quebradizo; calentarlo lo ablanda otra vez."
+  },
+  {
+    "id": "cal-masiva",
+    "nombre": "Suelos y paredes de cal",
+    "etapa": 3,
+    "fecha": [
+      -8700,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "friesem-2019",
+        "mignardi-2021"
+      ],
+      "epoca": "PPNB",
+      "region": "Levante",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "cal",
+        "casa-redonda"
+      ],
+      "materiales": [
+        "caliza",
+        "madera",
+        "fuego",
+        "agua"
+      ],
+      "temperaturaC": [
+        700,
+        900
+      ],
+      "gente": 8,
+      "excedente": true
+    },
+    "produce": [
+      "cal-masiva"
+    ],
+    "principio": "Más leña y fuego mantenido permiten tratar toneladas de caliza."
+  },
+  {
+    "id": "casa-rectangular",
+    "nombre": "Casas rectangulares",
+    "etapa": 3,
+    "fecha": [
+      -8600,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "khalaily-2007",
+        "balbo-2012"
+      ],
+      "epoca": "PPNB antiguo",
+      "region": "Motza y Tell Qarassa",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "barro",
+        "hacha-tala"
+      ],
+      "materiales": [
+        "adobe",
+        "viga"
+      ],
+      "gente": 5
+    },
+    "produce": [
+      "casa-rectangular"
+    ],
+    "principio": "Con esquinas se pueden añadir cuartos y poner vigas de igual largo."
+  },
+  {
+    "id": "hilar",
+    "nombre": "Hilar fibras y tejer sin telar",
+    "etapa": 3,
+    "fecha": [
+      -8000,
+      -7000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "solazzo-2016",
+        "liu-2022"
+      ],
+      "epoca": "PPNB",
+      "region": "Nahal Hemar",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "cordel",
+        "cesteria"
+      ],
+      "materiales": [
+        "fibra-planta"
+      ]
+    },
+    "produce": [
+      "hilo"
+    ],
+    "principio": "La torsión convierte fibras cortas en un hilo tan largo como se quiera."
+  },
+  {
+    "id": "ceramica",
+    "nombre": "Vasijas de barro cocido",
+    "etapa": 4,
+    "fecha": [
+      -7000,
+      -6000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "relentlessly-plain",
+        "nieuwenhuyse-2010"
+      ],
+      "epoca": "Desde hacia 7000 a. C.",
+      "region": "Alta Mesopotamia",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "barro",
+        "cesteria"
+      ],
+      "materiales": [
+        "arcilla",
+        "agua",
+        "arena"
+      ]
+    },
+    "produce": [
+      "vasija-cruda"
+    ],
+    "principio": "Rollos de arcilla con desgrasante; seca despacio para que no se raje."
+  },
+  {
+    "id": "coccion",
+    "nombre": "Cocer en hoguera abierta",
+    "etapa": 4,
+    "fecha": [
+      -7000,
+      -6000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "maggetti-2011",
+        "coccion-core"
+      ],
+      "epoca": "Experimentos modernos",
+      "region": "Próximo Oriente",
+      "certeza": "demostrado",
+      "nota": "La llama llega a unos 960 °C, con algún pico de más de 1000. La pieza se queda más baja: entre 675 y 885 °C en los experimentos."
+    },
+    "requiere": {
+      "tecnicas": [
+        "ceramica",
+        "fuego"
+      ],
+      "materiales": [
+        "vasija-cruda",
+        "madera",
+        "fuego"
+      ],
+      "temperaturaC": [
+        675,
+        960
+      ]
+    },
+    "produce": [
+      "vasija"
+    ],
+    "principio": "Con calor suficiente la arcilla deja de deshacerse en agua. El pico llega en 12-22 minutos y varía mucho dentro del mismo fuego."
+  },
+  {
+    "id": "guiso",
+    "nombre": "Guisos",
+    "etapa": 4,
+    "fecha": [
+      -7000,
+      -6000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "hendy-2018"
+      ],
+      "epoca": "6000-5600 a. C.",
+      "region": "Çatalhöyük",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "coccion",
+        "moler"
+      ],
+      "materiales": [
+        "vasija",
+        "agua",
+        "fuego",
+        "carne"
+      ],
+      "temperaturaC": [
+        95,
+        100
+      ]
+    },
+    "produce": [
+      "guiso"
+    ],
+    "principio": "Hervir saca grasa de los huesos y hace comestibles granos y legumbres duras."
+  },
+  {
+    "id": "leche",
+    "nombre": "Leche",
+    "etapa": 4,
+    "fecha": [
+      -7000,
+      -6000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "evershed-2008"
+      ],
+      "epoca": "VII milenio",
+      "region": "Noroeste de Anatolia",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "vacas",
+        "coccion"
+      ],
+      "materiales": [
+        "vaca",
+        "vasija"
+      ],
+      "excedente": true
+    },
+    "produce": [
+      "leche"
+    ],
+    "principio": "Los restos de grasa en las vasijas distinguen leche de carne."
+  },
+  {
+    "id": "cuajar",
+    "nombre": "Derivados de la leche",
+    "etapa": 4,
+    "fecha": [
+      -6500,
+      -5600
+    ],
+    "respaldo": {
+      "fuentes": [
+        "evershed-2008",
+        "hendy-2018"
+      ],
+      "epoca": "VII milenio y principios del VI",
+      "region": "Noroeste de Anatolia y Çatalhöyük",
+      "certeza": "probable",
+      "nota": "Hay leche procesada. Qué hacían exactamente (cuajada, yogur o queso) no se sabe."
+    },
+    "requiere": {
+      "tecnicas": [
+        "leche"
+      ],
+      "materiales": [
+        "leche"
+      ]
+    },
+    "produce": [
+      "cuajada"
+    ],
+    "principio": "Fermentar quita lactosa y conserva."
+  },
+  {
+    "id": "sellos",
+    "nombre": "Sellos y precintos de barro",
+    "etapa": 4,
+    "fecha": [
+      -6300,
+      -5900
+    ],
+    "respaldo": {
+      "fuentes": [
+        "akkermans-duistermaat-1996",
+        "sellos-leiden"
+      ],
+      "epoca": "Final del VII milenio",
+      "region": "Tell Sabi Abyad",
+      "certeza": "demostrado",
+      "nota": "Tu documento los ponía en la etapa 5: son anteriores."
+    },
+    "requiere": {
+      "tecnicas": [
+        "ceramica",
+        "granero",
+        "relieve"
+      ],
+      "materiales": [
+        "arcilla",
+        "piedra-verde"
+      ],
+      "gente": 20,
+      "excedente": true
+    },
+    "produce": [
+      "sello"
+    ],
+    "principio": "Un precinto roto delata que alguien ha abierto lo guardado."
+  },
+  {
+    "id": "telar",
+    "nombre": "Tela tejida",
+    "etapa": 4,
+    "fecha": [
+      -6700,
+      -6500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "bender-jorgensen-2023"
+      ],
+      "epoca": "Hacia 6700-6500 a. C.",
+      "region": "Çatalhöyük",
+      "certeza": "demostrado",
+      "nota": "Es el tejido más antiguo conservado. El tipo de telar no se conoce."
+    },
+    "requiere": {
+      "tecnicas": [
+        "hilar"
+      ],
+      "materiales": [
+        "hilo",
+        "madera"
+      ]
+    },
+    "produce": [
+      "tela"
+    ],
+    "principio": "Una serie de hilos tensa y otra que la cruza."
+  },
+  {
+    "id": "riego",
+    "nombre": "Canales de riego",
+    "etapa": 5,
+    "fecha": [
+      -6000,
+      -4500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "helbaek-1972"
+      ],
+      "epoca": "VI milenio",
+      "region": "Choga Mami",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "trigo-domestico",
+        "arrastre"
+      ],
+      "materiales": [
+        "agua",
+        "cereal-domestico"
+      ],
+      "gente": 30,
+      "excedente": true
+    },
+    "produce": [
+      "cosecha-riego"
+    ],
+    "principio": "El agua sigue la pendiente: poca, no llega; mucha, se lleva la tierra."
+  },
+  {
+    "id": "horno",
+    "nombre": "Horno de dos cámaras",
+    "etapa": 5,
+    "fecha": [
+      -6000,
+      -4500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "cnrs-horno",
+        "squitieri-2022"
+      ],
+      "epoca": "Calcolítico",
+      "region": "Norte de Iraq",
+      "certeza": "probable",
+      "nota": "No he podido confirmar el dato, muy repetido, de Yarim Tepe hacia 6000 a. C."
+    },
+    "requiere": {
+      "tecnicas": [
+        "coccion",
+        "barro"
+      ],
+      "materiales": [
+        "adobe",
+        "madera",
+        "vasija-cruda"
+      ],
+      "temperaturaC": [
+        800,
+        1000
+      ]
+    },
+    "produce": [
+      "horno"
+    ],
+    "principio": "Fuego y piezas separados: el tiro lleva el calor y las llamas no tocan el barro."
+  },
+  {
+    "id": "vela",
+    "nombre": "Barco de juncos con vela",
+    "etapa": 5,
+    "fecha": [
+      -5500,
+      -5000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "carter-2006"
+      ],
+      "epoca": "VI milenio",
+      "region": "Kuwait (H3)",
+      "certeza": "probable",
+      "nota": "Tu documento ponía la vela en la etapa 8. El mástil se ve en un dibujo sobre cerámica; los restos de barco son seguros."
+    },
+    "requiere": {
+      "tecnicas": [
+        "cesteria",
+        "telar",
+        "betun"
+      ],
+      "materiales": [
+        "carrizo",
+        "betun",
+        "tela",
+        "cuerda"
+      ],
+      "gente": 4
+    },
+    "produce": [
+      "barco"
+    ],
+    "principio": "Los juncos con betún flotan y el viento empuja la vela."
+  },
+  {
+    "id": "oficios",
+    "nombre": "Oficios",
+    "etapa": 5,
+    "fecha": [
+      -6000,
+      -4500
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin fuente elegida todavía",
+      "region": "Mesopotamia",
+      "certeza": "hipotesis",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "riego",
+        "horno"
+      ],
+      "materiales": [
+        "cosecha-riego"
+      ],
+      "gente": 40,
+      "excedente": true
+    },
+    "produce": [
+      "artesano"
+    ],
+    "principio": "Quien repite siempre lo mismo lo hace mejor y más deprisa."
+  },
+  {
+    "id": "torno-lento",
+    "nombre": "Torno lento",
+    "etapa": 6,
+    "fecha": [
+      -4500,
+      -4000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "baldi-roux-2016"
+      ],
+      "epoca": "Segunda mitad del V milenio",
+      "region": "Levante sur y norte de Mesopotamia",
+      "certeza": "demostrado",
+      "nota": "Tu fuente era secundaria. Esta lo sitúa después del 4500, así que pasa de la etapa 5 a la 6."
+    },
+    "requiere": {
+      "tecnicas": [
+        "ceramica",
+        "oficios"
+      ],
+      "materiales": [
+        "arcilla",
+        "piedra-dura",
+        "madera"
+      ]
+    },
+    "produce": [
+      "ceramica-torneada"
+    ],
+    "principio": "La inercia del giro ayuda a dar forma y a igualar la pared."
+  },
+  {
+    "id": "carbon",
+    "nombre": "Carbón vegetal",
+    "etapa": 6,
+    "fecha": [
+      -4500,
+      -3500
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin fuente elegida todavía",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "horno"
+      ],
+      "materiales": [
+        "madera",
+        "fuego"
+      ],
+      "temperaturaC": [
+        400,
+        600
+      ],
+      "atmosfera": "pobre en oxígeno"
+    },
+    "produce": [
+      "carbon"
+    ],
+    "principio": "Madera calentada sin aire: pierde agua y humo, y luego arde mucho más caliente."
+  },
+  {
+    "id": "aire-forzado",
+    "nombre": "Aire forzado: soplete o fuelle",
+    "etapa": 6,
+    "fecha": [
+      -4500,
+      -3800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "rose-2021"
+      ],
+      "epoca": "Calcolítico",
+      "region": "Abu Matar",
+      "certeza": "probable",
+      "nota": "El fuelle podría ser de esta etapa y no de la 8: en Abu Matar es tan posible como el soplete."
+    },
+    "requiere": {
+      "tecnicas": [
+        "carbon",
+        "curtir"
+      ],
+      "materiales": [
+        "carrizo",
+        "cuero",
+        "arcilla"
+      ]
+    },
+    "produce": [
+      "aire"
+    ],
+    "principio": "Más oxígeno, más combustión por segundo y más temperatura."
+  },
+  {
+    "id": "reducir-cobre",
+    "nombre": "Reducir mineral de cobre",
+    "etapa": 6,
+    "fecha": [
+      -5000,
+      -3500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "radivojevic-2015",
+        "radivojevic-2010"
+      ],
+      "epoca": "Hacia 5000 a. C. en Serbia; en Irán, V milenio con fecha menos firme",
+      "region": "Belovode, Tal-i Iblis",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "aire-forzado",
+        "cobre-martillado"
+      ],
+      "materiales": [
+        "mineral-cobre",
+        "carbon",
+        "aire"
+      ],
+      "temperaturaC": [
+        1000,
+        1200
+      ],
+      "atmosfera": "pobre en oxígeno",
+      "gente": 4,
+      "excedente": true
+    },
+    "produce": [
+      "cobre-bruto"
+    ],
+    "principio": "El carbono le quita el oxígeno al mineral. No es lo mismo que derretir metal."
+  },
+  {
+    "id": "fundir-cobre",
+    "nombre": "Fundir y colar cobre",
+    "etapa": 6,
+    "fecha": [
+      -4500,
+      -3500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "radivojevic-2015"
+      ],
+      "epoca": "V milenio",
+      "region": "Próximo Oriente y Balcanes",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "reducir-cobre"
+      ],
+      "materiales": [
+        "cobre-bruto",
+        "carbon",
+        "aire",
+        "arcilla"
+      ],
+      "temperaturaC": [
+        1085,
+        1200
+      ]
+    },
+    "produce": [
+      "cobre-colado"
+    ],
+    "principio": "El cobre se vuelve líquido a 1085 °C; al enfriar encoge."
+  },
+  {
+    "id": "molde-abierto",
+    "nombre": "Moldes abiertos",
+    "etapa": 6,
+    "fecha": [
+      -4500,
+      -3500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "cera-perdida-2023"
+      ],
+      "epoca": "Calcolítico",
+      "region": "Levante sur",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "fundir-cobre"
+      ],
+      "materiales": [
+        "cobre-colado",
+        "arcilla",
+        "piedra-dura"
+      ]
+    },
+    "produce": [
+      "hacha-cobre"
+    ],
+    "principio": "El metal toma la forma del hueco; luego se martilla y se recuece el filo."
+  },
+  {
+    "id": "cera-perdida",
+    "nombre": "Cera perdida y cobre con arsénico",
+    "etapa": 6,
+    "fecha": [
+      -4300,
+      -3800
+    ],
+    "respaldo": {
+      "fuentes": [
+        "met-nahal-mishmar",
+        "cera-perdida-2023"
+      ],
+      "epoca": "Finales del V milenio",
+      "region": "Nahal Mishmar",
+      "certeza": "demostrado",
+      "nota": "Los moldes complejos no esperan al bronce: ya se hacían en esta etapa."
+    },
+    "requiere": {
+      "tecnicas": [
+        "fundir-cobre"
+      ],
+      "materiales": [
+        "cobre-colado",
+        "mineral-cobre",
+        "arcilla"
+      ]
+    },
+    "produce": [
+      "cobre-arsenical"
+    ],
+    "principio": "La cera deja un hueco exacto. El arsénico endurece el cobre y lo hace fluir mejor; el humo envenena."
+  },
+  {
+    "id": "tiro-animal",
+    "nombre": "Vacas para tirar",
+    "etapa": 6,
+    "fecha": [
+      -5000,
+      -3500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "price-2021"
+      ],
+      "epoca": "V milenio",
+      "region": "Norte de Mesopotamia",
+      "certeza": "probable",
+      "nota": "Señales en los huesos de las patas, anteriores al arado seguro."
+    },
+    "requiere": {
+      "tecnicas": [
+        "vacas",
+        "arrastre"
+      ],
+      "materiales": [
+        "vaca",
+        "cuerda",
+        "tabla"
+      ]
+    },
+    "produce": [
+      "tiro"
+    ],
+    "principio": "Un buey tira durante horas de lo que cansaría a varias personas."
+  },
+  {
+    "id": "arado",
+    "nombre": "Arado ligero",
+    "etapa": 7,
+    "fecha": [
+      -3500,
+      -3000
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin fuente directa encontrada",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "nota": "Las pruebas directas que he visto son europeas, del IV milenio.",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "tiro-animal",
+        "trigo-domestico"
+      ],
+      "materiales": [
+        "tiro",
+        "madera"
+      ]
+    },
+    "produce": [
+      "campo-arado"
+    ],
+    "principio": "Abre un surco sin voltear la tierra."
+  },
+  {
+    "id": "rueda",
+    "nombre": "Rueda y carro",
+    "etapa": 7,
+    "fecha": [
+      -3500,
+      -3000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "bakker-1999"
+      ],
+      "epoca": "Uruk tardío y cultura de los vasos de embudo",
+      "region": "Próximo Oriente y Europa",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "tiro-animal",
+        "fundir-cobre"
+      ],
+      "materiales": [
+        "tiro",
+        "hacha-cobre",
+        "tabla"
+      ]
+    },
+    "produce": [
+      "carro"
+    ],
+    "principio": "El rozamiento pasa del suelo al eje, donde se puede engrasar."
+  },
+  {
+    "id": "burro",
+    "nombre": "Burro de carga",
+    "etapa": 7,
+    "fecha": [
+      -3500,
+      -2500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "todd-2022",
+        "bennett-2022"
+      ],
+      "epoca": "Finales del IV milenio en Sumer",
+      "region": "África y Próximo Oriente",
+      "certeza": "probable",
+      "nota": "Se domesticó en África hacia 5000 a. C.: llega de fuera, no se domestica aquí."
+    },
+    "requiere": {
+      "tecnicas": [
+        "cabras",
+        "trueque"
+      ],
+      "materiales": [
+        "burros-domesticos"
+      ]
+    },
+    "produce": [
+      "carga"
+    ],
+    "principio": "Lleva carga por donde no pasa un carro."
+  },
+  {
+    "id": "lana",
+    "nombre": "Tejidos de lana",
+    "etapa": 7,
+    "fecha": [
+      -3300,
+      -2500
+    ],
+    "respaldo": {
+      "fuentes": [
+        "becker-2016"
+      ],
+      "epoca": "Final del IV y III milenio",
+      "region": "Mesopotamia",
+      "certeza": "probable"
+    },
+    "requiere": {
+      "tecnicas": [
+        "ovejas",
+        "telar"
+      ],
+      "materiales": [
+        "lana-corta",
+        "hilo"
+      ],
+      "excedente": true
+    },
+    "produce": [
+      "tela-lana"
+    ],
+    "principio": "La fibra rizada atrapa aire y coge bien el color."
+  },
+  {
+    "id": "escritura",
+    "nombre": "Escritura",
+    "etapa": 7,
+    "fecha": [
+      -3350,
+      -3000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "kelley-2024"
+      ],
+      "epoca": "Uruk IV y III",
+      "region": "Uruk",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "sellos",
+        "oficios"
+      ],
+      "materiales": [
+        "arcilla",
+        "sello",
+        "carrizo"
+      ],
+      "gente": 100,
+      "excedente": true
+    },
+    "produce": [
+      "tablilla"
+    ],
+    "principio": "Signos fijos para cosas y cantidades: la cuenta deja de depender de la memoria."
+  },
+  {
+    "id": "bronce",
+    "nombre": "Bronce de estaño",
+    "etapa": 8,
+    "fecha": [
+      -3000,
+      -2000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "estano-2025"
+      ],
+      "epoca": "Desde hacia 3000 a. C.",
+      "region": "Asia occidental",
+      "certeza": "demostrado"
+    },
+    "requiere": {
+      "tecnicas": [
+        "fundir-cobre",
+        "ruta-estano"
+      ],
+      "materiales": [
+        "cobre-colado",
+        "estano-traido"
+      ],
+      "temperaturaC": [
+        950,
+        1200
+      ]
+    },
+    "produce": [
+      "bronce"
+    ],
+    "principio": "Añadir una parte pequeña de estaño baja el punto de fusión y endurece."
+  },
+  {
+    "id": "ruta-estano",
+    "nombre": "Ruta del estaño",
+    "etapa": 8,
+    "fecha": [
+      -3000,
+      -2000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "estano-2025"
+      ],
+      "epoca": "III milenio",
+      "region": "Anatolia y Asia central",
+      "certeza": "probable",
+      "nota": "De dónde salía el estaño sigue discutiéndose."
+    },
+    "requiere": {
+      "tecnicas": [
+        "burro",
+        "trueque",
+        "escritura"
+      ],
+      "materiales": [
+        "carga",
+        "estano",
+        "tablilla"
+      ],
+      "gente": 100,
+      "excedente": true
+    },
+    "produce": [
+      "estano-traido"
+    ],
+    "principio": "Sin estaño cerca, el metal depende de muchos tratos seguidos."
+  },
+  {
+    "id": "molde-doble",
+    "nombre": "Moldes de dos piezas",
+    "etapa": 8,
+    "fecha": [
+      -2300,
+      -2000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "molde-mus"
+      ],
+      "epoca": "Final del III milenio",
+      "region": "Este de Turquía",
+      "certeza": "probable",
+      "nota": "La fecha exacta de los primeros está por afinar."
+    },
+    "requiere": {
+      "tecnicas": [
+        "bronce",
+        "molde-abierto"
+      ],
+      "materiales": [
+        "bronce",
+        "piedra-dura"
+      ]
+    },
+    "produce": [
+      "hacha-bronce"
+    ],
+    "principio": "Dos mitades que encajan dan piezas con volumen y ojo para el mango."
+  },
+  {
+    "id": "navegar-lejos",
+    "nombre": "Navegación de larga distancia",
+    "etapa": 8,
+    "fecha": [
+      -3000,
+      -2000
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin fuente elegida todavía",
+      "region": "Golfo Pérsico",
+      "certeza": "hipotesis",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "vela",
+        "ruta-estano"
+      ],
+      "materiales": [
+        "barco",
+        "tela-lana"
+      ]
+    },
+    "produce": [
+      "ruta-mar"
+    ],
+    "principio": "Un barco lleva más carga que muchos burros."
+  }
+]

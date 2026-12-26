@@ -1,0 +1,735 @@
+import './ui/estilo.css';
+import { NoToneMapping, WebGLRenderer } from 'three';
+import { EPOCA_INICIAL } from './epocas';
+import { Entrada } from './entrada/entrada';
+import { Almacen, type Cajon } from './guardado/almacen';
+import { aTexto, deTexto, type Partida } from './guardado/partida';
+import { Juego } from './juego';
+import type { NivelCalidad } from './render/calidad';
+import type { Opcion, Suceso } from './sim/faena';
+import { claveDe } from './sim/objetos/mochila';
+import { hashTexto } from './sim/nucleo/azar';
+import { colorDe, GUIA, iconoObjeto, MARCAS, TRAZOS, trazo, VITALES } from './ui/iconos';
+import { MapaUI } from './ui/mapa';
+import { MochilaUI, type Hoja } from './ui/mochila';
+import { Sonido } from './ui/sonido';
+import { guardarOpciones, leerOpciones } from './ui/opciones';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const op = leerOpciones();
+
+// ── Almacenamiento ──────────────────────────────────────────────────────────
+const memoria = new Map<string, string>();
+const cajon: Cajon = {
+  getItem: (k) => { try { return localStorage.getItem(k); } catch { return memoria.get(k) ?? null; } },
+  setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { memoria.set(k, v); throw new Error('sin almacenamiento'); } },
+  removeItem: (k) => { try { localStorage.removeItem(k); } catch { memoria.delete(k); } },
+};
+const almacen = new Almacen(cajon);
+
+// ── Motor gráfico ───────────────────────────────────────────────────────────
+const lienzo = $<HTMLCanvasElement>('lienzo');
+let gl: WebGLRenderer;
+try {
+  gl = new WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance', stencil: false });
+} catch (e) {
+  $('lema').textContent = 'Este navegador no puede dibujar en 3D (falta WebGL 2). Prueba con Chrome actualizado.';
+  $('b-empezar').hidden = true;
+  throw e;
+}
+gl.toneMapping = NoToneMapping;
+gl.info.autoReset = true;
+lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); guardar(); });
+
+let juego: Juego;
+let mapa: MapaUI;
+let bolsa: MochilaUI;
+const sonido = new Sonido();
+let ultimaIdea = '';
+let empezado = false;
+const entrada = new Entrada($('zona'), { zurdo: op.zurdo, radio: 62 * op.tamano }, () => juego.agacharse(), () => accionPrincipal());
+
+function arrancar(semilla: number, partida?: Partida): void {
+  juego?.liberar();
+  juego = new Juego(gl, op, partida?.epoca ?? EPOCA_INICIAL, semilla, partida);
+  if (new URLSearchParams(location.search).has('depurar')) (window as unknown as { juego: Juego }).juego = juego;
+  juego.alSuceso = contar;
+  mapa = new MapaUI(juego, $<HTMLCanvasElement>('mini'), $<HTMLCanvasElement>('plano'));
+  bolsa = new MochilaUI(juego, $('bolsa'), avisar, (r) => {
+    if (!r.bien) sonido.falla();
+    else if (r.nueva) { sonido.descubre(); navigator.vibrate?.([20, 40, 30]); }
+  });
+  cerrarPaneles();
+  ultimaIdea = consejoVisto = '';
+  empezado = false;
+  $('portada').hidden = false;
+  $('portada').classList.remove('fuera');
+  $('mandos').hidden = true;
+  $('b-nueva').hidden = !partida;
+  $('lema').textContent = partida
+    ? `Día ${juego.reloj.diaDelAnio} del año ${juego.reloj.anio + 1}, ${juego.reloj.texto()}. Sigues donde lo dejaste.`
+    : '10.000 a. C. Un río, un bosque y todo por aprender.';
+  pintarOpciones();
+}
+
+const semillaAlAzar = () => Math.floor(Math.random() * 1e6);
+const previa = almacen.cargar();
+arrancar(previa?.semilla ?? 77, previa ?? undefined);
+navigator.storage?.persist?.().catch(() => {});
+
+// ── Guardado ────────────────────────────────────────────────────────────────
+function guardar(): void {
+  if (!juego || !empezado) return;
+  const bien = almacen.guardar(juego.partida());
+  $('guardado').textContent = bien ? 'Guardada en este dispositivo.' : 'No se ha podido guardar aquí. Exporta la partida para no perderla.';
+}
+setInterval(() => { if (!juego.pausado) guardar(); }, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    guardar();
+    entrada.soltarTodo();
+    if (empezado && !juego.pausado) abrirMenu();
+  } else if (empezado) void mantenerDespierto();
+});
+addEventListener('pagehide', guardar);
+addEventListener('freeze', guardar);
+
+// ── Pantalla ────────────────────────────────────────────────────────────────
+addEventListener('resize', () => { juego.redimensionar(); medirBotones(); if (!$('mapa').hidden) mapa.pintar(); });
+/** Instalado ya ocupa toda la pantalla y no hace falta pedirla. */
+const yaCompleta = (): boolean => !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches;
+async function pantallaCompleta(): Promise<void> {
+  try {
+    if (!yaCompleta()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  } catch { sinPantalla = true; }
+  pintarPantalla();
+  // Que no deje fijar el giro no impide jugar a pantalla completa.
+  try { await (screen.orientation as unknown as { lock(o: string): Promise<void> }).lock('landscape'); } catch { /* se gira a mano */ }
+}
+let sinPantalla = !document.fullscreenEnabled;
+function pintarPantalla(): void {
+  const ya = yaCompleta(), no = sinPantalla && !ya;
+  $('b-completa').hidden = ya || no;
+  $('b-girar').hidden = ya || no;
+  $('b-pantalla').hidden = no || (ya && !document.fullscreenElement);
+  $('b-pantalla').textContent = ya ? 'Salir de pantalla completa' : 'Pantalla completa';
+  $('sin-pantalla').hidden = !no;
+}
+document.addEventListener('fullscreenchange', () => { pintarPantalla(); juego.redimensionar(); medirBotones(); });
+let despierto: unknown = null;
+async function mantenerDespierto(): Promise<void> {
+  try {
+    despierto = await (navigator as unknown as { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request('screen');
+  } catch { despierto = null; }
+  void despierto;
+}
+
+// ── Portada y menú ──────────────────────────────────────────────────────────
+$('b-empezar').onclick = () => {
+  void pantallaCompleta();
+  void mantenerDespierto();
+  sonido.despertar();
+  $('portada').classList.add('fuera');
+  setTimeout(() => { $('portada').hidden = empezado; }, 500);
+  $('mandos').hidden = false;
+  empezado = true;
+  juego.pausado = false;
+  entrada.soltarTodo();
+};
+function abrirMenu(): void {
+  juego.pausado = true;
+  entrada.soltarTodo();
+  cerrarOpcionesAccion();
+  cerrarPaneles();
+  guardar();
+  $<HTMLInputElement>('d-hora').value = String(juego.reloj.fraccion);
+  pintarGuia();
+  $('menu').hidden = false;
+}
+/** Los mandos de la guía van con la partida, no con el dispositivo. */
+function pintarGuia(): void {
+  const g = juego.consejero.g;
+  $<HTMLInputElement>('g-activa').checked = g.activa;
+  $('g-saltar').textContent = g.primerDia ? 'Saltar el primer día' : 'Repetir el primer día';
+}
+$<HTMLInputElement>('g-activa').onchange = (e) => juego.consejero.activar((e.target as HTMLInputElement).checked);
+$('g-saltar').onclick = () => {
+  if (juego.consejero.g.primerDia) juego.consejero.saltar(); else juego.consejero.repetir();
+  pintarGuia();
+};
+$('b-menu').onclick = abrirMenu;
+$('b-seguir').onclick = () => {
+  $('menu').hidden = true;
+  juego.pausado = false;
+  if (matchMedia('(pointer: coarse)').matches) void pantallaCompleta();
+};
+$('b-pantalla').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : void pantallaCompleta());
+$('b-completa').onclick = $('b-girar').onclick = () => void pantallaCompleta();
+pintarPantalla();
+$('b-vertical').onclick = () => document.body.classList.add('vertical');
+
+/** En pantallas estrechas los botones no pisan la barra rápida; en las bajas (dentro de otra app), dejan ver el juego. */
+function medirBotones(): void {
+  const t = Math.min(op.tamano, Math.max(0.8, innerWidth / 640), Math.max(0.8, innerHeight / 320));
+  document.documentElement.style.setProperty('--t', t.toFixed(3));
+  entrada.cambiar({ zurdo: op.zurdo, radio: 62 * t });
+}
+function aplicar(): void {
+  guardarOpciones(op);
+  document.body.classList.toggle('zurdo', op.zurdo);
+  medirBotones();
+  sonido.activo = op.sonido;
+  $('depuracion').hidden = !op.depuracion;
+  $('taller').hidden = !op.depuracion;
+  $('o-calidad').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.calidad));
+}
+for (const k of ['sensibilidad', 'tamano'] as const) {
+  $<HTMLInputElement>(`o-${k}`).oninput = (e) => { op[k] = Number((e.target as HTMLInputElement).value); aplicar(); };
+}
+for (const k of ['zurdo', 'seguir', 'invertirY', 'depuracion', 'sonido'] as const) {
+  $<HTMLInputElement>(`o-${k}`).onchange = (e) => { op[k] = (e.target as HTMLInputElement).checked; aplicar(); };
+}
+$('o-calidad').onclick = (e) => {
+  const v = (e.target as HTMLElement).dataset.v as NivelCalidad | undefined;
+  if (!v) return;
+  op.calidad = v;
+  juego.ritmo.escala = 1;
+  juego.aplicarOpciones(op);
+  aplicar();
+};
+function pintarOpciones(): void {
+  for (const k of ['sensibilidad', 'tamano'] as const) $<HTMLInputElement>(`o-${k}`).value = String(op[k]);
+  for (const k of ['zurdo', 'seguir', 'invertirY', 'depuracion', 'sonido'] as const) $<HTMLInputElement>(`o-${k}`).checked = op[k];
+  aplicar();
+  const caja = $('d-viajes');
+  caja.replaceChildren();
+  const m = juego.epoca.mundo;
+  const sitios: [string, number, number][] = [
+    ['Inicio', m.inicio.x, m.inicio.z],
+    ['Marisma', m.marisma.x + m.marisma.radio * 0.55, m.marisma.z - m.marisma.radio * 0.55],
+    ...m.hitos.map((h): [string, number, number] => {
+      const c = juego.gen.colocados.find((q) => q.hito === h.id);
+      const g = c && h.tipo === 'cueva' ? c.giro : 0.6;
+      const lejos = 'radio' in h ? h.radio * 1.15 : 14;
+      return [h.nombre, (c?.x ?? h.x) + Math.sin(g) * lejos, (c?.z ?? h.z) + Math.cos(g) * lejos];
+    }),
+  ];
+  for (const [nombre, x, z] of sitios) {
+    const b = document.createElement('button');
+    b.textContent = nombre;
+    b.onclick = () => { juego.viajar(x, z); $('menu').hidden = true; juego.pausado = false; };
+    caja.append(b);
+  }
+}
+$<HTMLInputElement>('d-hora').oninput = (e) => { juego.reloj.fraccion = Number((e.target as HTMLInputElement).value); };
+
+// ── Diálogos ────────────────────────────────────────────────────────────────
+interface Boton { texto: string; principal?: boolean; hacer?: () => void | boolean }
+function dialogo(titulo: string, cuerpo: (HTMLElement | string)[], botones: Boton[]): void {
+  const h = $('dialogo').querySelector('.hoja')!;
+  const t = document.createElement('h2');
+  t.textContent = titulo;
+  const pie = document.createElement('div');
+  pie.className = 'pie';
+  for (const b of botones) {
+    const e = document.createElement('button');
+    e.textContent = b.texto;
+    if (b.principal) e.className = 'principal';
+    e.onclick = () => { if (b.hacer?.() !== false) $('dialogo').hidden = true; };
+    pie.append(e);
+  }
+  h.replaceChildren(t, ...cuerpo.map((c) => {
+    if (typeof c !== 'string') return c;
+    const p = document.createElement('p');
+    p.textContent = c;
+    return p;
+  }), pie);
+  $('dialogo').hidden = false;
+}
+function mundoNuevo(): void {
+  const s = document.createElement('input');
+  s.type = 'text';
+  s.value = String(semillaAlAzar());
+  s.setAttribute('aria-label', 'Semilla');
+  s.autocomplete = 'off';
+  dialogo('Mundo nuevo', ['La semilla decide el terreno: la misma semilla da siempre el mismo mundo. La partida actual se borrará; expórtala antes si quieres conservarla.', s], [
+    { texto: 'Cancelar' },
+    { texto: 'Crear mundo', principal: true, hacer: () => {
+      const v = s.value.trim();
+      almacen.borrar();
+      $('menu').hidden = true;
+      arrancar(/^\d{1,9}$/.test(v) ? Number(v) : hashTexto(v || String(semillaAlAzar())));
+    } },
+  ]);
+}
+$('b-nueva').onclick = $('b-nueva2').onclick = mundoNuevo;
+
+$('b-exportar').onclick = () => {
+  const texto = aTexto(juego.partida());
+  const area = document.createElement('textarea');
+  area.readOnly = true;
+  area.value = texto;
+  dialogo('Exportar partida', ['Guarda el archivo o copia el texto. Con cualquiera de los dos puedes recuperarla en otro dispositivo.', area], [
+    { texto: 'Cerrar' },
+    { texto: 'Copiar texto', hacer: () => {
+      navigator.clipboard?.writeText(texto).then(() => avisar('Copiada'), () => area.select());
+      if (!navigator.clipboard) area.select();
+      return false;
+    } },
+    { texto: 'Guardar archivo', principal: true, hacer: () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+      a.download = `creciente-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      return false;
+    } },
+  ]);
+};
+function importar(texto: string): boolean {
+  try {
+    const p = deTexto(texto);
+    $('menu').hidden = true;
+    $('dialogo').hidden = true;
+    arrancar(p.semilla, p);
+    almacen.guardar({ ...p, guardada: new Date().toISOString() });
+    return true;
+  } catch (e) {
+    dialogo('No se ha podido importar', [(e as Error).message, 'Tu partida actual sigue intacta.'], [{ texto: 'Entendido', principal: true }]);
+    return false;
+  }
+}
+$('b-importar').onclick = () => {
+  const area = document.createElement('textarea');
+  area.placeholder = 'Pega aquí el texto de la partida…';
+  dialogo('Importar partida', ['Sustituye a la partida actual.', area], [
+    { texto: 'Cancelar' },
+    { texto: 'Elegir archivo', hacer: () => { $('archivo').click(); return false; } },
+    { texto: 'Usar el texto', principal: true, hacer: () => { importar(area.value); return false; } },
+  ]);
+};
+$<HTMLInputElement>('archivo').onchange = async (e) => {
+  const i = e.target as HTMLInputElement;
+  const f = i.files?.[0];
+  i.value = '';
+  if (f) importar(await f.text());
+};
+
+// ── Botones de juego ────────────────────────────────────────────────────────
+function pulsador(id: string, alPulsar: () => void, alSoltar?: () => void): void {
+  const b = $(id);
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    b.classList.add('pulsado');
+    alPulsar();
+  });
+  const fin = () => { if (b.classList.contains('pulsado')) { b.classList.remove('pulsado'); alSoltar?.(); } };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(t, fin);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+  b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+}
+pulsador('b-saltar', () => entrada.saltar());
+pulsador('b-golpear', () => juego.golpear());
+pulsador('b-agachar', () => juego.agacharse());
+
+pulsador('b-mochila', () => { if (juego.consejero.consejo?.senala === 'mochila') atenderConsejo(); else abrirBolsa(bolsa.hoja === 'guia' ? 'cosas' : undefined); });
+pulsador('b-mapa', () => abrirMapa());
+pulsador('vitales', () => abrirBolsa('cosas'));
+$('vitales').replaceChildren(...Object.values(VITALES).map((v) => {
+  const d = document.createElement('div');
+  d.innerHTML = trazo(v.trazo);
+  d.style.setProperty('--c', v.color);
+  return d;
+}));
+
+/** Funde a negro, hace algo mientras no se ve y vuelve. */
+function velo(texto: string, medio: () => void): void {
+  if ($('velo').classList.contains('ver')) return;
+  entrada.soltarTodo();
+  cerrarOpcionesAccion();
+  cerrarPaneles();
+  $('velo').querySelector('p')!.textContent = texto;
+  $('velo').classList.add('ver');
+  juego.pausado = true;
+  setTimeout(() => {
+    medio();
+    const espera = setInterval(() => {
+      if (!juego.listo) return;
+      clearInterval(espera);
+      juego.pausado = !$('menu').hidden;
+      guardar();
+      $('velo').classList.remove('ver');
+    }, 200);
+  }, 1900);
+}
+function apuntar(html: string, texto: string): void {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  d.append(texto);
+  $('ganado').append(d);
+  while ($('ganado').children.length > 4) $('ganado').firstElementChild!.remove();
+  setTimeout(() => d.remove(), 2400);
+}
+
+// ── Paneles ─────────────────────────────────────────────────────────────────
+function abrirBolsa(hoja?: Hoja, tecnica?: string): void {
+  entrada.soltarTodo();
+  cerrarOpcionesAccion();
+  $('mandos').classList.add('tapado');
+  $('b-mochila').classList.remove('nuevo');
+  juego.camara.oteando = false;
+  bolsa.abrir(hoja, tecnica);
+  // El personaje se queda a la vista en el lado libre.
+  juego.aparte = ($('bolsa').clientWidth / innerWidth / 2) * (op.zurdo ? -1 : 1);
+}
+function abrirMapa(): void {
+  entrada.soltarTodo();
+  juego.pausado = true;
+  $('mapa').hidden = false;
+  mapa.abrir();
+}
+function cerrarPaneles(): void {
+  $('bolsa').hidden = true;
+  $('mapa').hidden = true;
+  $('mandos').classList.remove('tapado');
+  juego.aparte = 0;
+}
+$('b-cerrar-mapa').onclick = () => { cerrarPaneles(); juego.pausado = false; guardar(); };
+$('bolsa').querySelector<HTMLElement>('.cerrar')!.onclick = cerrarPaneles;
+$('bolsa').querySelectorAll<HTMLElement>('[data-hoja]').forEach((b) => { b.onclick = () => bolsa.abrir(b.dataset.hoja as Hoja); });
+$('marcas').replaceChildren(...Object.entries(MARCAS).map(([k, m]) => {
+  const b = document.createElement('button');
+  b.innerHTML = trazo(m.trazo);
+  b.append(m.nombre);
+  b.classList.toggle('activo', k === 'campamento');
+  b.onclick = () => {
+    mapa.marca = k as keyof typeof MARCAS;
+    $('marcas').querySelectorAll('button').forEach((x) => x.classList.toggle('activo', x === b));
+  };
+  return b;
+}));
+
+// ── Barra rápida ────────────────────────────────────────────────────────────
+const huecos = Array.from({ length: 5 }, (_, i) => {
+  const b = document.createElement('button');
+  b.id = `hueco-${i}`;
+  $('rapida').append(b);
+  pulsador(b.id, () => usarHueco(i));
+  return b;
+});
+function usarHueco(i: number): void {
+  const k = juego.mochila.inv.barra[i];
+  if (!k) { abrirBolsa('cosas'); return; }
+  if (juego.faena.ocupado) juego.faena.parar();
+  juego.mochila.empunar(k);
+  juego.faena.revisar();
+}
+addEventListener('keydown', (e) => {
+  if (!empezado || e.repeat) return;
+  if (e.code === 'KeyF') juego.golpear();
+  const n = Number(e.key);
+  if (n >= 1 && n <= 5) usarHueco(n - 1);
+  else if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); if (bolsa.abierta) cerrarPaneles(); else abrirBolsa(); }
+  else if (e.code === 'KeyM') { if ($('mapa').hidden) abrirMapa(); else $('b-cerrar-mapa').click(); }
+});
+
+// ── Botón de acción ─────────────────────────────────────────────────────────
+const iconoDe = (o: Opcion): string => (o.tipo === 'cuerpo' ? TRAZOS[o.accion] : o.tipo === 'mundo' ? (o.ap.uso ? TRAZOS.golpear : TRAZOS.coger) : o.tipo === 'suelto' ? TRAZOS.coger : o.tipo === 'accion' ? TRAZOS[o.icono] : TRAZOS[o.tipo]);
+let disponibles: Opcion[] = [];
+function hacer(o: Opcion | undefined): void {
+  if (o) juego.hacer(o);
+}
+function accionPrincipal(): void {
+  hacer(disponibles[0]);
+}
+function cerrarOpcionesAccion(): void {
+  $('opciones-accion').hidden = true;
+}
+let espera = 0;
+let largo = false;
+let ofrecidas: Opcion[] = [];
+pulsador('b-accion', () => {
+  largo = false;
+  clearTimeout(espera);
+  if (!$('opciones-accion').hidden) { cerrarOpcionesAccion(); largo = true; return; }
+  // Con más de una posibilidad se espera a ver si es una pulsación larga; con una sola, se actúa ya.
+  espera = window.setTimeout(() => {
+    largo = true;
+    ofrecidas = disponibles.slice(0, 5);
+    $('opciones-accion').replaceChildren(...ofrecidas.map((o, i) => {
+      const b = document.createElement('button');
+      b.textContent = o.verbo;
+      b.dataset.a = String(i);
+      b.onpointerdown = (e) => { e.preventDefault(); hacer(o); cerrarOpcionesAccion(); };
+      return b;
+    }));
+    $('opciones-accion').hidden = false;
+    navigator.vibrate?.(12);
+  }, 340);
+}, () => {
+  clearTimeout(espera);
+  if (!largo) accionPrincipal();
+});
+// También vale deslizar el dedo desde el botón hasta la opción y soltar.
+const bajoDedo = (e: PointerEvent) => document.elementsFromPoint(e.clientX, e.clientY).find((x) => x instanceof HTMLElement && x.dataset.a) as HTMLElement | undefined;
+$('b-accion').addEventListener('pointermove', (e) => {
+  const b = bajoDedo(e);
+  $('opciones-accion').querySelectorAll('button').forEach((x) => x.classList.toggle('pulsado', x === b));
+});
+$('b-accion').addEventListener('pointerup', (e) => {
+  const b = bajoDedo(e);
+  if (b) { hacer(ofrecidas[Number(b.dataset.a)]); cerrarOpcionesAccion(); }
+});
+
+// ── Lo que va pasando ───────────────────────────────────────────────────────
+function contar(s: Suceso): void {
+  if (s.tipo === 'aviso') avisar(s.texto);
+  else if (s.tipo === 'golpe') {
+    if (s.blanco.elemento.modelo === 'penasco' || s.blanco.elemento.modelo === 'aguja') sonido.piedra(); else sonido.madera();
+    navigator.vibrate?.(14);
+  } else if (s.tipo === 'cae') sonido.cae();
+  else if (s.tipo === 'come') sonido.come();
+  else if (s.tipo === 'bebe') sonido.bebe();
+  else if (s.tipo === 'lanza') sonido.lanza();
+  else if (s.tipo === 'falla') sonido.madera();
+  else if (s.tipo === 'monta') { if (s.lugar === 'hoguera') sonido.prende(); else sonido.coge(); }
+  else if (s.tipo === 'guia') {
+    sonido.descubre();
+    if (s.que === 'paso' || s.que === 'objetivo') apuntar(trazo(GUIA.hecho.trazo), `Hecho: ${s.texto}`);
+    // Si queda algo por leer, el siguiente espera.
+    else if (s.que === 'humo') return; // ya lo dice el aviso
+    else if (s.que === 'fin' && hastaAviso > performance.now()) setTimeout(() => avisar(s.texto, 4200), hastaAviso - performance.now() + 300);
+    else avisar(s.texto, s.que === 'encuentro' ? 6500 : 4200);
+  }
+  else if (s.tipo === 'descubre') { sonido.descubre(); avisar(s.texto); }
+  else if (s.tipo === 'apunta') {
+    sonido.apunta();
+    apuntar(trazo('M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6'), `Al cuaderno: ${s.nombre}`);
+  } else if (s.tipo === 'duerme') velo('Duermes hasta que clarea…', () => juego.dormir());
+  else if (s.tipo === 'cae-personaje') velo('Todo se vuelve negro… Despiertas dolorido, a salvo y con tus cosas.', () => juego.recuperar());
+  else if (s.tipo === 'animal') {
+    if (s.que === 'avisa') { if (s.animal.def.caracter === 'caza') sonido.aulla(); else sonido.grune(); }
+    else if (s.que === 'hiere') {
+      sonido.duele();
+      navigator.vibrate?.([60, 30, 60]);
+      if (bolsa.abierta) cerrarPaneles();
+      $('mandos').classList.remove('dolor');
+      void $('mandos').offsetWidth;
+      $('mandos').classList.add('dolor');
+    } else {
+      sonido.hiere();
+      navigator.vibrate?.(25);
+      if (s.que === 'muere') avisar(`${s.animal.def.nombre}: acércate y usa algo afilado para despiezar.`);
+    }
+  }
+  else if (s.tipo === 'rompe') {
+    sonido.rompe();
+    avisar(`Se ha roto: ${juego.catalogo.nombre(s.objeto).toLowerCase()}.`);
+  } else if (s.tipo === 'gana') {
+    sonido.coge();
+    const n = new Map<string, number>();
+    for (const o of s.objetos) n.set(claveDe(o), (n.get(claveDe(o)) ?? 0) + 1);
+    for (const [k, q] of n) {
+      const o = s.objetos.find((x) => claveDe(x) === k)!;
+      apuntar(iconoObjeto(o, juego.catalogo), `+${q} ${juego.catalogo.nombre(o)}`);
+    }
+  }
+  bolsa?.pintar();
+}
+
+let finAviso = 0;
+let hastaAviso = 0;
+function avisar(texto: string, ms = 2600): void {
+  $('aviso').textContent = texto;
+  $('aviso').classList.add('ver');
+  clearTimeout(finAviso);
+  hastaAviso = performance.now() + ms;
+  finAviso = window.setTimeout(() => $('aviso').classList.remove('ver'), ms);
+}
+
+// ── Bucle ───────────────────────────────────────────────────────────────────
+const SOL = 'M12 8a4 4 0 1 0 .01 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4';
+const LUNA = 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z';
+const relojTexto = $('reloj').querySelector('span')!;
+const barra = $('barra').firstElementChild as HTMLElement;
+const energia = $('energia').firstElementChild as HTMLElement;
+const estadoUI = { reloj: '', energia: -1, accion: '-', golpe: '', cerca: '', avance: '', mini: 0, pista: 0, borde: 0, astro: '', vitales: '' };
+let barraVista = '';
+function pintarBarra(): void {
+  const m = juego.mochila;
+  const firma = m.inv.barra.map((k) => { const o = m.uno(k); return `${k}*${k ? m.cuantos(k) : 0}*${o ? o.desgaste.toFixed(2) : ''}`; }).join() + m.inv.mano;
+  if (firma === barraVista) return;
+  barraVista = firma;
+  huecos.forEach((b, i) => {
+    const k = m.inv.barra[i];
+    const o = m.uno(k);
+    b.classList.toggle('vacia', !o);
+    b.classList.toggle('mano', !!k && k === m.inv.mano);
+    b.setAttribute('aria-label', o ? juego.catalogo.nombre(o) : 'Hueco vacío');
+    if (!o || !k) { b.innerHTML = ''; return; }
+    const n = m.cuantos(k);
+    b.innerHTML = iconoObjeto(o, juego.catalogo) + (n > 1 ? `<em>${n}</em>` : '') + (o.desgaste > 0.01 ? `<i style="transform:scaleX(${1 - o.desgaste})"></i>` : '');
+  });
+}
+const metros = (d: number) => (d < 20 ? Math.max(1, Math.round(d)) : d < 200 ? Math.round(d / 5) * 5 : Math.round(d / 25) * 25);
+let consejoVisto = '';
+let consejoDesde = 0;
+/** Un solo aviso: lo que más falta hace. Lo que no corre prisa se recoge a los pocos segundos y queda el icono. */
+function pintarConsejo(t: number): void {
+  const c = juego.consejero.consejo;
+  const caja = $('consejo');
+  const firma = c ? `${c.id}|${c.texto}|${c.senala}` : '';
+  if (firma !== consejoVisto) {
+    if (c?.urgente && !consejoVisto.startsWith(`${c.id}|`)) { sonido.apunta(); if (c.id === 'peligro') navigator.vibrate?.(40); }
+    consejoVisto = firma;
+    consejoDesde = t;
+    if (c) {
+      const g = GUIA[c.icono];
+      caja.style.setProperty('--c', colorDe(c.icono));
+      caja.querySelector('i')!.innerHTML = trazo(g.trazo);
+    }
+    if (bolsa.abierta && bolsa.hoja === 'guia') bolsa.pintar();
+  }
+  caja.hidden = !c;
+  $('mandos').dataset.senala = c?.senala ?? '';
+  // El punto de la mochila avisa de que hay algo nuevo que probar, aunque no sea lo que toca.
+  const q = juego.taller.siguiente();
+  const lista = q && juego.taller.alcanza(q, juego.taller.sugerir(q)) ? q.id : '';
+  if (lista !== ultimaIdea) {
+    ultimaIdea = lista;
+    if (lista) $('b-mochila').classList.add('nuevo');
+  }
+  if (!c) return;
+  const e = juego.personaje.e;
+  const d = c.destino && Math.hypot(c.destino.x - e.x, c.destino.z - e.z);
+  const texto = c.texto.replace('{d}', d === undefined ? '' : `a ${metros(d)}\u00a0m`);
+  const span = caja.querySelector('span')!;
+  if (span.textContent !== texto) span.textContent = texto;
+  const em = caja.querySelector('em')!;
+  const cuanto = d !== undefined && d > 2.5 && !c.texto.includes('{d}') ? `${metros(d)}\u00a0m` : '';
+  if (em.textContent !== cuanto) em.textContent = cuanto;
+  caja.classList.toggle('urge', c.urgente);
+  caja.classList.toggle('corto', !c.urgente && !c.id.startsWith('paso:') && t - consejoDesde > 14000);
+}
+/** Lleva directo a lo que resuelve el aviso; si falta algo, a la hoja que lo explica. */
+function atenderConsejo(): void {
+  const c = juego.consejero.consejo;
+  if (c?.senala === 'mochila') abrirBolsa(c.tecnica ? 'taller' : 'cosas', c.tecnica);
+  else abrirBolsa('guia');
+}
+$('consejo').onclick = atenderConsejo;
+function pintarUI(t: number): void {
+  const e = juego.personaje.e;
+  const r = `Día ${juego.reloj.diaDelAnio} · ${juego.reloj.texto()}`;
+  if (r !== estadoUI.reloj) relojTexto.textContent = estadoUI.reloj = r;
+  const a = juego.reloj.hora > 6 && juego.reloj.hora < 18 ? SOL : LUNA;
+  if (a !== estadoUI.astro) $('astro').setAttribute('d', (estadoUI.astro = a));
+  const en = Math.round(e.energia);
+  if (en !== estadoUI.energia) {
+    estadoUI.energia = en;
+    energia.style.transform = `scaleX(${en / 100})`;
+    $('energia').classList.toggle('ver', en < 98);
+    $('energia').classList.toggle('agotado', e.agotado);
+  }
+  const c = juego.vida.cuerpo.e;
+  const firmaV = Object.keys(VITALES).map((k) => Math.round(c[k as keyof typeof VITALES])).join();
+  if (firmaV !== estadoUI.vitales) {
+    estadoUI.vitales = firmaV;
+    [...$('vitales').children].forEach((d, i) => {
+      const v = Number(firmaV.split(',')[i]);
+      (d as HTMLElement).style.setProperty('--v', String(v));
+      d.classList.toggle('mal', v < 25);
+    });
+  }
+  const fuego = juego.vida.lugares.protege(e.x, e.z, 11);
+  if (fuego && Math.random() < 0.12) sonido.crepita(1 - Math.hypot(fuego.x - e.x, fuego.z - e.z) / 12);
+  $('b-agachar').classList.toggle('fijo', e.agachado);
+  disponibles = juego.opciones;
+  const o = disponibles[0];
+  const accion = o ? `${o.verbo}${disponibles.length > 1}` : '';
+  if (accion !== estadoUI.accion) {
+    estadoUI.accion = accion;
+    const b = $('b-accion');
+    b.classList.toggle('falta', !o);
+    b.classList.toggle('varias', disponibles.length > 1);
+    b.querySelector('b')!.textContent = o?.verbo ?? 'Usar';
+    b.querySelector('path')!.setAttribute('d', o ? iconoDe(o) : TRAZOS.coger);
+    if (!o) cerrarOpcionesAccion();
+  }
+  // Lo demás que hay al alcance se ofrece al lado, sin tener que mantener pulsado.
+  const cerca = disponibles.slice(1).filter((x) => x.tipo === 'suelto' || x.tipo === 'accion' || (x.tipo === 'mundo' && x.blanco.elemento.modelo !== 'hierba')).slice(0, 2);
+  const firmaCerca = cerca.map((x) => x.verbo).join('|');
+  if (firmaCerca !== estadoUI.cerca) {
+    estadoUI.cerca = firmaCerca;
+    $('cerca').replaceChildren(...cerca.map((x) => {
+      const b = document.createElement('button');
+      b.textContent = x.verbo;
+      // El blanco puede cambiar sin que cambie el texto: se busca al pulsar.
+      b.onpointerdown = (e) => { e.preventDefault(); hacer(disponibles.find((y) => y.verbo === x.verbo)); };
+      return b;
+    }));
+  }
+  const h = juego.faena.conLaHerramienta;
+  const falta = h?.tipo === 'mundo' && !!h.falta;
+  const golpe = `${h?.verbo ?? 'Golpear'}${falta}`;
+  if (golpe !== estadoUI.golpe) {
+    estadoUI.golpe = golpe;
+    const b = $('b-golpear');
+    b.classList.toggle('falta', falta);
+    b.querySelector('b')!.textContent = h?.verbo ?? 'Golpear';
+    b.querySelector('path')!.setAttribute('d', h ? iconoDe(h) : TRAZOS.golpear);
+  }
+  const av = juego.faena.avance(h).toFixed(2);
+  if (av !== estadoUI.avance) $('b-golpear').style.setProperty('--av', (estadoUI.avance = av));
+  pintarBarra();
+  if (t - estadoUI.mini > 90) {
+    estadoUI.mini = t;
+    mapa.pintarMini();
+  }
+  if (t - estadoUI.pista > 250) {
+    estadoUI.pista = t;
+    pintarConsejo(t);
+  }
+  if (juego.personaje.enElBorde && t - estadoUI.borde > 9000) {
+    estadoUI.borde = t;
+    avisar('Hasta aquí llega el territorio que conoces.');
+  }
+}
+
+let antes = performance.now();
+let t120 = 16.7;
+let saltado = false;
+let ultimaDepuracion = 0;
+function bucle(t: number): void {
+  requestAnimationFrame(bucle);
+  // En pantallas de 120 Hz o más se dibuja uno de cada dos: 60 fps estables y menos batería.
+  const intervalo = t - antes;
+  if (intervalo < 11 && !saltado) {
+    t120 += (intervalo - t120) * 0.05;
+    if (t120 < 9.4) { saltado = true; return; }
+  }
+  saltado = false;
+  antes = t;
+  if (gl.getContext().isContextLost()) return;
+  juego.fotograma(Math.max(0, intervalo), entrada);
+  if (!empezado) {
+    barra.style.transform = `scaleX(${juego.carga})`;
+    const b = $<HTMLButtonElement>('b-empezar');
+    if (juego.listo === b.disabled) {
+      b.disabled = !juego.listo;
+      b.textContent = juego.listo ? ($('b-nueva').hidden ? 'Empezar' : 'Continuar') : 'Preparando el mundo…';
+      $('barra').style.visibility = juego.listo ? 'hidden' : 'visible';
+    }
+  } else pintarUI(t);
+  if (op.depuracion && t - ultimaDepuracion > 300) {
+    ultimaDepuracion = t;
+    $('depuracion').textContent = juego.estadisticas();
+  }
+}
+requestAnimationFrame(bucle);
+
+// ── Instalación y uso sin conexión ──────────────────────────────────────────
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext && self === top) {
+  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {});
+}

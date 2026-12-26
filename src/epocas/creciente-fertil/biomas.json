@@ -1,0 +1,110 @@
+[
+  {
+    "id": "valle",
+    "nombre": "Valle del río",
+    "suelo": [
+      "#7f9a4e",
+      "#94a65a"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "probable",
+      "nota": "Bosque de ribera de álamo, fresno y taray con carrizo en las zonas inundables, reconstruido para el entorno de Mureybet."
+    }
+  },
+  {
+    "id": "bosque",
+    "nombre": "Bosque de robles y pistachos",
+    "suelo": [
+      "#73874a",
+      "#8b9150"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "chogha-golan-2015",
+        "gusir-2021",
+        "van-zeist-bottema-1977",
+        "wwf-zagros"
+      ],
+      "epoca": "Holoceno temprano en adelante",
+      "region": "Zagros",
+      "certeza": "probable",
+      "nota": "Licencia: hacia el 10.000 a. C. dominaban pistacho y almendro, en un bosque más ralo y con poco roble. Véase REALISMO.md."
+    }
+  },
+  {
+    "id": "estepa",
+    "nombre": "Estepa",
+    "suelo": [
+      "#c0af6c",
+      "#cfb977"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-bottema-1977",
+        "colledge-conolly-2010"
+      ],
+      "epoca": "Tardiglaciar - Holoceno temprano",
+      "region": "Zagros y Éufrates medio",
+      "certeza": "demostrado",
+      "nota": "Estepa de Artemisia en el diagrama de polen de Zeribar; retroceso del bosque a favor de la estepa en Abu Hureyra."
+    }
+  },
+  {
+    "id": "marisma",
+    "nombre": "Marisma",
+    "suelo": [
+      "#77884c",
+      "#8a8f58"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "van-zeist-mureybit"
+      ],
+      "epoca": "Epipaleolítico final - PPNA",
+      "region": "Éufrates medio",
+      "certeza": "probable",
+      "nota": "Carrizo y juncos de marisma en la vegetación del valle."
+    }
+  },
+  {
+    "id": "colinas",
+    "nombre": "Colinas de caliza",
+    "suelo": [
+      "#a8a261",
+      "#b9ab70"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gobekli-geologia-2022",
+        "gaziantep-2025"
+      ],
+      "epoca": "Formaciones del Eoceno y Mioceno",
+      "region": "Sureste de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Mesetas y lomas de caliza, con sílex en las capas cretosas."
+    }
+  },
+  {
+    "id": "montana",
+    "nombre": "Montaña",
+    "suelo": [
+      "#8f8f6b",
+      "#a09a7c"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "wwf-zagros",
+        "palegawra-2020"
+      ],
+      "epoca": "Epipaleolítico (ocupación de cuevas)",
+      "region": "Zagros noroccidental",
+      "certeza": "probable",
+      "nota": "Matorral abierto por encima del robledal y cuevas de caliza habitadas."
+    }
+  }
+]
