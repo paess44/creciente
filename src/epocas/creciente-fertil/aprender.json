@@ -4,7 +4,7 @@
       { "id": "mover", "haz": "Arrastra el suelo", "texto": "Con un dedo mueves el mundo, como en un mapa.", "que": "mueve", "n": 1 },
       { "id": "zoom", "haz": "Acércate y aléjate", "texto": "Con dos dedos acercas, alejas y giras. Dos toques seguidos también acercan.", "que": "zoom", "n": 1 },
       { "id": "cosa", "haz": "Toca lo que señala la flecha", "texto": "Todo se puede tocar: árboles, piedras, animales, el fuego, el agua. Sale qué es y qué se puede hacer.", "senala": "cosa", "que": "cosa", "n": 1 },
-      { "id": "mandar", "haz": "Elige qué hacer con eso", "texto": "Va quien mejor lo hace, y te dice por qué. Con «Otra persona» eliges tú quién y cuánta gente.", "senala": "cosa", "que": "mandar", "n": 1 },
+      { "id": "mandar", "haz": "Elige qué hacer con eso", "texto": "Va quien mejor lo hace, y te dice por qué. Con «Cambiar» eliges tú quién y cuánta gente.", "senala": "cosa", "que": "mandar", "n": 1 },
       { "id": "persona", "haz": "Toca a alguien de la tribu", "texto": "Verás qué hace, cómo es y si se fía de ti. Con alguien elegido, lo que toques se lo pides a esa persona.", "senala": "gente", "que": "persona", "n": 1 },
       { "id": "traer", "haz": "Manda tres recados más", "texto": "Leña, comida, fibra y piedras. Lo que traen va a los cestos, y de ahí come y trabaja todo el mundo.", "que": "mandar", "n": 4 }
     ] },
@@ -45,7 +45,7 @@
   ],
   "ayuda": [
     { "titulo": "Mover la cámara", "puntos": ["Un dedo: mover", "Dos dedos: acercar, alejar y girar", "Dos toques seguidos: acercarse ahí", "Casa: vuelve al campamento cuando estás lejos"] },
-    { "titulo": "Mandar", "puntos": ["Toca una cosa y elige qué hacer", "El botón grande dice quién va y por qué", "«Otra persona» cambia quién va y cuántos", "Toca primero a alguien para pedírselo a esa persona", "Toca otra vez a alguien que ya ha salido y dale a «A lo suyo» para que lo deje"] },
+    { "titulo": "Mandar", "puntos": ["Toca una cosa y elige qué hacer", "El botón grande dice quién va y por qué", "«Cambiar» cambia quién va y cuántos", "Toca primero a alguien para pedírselo a esa persona", "Toca otra vez a alguien que ya ha salido y dale a «A lo suyo» para que lo deje"] },
     { "titulo": "Que se fíen de ti", "puntos": ["Sube al contestar a lo que preguntan y cuando sale bien", "Baja si les hieren haciendo lo que pediste, si insistes o si no contestas", "Con poca confianza dicen que no más a menudo"] },
     { "titulo": "Herramientas", "puntos": ["Hacha: talar", "Lanza: cazar y pescar", "Cuchillo: cortar cañas y despiezar mejor", "Cesta: traer más en cada viaje", "Se gastan y se rompen; quien mejor las hace, las hace mejores"] },
     { "titulo": "Si van mal las cosas", "puntos": ["Poca comida: Tribu, Hacer, y marca comida como «Mucha»", "Poca leña: toca el fuego y manda a tres", "Mal ánimo: chozas para todos, comida variada y alguna fiesta", "Nada cerca: Tribu, Hacer, Mudarse"] }
