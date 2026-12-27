@@ -51,7 +51,10 @@
           "madera-pistacho",
           "madera-almendro",
           "madera-alamo",
-          "madera-taray"
+          "madera-taray",
+          "madera-cedro",
+          "madera-pino",
+          "madera-enebro"
         ]
       }
     ],
@@ -85,7 +88,10 @@
           "madera-pistacho",
           "madera-almendro",
           "madera-alamo",
-          "madera-taray"
+          "madera-taray",
+          "madera-cedro",
+          "madera-pino",
+          "madera-enebro"
         ]
       }
     ],
@@ -319,7 +325,10 @@
           "madera-pistacho",
           "madera-almendro",
           "madera-alamo",
-          "madera-taray"
+          "madera-taray",
+          "madera-cedro",
+          "madera-pino",
+          "madera-enebro"
         ]
       },
       {
@@ -366,7 +375,10 @@
           "madera-pistacho",
           "madera-almendro",
           "madera-alamo",
-          "madera-taray"
+          "madera-taray",
+          "madera-cedro",
+          "madera-pino",
+          "madera-enebro"
         ]
       },
       {
@@ -415,7 +427,10 @@
           "madera-pistacho",
           "madera-almendro",
           "madera-alamo",
-          "madera-taray"
+          "madera-taray",
+          "madera-cedro",
+          "madera-pino",
+          "madera-enebro"
         ]
       },
       {
@@ -807,7 +822,10 @@
           "madera-pistacho",
           "madera-almendro",
           "madera-alamo",
-          "madera-taray"
+          "madera-taray",
+          "madera-cedro",
+          "madera-pino",
+          "madera-enebro"
         ]
       }
     ],
@@ -1120,5 +1138,84 @@
     "pesca": {
       "alcance": 6
     }
+  },
+  {
+    "id": "datiles",
+    "nombre": "Dátiles",
+    "forma": "fruto",
+    "masaKg": 0.06,
+    "volumenL": 0.08,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "datil"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin datos tan antiguos",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "La palmera silvestre existía; que se comiera su fruto tan pronto está sin comprobar."
+    },
+    "comestible": {
+      "energia": 30,
+      "texto": "Pegajosos y muy dulces.",
+      "comida": 11
+    },
+    "sirve": "Comida dulce que aguanta mucho."
+  },
+  {
+    "id": "concha",
+    "nombre": "Conchas",
+    "forma": "concha",
+    "masaKg": 0.02,
+    "volumenL": 0.03,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "concha"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "bar-yosef-mayer-dentalium-2008",
+        "maher-2012"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "demostrado",
+      "nota": "Se han encontrado a más de 250 km del mar: pasaban de mano en mano."
+    },
+    "sirve": "Adorno que gusta en todas partes. Muy bueno para cambiar o regalar."
+  },
+  {
+    "id": "betun",
+    "nombre": "Betún",
+    "forma": "monton",
+    "masaKg": 0.3,
+    "volumenL": 0.25,
+    "piezas": [
+      {
+        "rol": "cuerpo",
+        "materiales": [
+          "betun"
+        ]
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "boeda-1996"
+      ],
+      "epoca": "Paleolítico medio en adelante",
+      "region": "Siria",
+      "certeza": "demostrado"
+    },
+    "sirve": "Pegamento negro. Lejos de donde mana, vale mucho."
   }
 ]

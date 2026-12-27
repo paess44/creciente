@@ -6,12 +6,13 @@ import { cuerpoSano } from '../src/sim/cuerpo';
 import { estadoInicial } from '../src/sim/personaje/personaje';
 import { inventarioVacio } from '../src/sim/datos/inventario';
 import { mapaVacio } from '../src/sim/mapa';
+import { sociedadNueva } from '../src/sim/tribu/sociedad';
 import { saberVacio } from '../src/sim/objetos/taller';
 
 const partida = (x: number, guardada: string): Partida => ({
-  juego: 'creciente', version: 6, epoca: 'creciente-fertil', semilla: 42, dias: 3.4,
+  juego: 'creciente', version: 7, epoca: 'creciente-fertil', semilla: 42, dias: 3.4,
   personaje: { ...estadoInicial(x, 12.5, -300.25, 1.1), modo: 'suelo', energia: 61 },
-  camara: { yaw: 0.4, pitch: 0.2, zoom: 5 }, inventario: inventarioVacio(), saber: saberVacio(), mapa: mapaVacio(), cambios: { '12,30': { talar: [4.5, 1] } }, sueltos: [], cuerpo: { ...cuerpoSano(), agua: 33 }, lugares: [], cazados: { '3,4': [1, 2.5] }, refugio: { x: 5, z: 6 }, guia: { ...guiaNueva(), cuenta: { 'recoger.0': 1 }, hechos: ['mover'], elegidos: ['cama'], humo: { x: 1, z: 2, visto: false } }, tribu: null, segundosJugados: 900, guardada,
+  camara: { yaw: 0.4, pitch: 0.2, zoom: 5 }, inventario: inventarioVacio(), saber: saberVacio(), mapa: mapaVacio(), cambios: { '12,30': { talar: [4.5, 1] } }, sueltos: [], cuerpo: { ...cuerpoSano(), agua: 33 }, lugares: [], cazados: { '3,4': [1, 2.5] }, refugio: { x: 5, z: 6 }, guia: { ...guiaNueva(), cuenta: { 'recoger.0': 1 }, hechos: ['mover'], elegidos: ['cama'], humo: { x: 1, z: 2, visto: false } }, tribu: null, sociedad: sociedadNueva(3.4), segundosJugados: 900, guardada,
 });
 const cajon = (): Cajon & { m: Map<string, string> } => {
   const m = new Map<string, string>();
@@ -26,7 +27,7 @@ describe('guardado', () => {
   test('una partida de la primera versión se abre, con la mochila vacía', () => {
     const v1 = { ...partida(7, 'x'), version: 1, inventario: { manos: [null, null], barra: [null, null, null, null, null], carga: [] }, saber: undefined, mapa: undefined, cambios: undefined, sueltos: undefined };
     const p = deTexto(JSON.stringify(v1));
-    expect(p.version).toBe(6);
+    expect(p.version).toBe(7);
     expect(p.personaje.x).toBe(7);
     expect(p.inventario).toEqual(inventarioVacio());
     expect(p.saber).toEqual(saberVacio());
@@ -37,7 +38,7 @@ describe('guardado', () => {
     const carga = [{ def: 'piedra', piezas: [{ rol: 'cuerpo' as const, material: 'silex', masaKg: 0.5 }], desgaste: 0 }];
     const { puesto: _p, ...inv } = { ...inventarioVacio(), carga };
     const p = deTexto(JSON.stringify({ ...v2, version: 2, inventario: inv }));
-    expect(p.version).toBe(6);
+    expect(p.version).toBe(7);
     expect(p.inventario.carga).toEqual(carga);
     expect(p.inventario.puesto).toBeNull();
     expect(p.cuerpo).toEqual(cuerpoSano());
@@ -46,7 +47,7 @@ describe('guardado', () => {
   test('una partida anterior a la guía no repite lo básico, pero sí recibe avisos', () => {
     const { guia: _g, ...v3 } = partida(7, 'x');
     const p = deTexto(JSON.stringify({ ...v3, version: 3 }));
-    expect(p.version).toBe(6);
+    expect(p.version).toBe(7);
     expect(p.guia).toEqual(guiaVeterana());
     expect([p.guia.activa, p.guia.primerDia]).toEqual([true, false]);
   });
@@ -61,19 +62,37 @@ describe('guardado', () => {
     c.m.set('creciente.partida.a', texto);
     const a = new Almacen(c);
     const p = a.cargar()!;
-    expect(p).toEqual({ ...partida(7, '2026-01-01T10:00:00Z'), version: 6 });
-    expect(a.anterior).toBe(texto);
+    expect(p).toEqual({ ...partida(7, '2026-01-01T10:00:00Z'), version: 7 });
+    expect(a.anteriores[0]?.texto).toBe(texto);
     // Las partidas nuevas no pisan esa copia.
     a.guardar(p);
     a.guardar({ ...p, guardada: '2026-01-01T10:00:09Z' });
     new Almacen(c).cargar();
-    expect(a.anterior).toBe(texto);
+    expect(a.anteriores[0]?.texto).toBe(texto);
+  });
+  test('una copia de otra versión no pisa a la que ya había', () => {
+    const c = cajon();
+    for (const version of [5, 6]) {
+      c.m.set('creciente.partida.a', JSON.stringify({ ...partida(version, '2026-01-01T10:00:00Z'), version }));
+      new Almacen(c).cargar();
+    }
+    expect(new Almacen(c).anteriores.map((q) => q.version)).toEqual([6, 5]);
+  });
+  test('metas, tratos y viajes se guardan; lo dañado se tira y no se cuelan etiquetas', () => {
+    const viaje = { id: 1, que: 'explorar', quienes: ['ishen'], nombre: '<b>x', ruta: [[0, 0], [9, 9]], tramo: 0, en: 2, fase: 'va', t: 0, carga: [], notas: [] };
+    const sociedad = { ...sociedadNueva(3.4), meta: 2, logrado: [1], pueblos: { orilla: { trato: 40, aprendido: true, invitado: false, ultima: 2, llego: -9 } }, salidas: [viaje, { ...viaje, ruta: 'mal' }], diario: [{ dia: 1, texto: '<img src=x>hola' }] };
+    const p = deTexto(JSON.stringify({ ...partida(7, 'x'), sociedad }));
+    expect(p.sociedad.meta).toBe(2);
+    expect(p.sociedad.pueblos.orilla.trato).toBe(40);
+    expect(p.sociedad.salidas).toHaveLength(1);
+    expect(p.sociedad.salidas[0].nombre).toBe('bx');
+    expect(p.sociedad.diario[0].texto).not.toMatch(/[<>]/);
   });
   test('la gente se guarda entera, y quien tenga datos dañados no estropea a los demás', () => {
     const uno = { id: 'a', e: { ...estadoInicial(1, 2, 3, 0) }, inv: inventarioVacio(), cuerpo: cuerpoSano(), cansancio: 12, brazos: [], encargo: null };
     const tribu = { campamento: { x: 4, z: 5 }, personas: [uno, { ...uno, id: 'b', e: { x: 'mal' } }] };
     const p = deTexto(JSON.stringify({ ...partida(7, 'x'), tribu }));
-    expect(p.tribu).toEqual({ campamento: { x: 4, z: 5 }, personas: [uno] });
+    expect(p.tribu).toEqual({ campamento: { x: 4, z: 5 }, personas: [uno], nuevas: [], idas: [], obra: null });
     expect(deTexto(JSON.stringify({ ...partida(7, 'x'), tribu: { campamento: {} } })).tribu).toBeNull();
   });
   test('al reabrir se carga la última', () => {

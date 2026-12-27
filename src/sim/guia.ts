@@ -16,7 +16,7 @@ export class Guia {
     const mano: string[] = [], util: string[] = [], suelo: string[] = [];
     const uso = { cortar: 'cortando', picar: 'picando', clavar: 'clavando' };
     let como: Uso = 'cortar';
-    for (const x of [...e.flora, ...e.rocas]) for (const a of x.aprovechar ?? []) {
+    for (const x of [...e.flora, ...e.rocas, ...e.lejanas]) for (const a of x.aprovechar ?? []) {
       if (!a.da.some((d) => d.objeto === objeto)) continue;
       if (a.uso) { util.push(x.nombre); como = a.uso; } else mano.push(x.nombre);
     }

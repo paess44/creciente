@@ -6,7 +6,9 @@
     "capa": "baja",
     "densidad": {
       "bosque": 26,
-      "colinas": 6
+      "colinas": 6,
+      "costa": 9,
+      "cedros": 6
     },
     "escala": [
       0.8,
@@ -151,7 +153,9 @@
       "estepa": 20,
       "colinas": 26,
       "montana": 30,
-      "bosque": 10
+      "bosque": 10,
+      "desierto": 10,
+      "meseta": 22
     },
     "escala": [
       0.8,
@@ -201,7 +205,11 @@
       "colinas": 30,
       "montana": 30,
       "bosque": 10,
-      "estepa": 6
+      "estepa": 6,
+      "desierto": 10,
+      "costa": 14,
+      "cedros": 16,
+      "meseta": 8
     },
     "escala": [
       0.8,
@@ -250,7 +258,10 @@
       "montana": 10,
       "valle": 9,
       "bosque": 5,
-      "estepa": 2
+      "estepa": 2,
+      "desierto": 7,
+      "costa": 3,
+      "cedros": 3
     },
     "escala": [
       0.7,

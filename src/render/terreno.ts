@@ -43,11 +43,13 @@ export class Terreno {
             // Restar la cámara antes de girar: dos parcelas vecinas dan exactamente el mismo punto.
             vec3 enOjo = ( transformed + modelMatrix[ 3 ].xyz ) - uOjo;
             vec4 mvPosition = vec4( mat3( viewMatrix ) * enOjo, 1.0 );
-            gl_Position = projectionMatrix * mvPosition;`)
+            gl_Position = projectionMatrix * mvPosition;
+            // Los faldones van un pelo por detrás: solo se ven donde de verdad hay una rendija.
+            if ( color.a < 0.5 ) gl_Position.z += 0.00006 * gl_Position.w;`)
           .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = pow( vColor.rgb, vec3( 2.2 ) );');
         // Los faldones (alfa 0) se iluminan como suelo llano para que no se distingan.
         s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-          if ( vColor.a < 0.5 ) normal = normalize( mat3( viewMatrix ) * vec3( 0.0, 1.0, 0.0 ) );`);
+          if ( vColor.a < 0.9985 ) normal = normalize( mat3( viewMatrix ) * vec3( 0.0, 1.0, 0.0 ) );`);
       };
       m.customProgramCacheKey = () => 'terreno';
       this.materiales.push(m);

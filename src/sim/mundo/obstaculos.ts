@@ -1,4 +1,4 @@
-import type { ElementoMundo } from '../datos/tipos';
+import type { ElementoMundo, TiempoDef } from '../datos/tipos';
 import { CAPAS, escalaDe, giroDe, type CeldaPlantas } from './plantas';
 import { normalizarAngulo } from '../nucleo/mates';
 import type { Generador, Agua } from './generador';
@@ -117,6 +117,10 @@ export class MundoSolido implements Entorno {
 
   agua(x: number, z: number, salida: Agua): Agua {
     return this.gen.agua(x, z, salida);
+  }
+
+  clima(x: number, z: number, t: TiempoDef['climas'], salida: { tarde: number; noche: number }): { tarde: number; noche: number } {
+    return this.gen.clima(x, z, t, salida);
   }
 
   separar(p: { x: number; z: number }, radio: number): void {

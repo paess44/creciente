@@ -187,6 +187,64 @@ export function crearModelo(e: ElementoMundo, nivel: 0 | 1 | 2): BufferGeometry 
       t.pieza(bola(1, 1), mat(0, 2.3, 0, 1.15, 2.1, 1.15), c);
       break;
     }
+    case 'cedro': {
+      // Pisos planos y anchos, separados: así se reconoce un cedro viejo desde lejos.
+      tronco(6.4, e.tronco ?? 0.34, 0.12);
+      const c = tono(base, 1.6, 9, 0.72, 1.4);
+      const pisos: [number, number, number][] = nivel === 2 ? [[2.6, 3.1, 0.9], [4.7, 2.4, 0.8], [6.7, 1.3, 0.8]]
+        : [[2.3, 3.2, 0.42], [3.6, 2.9, 0.4], [4.9, 2.3, 0.4], [6, 1.65, 0.4], [7, 0.95, 0.5]];
+      pisos.forEach(([y, r, g], i) => {
+        const a = i * 2.3;
+        t.pieza(bola(1, i), mat(Math.sin(a) * r * 0.16, y, Math.cos(a) * r * 0.16, r, g, r * 0.88, a), c);
+        if (nivel === 0 && i < 4) t.pieza(mata(0, sem + i + 9), mat(-Math.sin(a) * r * 0.62, y - 0.28, -Math.cos(a) * r * 0.62, r * 0.55, g * 0.85, r * 0.5, a), c);
+      });
+      break;
+    }
+    case 'pino': {
+      tronco(4.2, e.tronco ?? 0.24, 0.13);
+      const c = tono(base, 3, 6.6);
+      t.pieza(bola(1, 1), mat(0.15, 5.1, 0, 2, 1.05, 1.9), c);
+      if (nivel < 2) {
+        t.pieza(mata(0, sem + 2), mat(1.15, 4.3, 0.5, 1.15, 0.7, 1.05, 1), c);
+        t.pieza(mata(0, sem + 3), mat(-1, 4.6, -0.6, 1.15, 0.75, 1.1, 2), c);
+        t.pieza(mata(0, sem + 4), mat(-0.2, 5.9, 0.2, 1.1, 0.7, 1.1, 3), c);
+      }
+      break;
+    }
+    case 'palmera': {
+      tronco(5.6, e.tronco ?? 0.2, 0.15);
+      const n = [11, 8, 6][nivel];
+      const c = tono(base, 4.2, 7, 0.75, 1.35);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + azar() * 0.3, alza = 0.35 + (i % 3) * 0.4;
+        const b = new Vector3(0, 5.55, 0);
+        const q = new Vector3(Math.sin(a) * 1.25, 5.75 + alza, Math.cos(a) * 1.25);
+        const p = new Vector3(Math.sin(a) * 2.5, 4.7 + alza * 1.3, Math.cos(a) * 2.5);
+        t.hoja(q, b, 0.62, c);
+        t.hoja(q.clone().lerp(b, 0.12), p, 0.62, c);
+      }
+      if (nivel === 0) for (const s of [0.4, 2.5, 4.6]) t.pieza(mata(0, sem), mat(Math.sin(s) * 0.3, 5.2, Math.cos(s) * 0.3, 0.17, 0.3, 0.17), () => new Color('#a5652c'));
+      break;
+    }
+    case 'mata': {
+      const c = tono(base, 0, 1.6, 0.68, 1.4);
+      t.pieza(bola(1, 1), mat(0, 0.62, 0, 1.05, 0.8, 1), c);
+      if (nivel < 2) {
+        t.pieza(mata(0, sem + 2), mat(0.75, 0.42, 0.35, 0.68, 0.56, 0.64, 1), c);
+        t.pieza(mata(0, sem + 3), mat(-0.62, 0.45, -0.45, 0.72, 0.6, 0.66, 2), c);
+      }
+      break;
+    }
+    case 'cojin': {
+      const c = tono(base, 0, 0.5, 0.65, 1.3), flor = new Color(e.colorSecundario ?? e.color);
+      t.pieza(mata(0, sem, 0.24), mat(0, 0.12, 0, 0.36, 0.28, 0.34), c);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 2.4, r = 0.1 + i * 0.045;
+        const p = new Vector3(Math.sin(a) * r, 0.34 - r * 0.35, Math.cos(a) * r);
+        t.hoja(p, p.clone().add(new Vector3(Math.sin(a) * 0.05, 0.1, Math.cos(a) * 0.05)), 0.09, () => flor);
+      }
+      break;
+    }
     case 'arbusto': {
       const c = tono(base, 0.1, 2.1, 0.6, 1.4);
       if (nivel === 2) {

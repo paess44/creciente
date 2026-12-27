@@ -57,11 +57,76 @@ export function laminasDeRios(gen: Generador): LaminaAgua[] {
   return salida;
 }
 
+const PASO = 10;
+const LADO = 16;
+const T = PASO * LADO;
+
+/** Junta cuadrados de agua plana en pocas láminas: cada una es un dibujado. */
+class Cosido {
+  readonly laminas: LaminaAgua[] = [];
+  private p: number[] = [];
+  private d: number[] = [];
+  private i: number[] = [];
+  constructor(private gen: Generador, private nivel: number) {}
+  /** Un cuadrado de `lado` metros con `n` casillas por lado. */
+  poner(x0: number, z0: number, lado: number, n: number): void {
+    const W = n + 1, base = this.p.length / 3, q = lado / n;
+    if (base + W * W > 60000) this.cerrar();
+    const o = this.p.length / 3;
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+      const x = x0 + i * q, z = z0 + j * q;
+      this.p.push(x, this.nivel, z);
+      this.d.push(this.nivel - this.gen.altura(x, z), 0.12, 0.08);
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const a = o + j * W + i;
+      if (Math.max(this.d[a * 3], this.d[(a + 1) * 3], this.d[(a + W) * 3], this.d[(a + W + 1) * 3]) < -1.2) continue;
+      this.i.push(a, a + W, a + 1, a + 1, a + W, a + W + 1);
+    }
+  }
+  cerrar(): LaminaAgua[] {
+    if (this.i.length) this.laminas.push({ posiciones: Float32Array.from(this.p), datos: Float32Array.from(this.d), indices: Uint16Array.from(this.i) });
+    this.p = []; this.d = []; this.i = [];
+    return this.laminas;
+  }
+}
+
+/** El mar y los lagos: casillas finas en la orilla y grandes donde ya es hondo. `cubre`: cuadros de marisma que ya quedan bajo el mar. */
+export function laminasDeMar(gen: Generador, cubre: Set<string>): LaminaAgua[] {
+  const salida: LaminaAgua[] = [];
+  const G = T * 4;
+  const x1 = -gen.def.mar + 700;
+  for (let z0 = -14 * G; z0 < 14 * G; z0 += G * 4) {
+    const c = new Cosido(gen, 0);
+    for (let z = z0; z < z0 + G * 4; z += G) for (let x = -28 * G; x < x1; x += G) {
+      const lejos = x < -11000 || Math.abs(z) > 8192;
+      if (lejos || -x > gen.def.mar + 2000) { c.poner(x, z, G, 1); continue; }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        const a = x + i * T, b = z + j * T;
+        let min = Infinity, max = -Infinity;
+        for (let u = 0; u <= 4; u++) for (let v = 0; v <= 4; v++) {
+          const h = gen.altura(a + u * 40, b + v * 40);
+          min = Math.min(min, h);
+          max = Math.max(max, h);
+        }
+        if (min > 1.2) continue;
+        cubre.add(`${Math.round(a / T)},${Math.round(b / T)}`);
+        c.poner(a, b, T, max < -2.6 ? 1 : LADO);
+      }
+    }
+    salida.push(...c.cerrar());
+  }
+  for (const l of gen.def.lagos) {
+    if (l.seco) continue;
+    const c = new Cosido(gen, l.nivel), R = l.radio * 1.25, fina = l.radio < 200;
+    for (let x = l.x - R; x < l.x + R; x += T) for (let z = l.z - R; z < l.z + R; z += T) c.poner(x, z, T, fina ? 32 : LADO);
+    salida.push(...c.cerrar());
+  }
+  return salida;
+}
+
 /** Láminas planas a cota 0: la marisma y el tramo final del río. */
-export function laminasDeMarisma(gen: Generador): LaminaAgua[] {
-  const PASO = 10;
-  const LADO = 16;
-  const T = PASO * LADO;
+export function laminasDeMarisma(gen: Generador, cubiertas: Set<string>): LaminaAgua[] {
   const m = gen.def.marisma;
   const zonas = new Set<string>();
   const R = m.radio * 1.35;
@@ -77,6 +142,7 @@ export function laminasDeMarisma(gen: Generador): LaminaAgua[] {
   const salida: LaminaAgua[] = [];
   const W = LADO + 1;
   for (const zona of zonas) {
+    if (cubiertas.has(zona)) continue;
     const [tx, tz] = zona.split(',').map(Number);
     const posiciones = new Float32Array(W * W * 3);
     const datos = new Float32Array(W * W * 3);

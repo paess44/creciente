@@ -32,7 +32,10 @@
     "densidad": {
       "estepa": 5,
       "valle": 1.6,
-      "colinas": 1.2
+      "colinas": 1.2,
+      "desierto": 4.2,
+      "costa": 1.2,
+      "meseta": 0.8
     },
     "manada": [
       4,
@@ -111,7 +114,9 @@
     "densidad": {
       "colinas": 4,
       "bosque": 0.8,
-      "montana": 1
+      "montana": 1,
+      "meseta": 4,
+      "cedros": 0.8
     },
     "manada": [
       4,
@@ -191,7 +196,9 @@
     },
     "densidad": {
       "montana": 4,
-      "colinas": 1.2
+      "colinas": 1.2,
+      "cedros": 1.6,
+      "meseta": 0.8
     },
     "manada": [
       3,
@@ -272,7 +279,9 @@
     "densidad": {
       "bosque": 3,
       "marisma": 3,
-      "valle": 1.4
+      "valle": 1.4,
+      "costa": 2,
+      "cedros": 1.8
     },
     "manada": [
       1,
@@ -346,7 +355,9 @@
     "densidad": {
       "valle": 1.6,
       "marisma": 0.9,
-      "bosque": 0.35
+      "bosque": 0.35,
+      "costa": 0.5,
+      "meseta": 0.7
     },
     "manada": [
       2,
@@ -427,7 +438,10 @@
       "estepa": 2.4,
       "valle": 1.4,
       "colinas": 1.4,
-      "bosque": 0.8
+      "bosque": 0.8,
+      "desierto": 1.6,
+      "costa": 1.4,
+      "meseta": 1
     },
     "manada": [
       1,
@@ -495,7 +509,11 @@
     "densidad": {
       "estepa": 0.8,
       "colinas": 1,
-      "bosque": 1
+      "bosque": 1,
+      "desierto": 0.7,
+      "costa": 0.8,
+      "cedros": 0.6,
+      "meseta": 0.7
     },
     "manada": [
       1,
@@ -565,7 +583,11 @@
       "bosque": 2.2,
       "colinas": 1.6,
       "montana": 1.4,
-      "valle": 0.7
+      "valle": 0.7,
+      "desierto": 0.8,
+      "costa": 0.8,
+      "cedros": 1.8,
+      "meseta": 2.2
     },
     "manada": [
       2,
@@ -606,5 +628,451 @@
       }
     ],
     "vuelve": 6
+  },
+  {
+    "id": "onagro",
+    "nombre": "Onagro",
+    "cientifico": "Equus hemionus",
+    "texto": "Un asno salvaje que no se cansa nunca de correr. En grupo y con agua cerca es cuando hay una oportunidad.",
+    "respaldo": {
+      "fuentes": [
+        "edwards-2024",
+        "martin-2016"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Cuenca de Azraq, este de Jordania",
+      "certeza": "demostrado",
+      "nota": "Aparece como équido en Ayn Qasiyya."
+    },
+    "forma": {
+      "orejas": 2,
+      "cola": "larga",
+      "giba": 0,
+      "colorCuerno": "#3a2c22",
+      "alto": 1.2,
+      "largo": 1.3,
+      "ancho": 0.42,
+      "lomo": "#c99a63",
+      "vientre": "#f1e6d0",
+      "cuello": 0.36,
+      "cabeza": 1.05,
+      "cuernos": "ninguno",
+      "hocico": 1.2
+    },
+    "densidad": {
+      "desierto": 2.6,
+      "meseta": 2.4
+    },
+    "manada": [
+      3,
+      7
+    ],
+    "activo": "dia",
+    "andar": 1.2,
+    "correr": 13.5,
+    "ve": 32,
+    "vida": 95,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 9,
+        "max": 10
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 4,
+        "max": 4
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 3,
+        "max": 4
+      }
+    ],
+    "vuelve": 8
+  },
+  {
+    "id": "orix",
+    "nombre": "Órix",
+    "cientifico": "Oryx",
+    "texto": "Blanco para que el sol le queme menos, con dos cuernos rectos que sabe usar.",
+    "respaldo": {
+      "fuentes": [
+        "edwards-2024"
+      ],
+      "epoca": "Epipaleolítico antiguo",
+      "region": "Azraq, Jordania",
+      "certeza": "demostrado",
+      "nota": "Pocos huesos en Ayn Qasiyya: era una presa rara."
+    },
+    "forma": {
+      "orejas": 1.1,
+      "cola": "larga",
+      "giba": 0,
+      "colorCuerno": "#3a322c",
+      "alto": 1.05,
+      "largo": 1.15,
+      "ancho": 0.4,
+      "lomo": "#f0e6d4",
+      "vientre": "#fffaf0",
+      "cuello": 0.26,
+      "cabeza": 0.95,
+      "cuernos": "recto"
+    },
+    "densidad": {
+      "desierto": 1.8
+    },
+    "manada": [
+      2,
+      5
+    ],
+    "activo": "dia",
+    "andar": 1,
+    "correr": 11.5,
+    "ve": 26,
+    "vida": 80,
+    "caracter": "embiste",
+    "enfado": 5,
+    "dano": 24,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 7,
+        "max": 8
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 2,
+        "max": 3
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 9
+  },
+  {
+    "id": "avestruz",
+    "nombre": "Avestruz",
+    "cientifico": "Struthio camelus",
+    "texto": "Corre más que nadie y da patadas. Un huevo suyo alimenta a media tribu.",
+    "respaldo": {
+      "fuentes": [
+        "edwards-2024"
+      ],
+      "epoca": "Epipaleolítico antiguo",
+      "region": "Azraq, Jordania",
+      "certeza": "demostrado"
+    },
+    "forma": {
+      "orejas": 0,
+      "cola": "borla",
+      "giba": 0,
+      "colorCuerno": "#d9b48a",
+      "alto": 1.3,
+      "largo": 0.95,
+      "ancho": 0.55,
+      "lomo": "#3a302b",
+      "vientre": "#e9e0d2",
+      "cuello": 0.75,
+      "cabeza": 0.55,
+      "cuernos": "ninguno",
+      "ave": true,
+      "hocico": 1.3
+    },
+    "densidad": {
+      "desierto": 1.7
+    },
+    "manada": [
+      2,
+      5
+    ],
+    "activo": "dia",
+    "andar": 1.4,
+    "correr": 15,
+    "ve": 34,
+    "vida": 60,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 8,
+        "max": 9
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "vuelve": 8
+  },
+  {
+    "id": "gamo",
+    "nombre": "Gamo persa",
+    "cientifico": "Dama mesopotamica",
+    "texto": "El de las manchas claras y los cuernos anchos como palas. Vive donde el monte se junta con los claros.",
+    "respaldo": {
+      "fuentes": [
+        "bar-oz-dayan-2005"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Monte Carmelo y llanura costera",
+      "certeza": "demostrado",
+      "nota": "La segunda presa tras la gacela, y cada vez más escasa."
+    },
+    "forma": {
+      "orejas": 1.4,
+      "cola": "borla",
+      "giba": 0,
+      "colorCuerno": "#9a7a56",
+      "alto": 0.95,
+      "largo": 1,
+      "ancho": 0.34,
+      "lomo": "#b9793f",
+      "vientre": "#f0dfc2",
+      "cuello": 0.32,
+      "cabeza": 0.95,
+      "cuernos": "palas"
+    },
+    "densidad": {
+      "costa": 3.4,
+      "cedros": 1.2
+    },
+    "manada": [
+      3,
+      6
+    ],
+    "activo": "dia",
+    "andar": 1.1,
+    "correr": 12,
+    "ve": 26,
+    "vida": 58,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 6,
+        "max": 7
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 2,
+        "max": 3
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 7
+  },
+  {
+    "id": "ciervo",
+    "nombre": "Ciervo",
+    "cientifico": "Cervus elaphus",
+    "texto": "Grande y precavido. En algunos poblados del Tigris era lo que más se comía.",
+    "respaldo": {
+      "fuentes": [
+        "emra-2022"
+      ],
+      "epoca": "Dryas Reciente - Holoceno temprano",
+      "region": "Körtik Tepe, Alto Tigris",
+      "certeza": "demostrado"
+    },
+    "forma": {
+      "orejas": 1.4,
+      "cola": "corta",
+      "giba": 0.04,
+      "colorCuerno": "#8b6c4c",
+      "alto": 1.25,
+      "largo": 1.25,
+      "ancho": 0.44,
+      "lomo": "#8a5a38",
+      "vientre": "#c8a37a",
+      "cuello": 0.36,
+      "cabeza": 1,
+      "cuernos": "astas"
+    },
+    "densidad": {
+      "cedros": 3.4,
+      "meseta": 1.1
+    },
+    "manada": [
+      2,
+      6
+    ],
+    "activo": "dia",
+    "andar": 1.1,
+    "correr": 12,
+    "ve": 27,
+    "vida": 90,
+    "caracter": "huye",
+    "dano": 0,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 10,
+        "max": 11
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 4,
+        "max": 4
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 3,
+        "max": 4
+      },
+      {
+        "objeto": "cuerno",
+        "material": "cuerno",
+        "min": 2,
+        "max": 2
+      }
+    ],
+    "vuelve": 8
+  },
+  {
+    "id": "oso",
+    "nombre": "Oso pardo",
+    "cientifico": "Ursus arctos",
+    "texto": "Casi siempre prefiere irse, pero de cerca no avisa dos veces. Mejor dar un rodeo.",
+    "respaldo": {
+      "fuentes": [
+        "emra-2022"
+      ],
+      "epoca": "Holoceno temprano",
+      "region": "Körtik Tepe, Alto Tigris",
+      "certeza": "probable",
+      "nota": "Un solo hueso en Körtik Tepe: estaba, pero apenas se cazaba."
+    },
+    "forma": {
+      "orejas": 0.75,
+      "cola": "corta",
+      "giba": 0.16,
+      "colorCuerno": "#5a4a3c",
+      "alto": 1.1,
+      "largo": 1.35,
+      "ancho": 0.72,
+      "lomo": "#6b472e",
+      "vientre": "#7d583a",
+      "cuello": 0.12,
+      "cabeza": 1.35,
+      "cuernos": "ninguno",
+      "hocico": 1.1
+    },
+    "densidad": {
+      "cedros": 1.2
+    },
+    "manada": [
+      1,
+      1
+    ],
+    "activo": "siempre",
+    "andar": 1,
+    "correr": 9,
+    "ve": 16,
+    "vida": 190,
+    "caracter": "embiste",
+    "enfado": 8,
+    "dano": 40,
+    "da": [
+      {
+        "objeto": "carne",
+        "material": "carne",
+        "min": 13,
+        "max": 14
+      },
+      {
+        "objeto": "piel",
+        "material": "piel",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "objeto": "hueso",
+        "material": "hueso",
+        "min": 5,
+        "max": 5
+      },
+      {
+        "objeto": "tendon",
+        "material": "tendon",
+        "min": 4,
+        "max": 5
+      }
+    ],
+    "vuelve": 12
   }
 ]

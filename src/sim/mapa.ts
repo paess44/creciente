@@ -1,5 +1,7 @@
 /** Lo que el personaje ha visto del mundo, en cuadros de 32 m, y las marcas que ha puesto. */
-export const LADO_MAPA = 128;
+export const LADO_MAPA = 384;
+/** Lado del mapa cuando el mundo medía 4 km. Aquellos cuadros van en el centro del de ahora. */
+const LADO_ANTES = 128;
 export type TipoMarca = 'campamento' | 'piedra' | 'comida' | 'peligro' | 'agua';
 export interface Marca { x: number; z: number; tipo: TipoMarca }
 export interface MapaGuardado { visto: string; marcas: Marca[] }
@@ -15,7 +17,10 @@ export class Exploracion {
     this.marcas = g.marcas;
     try {
       const t = atob(g.visto);
-      for (let i = 0; i < Math.min(t.length, this.bits.length); i++) this.bits[i] = t.charCodeAt(i);
+      if (t.length === (LADO_ANTES * LADO_ANTES) / 8) {
+        const fila = LADO_ANTES / 8, d = (LADO_MAPA - LADO_ANTES) / 2;
+        for (let i = 0; i < t.length; i++) this.bits[((Math.floor(i / fila) + d) * LADO_MAPA + d) / 8 + (i % fila)] = t.charCodeAt(i);
+      } else for (let i = 0; i < Math.min(t.length, this.bits.length); i++) this.bits[i] = t.charCodeAt(i);
     } catch { /* mapa dañado: se vuelve a explorar */ }
   }
 

@@ -55,11 +55,21 @@ export class Almacen {
   private copiar(texto: string): void {
     try {
       const v = texto ? JSON.parse(texto).version : VERSION;
-      if (v < VERSION) this.cajon.setItem(ANTES, texto);
+      if (v >= VERSION) return;
+      // Una copia de otra versión más vieja no se pisa: se le hace sitio aparte.
+      const vieja = this.cajon.getItem(ANTES), w = vieja && JSON.parse(vieja).version;
+      if (vieja && w !== v) this.cajon.setItem(`${ANTES}.${w}`, vieja);
+      this.cajon.setItem(ANTES, texto);
     } catch { /* sin sitio para la copia: la partida sigue en sus dos huecos hasta el primer guardado */ }
   }
-  get anterior(): string | null {
-    return this.cajon.getItem(ANTES);
+  /** Copias de versiones anteriores, la más nueva primero. */
+  get anteriores(): { version: number; guardada: string; texto: string }[] {
+    return [ANTES, ...Array.from({ length: VERSION - 1 }, (_, i) => `${ANTES}.${VERSION - 1 - i}`)].flatMap((k) => {
+      try {
+        const texto = this.cajon.getItem(k), p = texto && JSON.parse(texto);
+        return p ? [{ version: p.version, guardada: String(p.guardada ?? ''), texto: texto! }] : [];
+      } catch { return []; }
+    });
   }
 
   borrar(): void {

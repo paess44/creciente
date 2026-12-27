@@ -484,5 +484,90 @@
     "publicacion": "PLoS ONE 13 (6)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6005578/",
     "comprobado": "texto"
+  },
+  {
+    "id": "hajar-2010",
+    "autores": "L. Hajar et al.",
+    "anio": 2010,
+    "titulo": "Cedrus libani distribution during the Holocene in Lebanon: past, present and future",
+    "publicacion": "Comptes Rendus Biologies",
+    "url": "https://doi.org/10.1016/j.crvi.2010.05.003",
+    "comprobado": "resumen",
+    "citaPorConfirmar": true
+  },
+  {
+    "id": "cheddadi-khater-2016",
+    "autores": "R. Cheddadi, C. Khater",
+    "anio": 2016,
+    "titulo": "Climate change since the last glacial period in Lebanon and the persistence of Mediterranean species",
+    "publicacion": "Quaternary Science Reviews",
+    "url": "https://hal.umontpellier.fr/hal-03038918",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "bar-oz-dayan-2005",
+    "autores": "G. Bar-Oz, T. Dayan",
+    "anio": 2005,
+    "titulo": "Fauna epipaleolítica del monte Carmelo y la llanura costera (título por confirmar)",
+    "publicacion": "Archaeozoology of the Near East VI",
+    "url": "https://artiraq.org/static/icaz/ASWA-volumes/ASWA6/aswa6-04-Bar-Oz-and-Dayan-2005.pdf",
+    "comprobado": "resumen",
+    "citaPorConfirmar": true
+  },
+  {
+    "id": "emra-2022",
+    "autores": "S. Emra, M. Benz, A. B. Siddiq, V. Özkaya",
+    "anio": 2022,
+    "titulo": "Adaptions in subsistence strategy to environment changes across the Younger Dryas – Early Holocene boundary at Körtiktepe, Southeastern Turkey",
+    "publicacion": "The Holocene",
+    "url": "https://journals.sagepub.com/doi/10.1177/09596836221074030",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "martin-2016",
+    "autores": "L. Martin, Y. H. Edwards, J. Roe, A. Garrard",
+    "anio": 2016,
+    "titulo": "Faunal turnover in the Azraq Basin, eastern Jordan 28,000 to 9000 cal yr BP, signalling climate change and human impact",
+    "publicacion": "Quaternary Research 86(2), 200-219",
+    "url": "https://www.cambridge.org/core/product/33EB41F2B1378D06CEA1C40390F01112",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "bar-yosef-mayer-dentalium-2008",
+    "autores": "D. E. Bar-Yosef Mayer",
+    "anio": 2008,
+    "titulo": "Dentalium shells used by hunter-gatherers and pastoralists in the Levant",
+    "publicacion": "Archaeofauna 17",
+    "url": "https://revistas-new.uam.es/archaeofauna/article/view/6610",
+    "comprobado": "resumen",
+    "citaPorConfirmar": true
+  },
+  {
+    "id": "maher-2012",
+    "autores": "L. A. Maher et al.",
+    "anio": 2012,
+    "titulo": "Twenty Thousand-Year-Old Huts at a Hunter-Gatherer Settlement in Eastern Jordan",
+    "publicacion": "PLOS ONE 7(2)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3280235/",
+    "comprobado": "texto"
+  },
+  {
+    "id": "baird-2013",
+    "autores": "D. Baird et al.",
+    "anio": 2013,
+    "titulo": "Juniper smoke, skulls and wolves’ tails. The Epipalaeolithic of the Anatolian plateau in its South-west Asian context; insights from Pınarbaşı",
+    "publicacion": "Levant 45(2)",
+    "url": "https://www.researchgate.net/publication/272254077",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "pickarski-litt-2017",
+    "autores": "N. Pickarski, T. Litt",
+    "anio": 2017,
+    "titulo": "Historia de la vegetación del lago Van en el Pleistoceno (título por confirmar)",
+    "publicacion": "Climate of the Past 13, 689-710",
+    "url": "https://cp.copernicus.org/articles/13/689/2017/",
+    "comprobado": "resumen",
+    "citaPorConfirmar": true
   }
 ]

@@ -11,11 +11,14 @@ const PERGAMINO = '#d9c49a';
 /** Dibuja lo explorado: un minimapa que gira con la cámara y el mapa grande, que se mueve y amplía. */
 export class MapaUI {
   marca: TipoMarca = 'campamento';
+  /** Si está puesto, el siguiente toque elige un sitio en vez de dejar una marca. */
+  elegir: ((d: { x: number; z: number; nombre: string; pueblo?: string }) => void) | null = null;
   private terreno = lienzoDe(N);
   private niebla = lienzoDe(LADO_MAPA);
   private listo = lienzoDe(N);
   private pedidas = new Set<number>();
   private version = -1;
+  private hecho = -1e4;
   private sucio = true;
   private vista = { x: 0, z: 0, escala: 0.2 };
   private dedos = new Map<number, { x: number; y: number }>();
@@ -56,7 +59,7 @@ export class MapaUI {
   }
 
   private ampliar(k: number): void {
-    this.vista.escala = limitar(this.vista.escala * k, 0.06, 1.2);
+    this.vista.escala = limitar(this.vista.escala * k, 0.028, 1.2);
   }
 
   /** Quien se maneja o, desde fuera, el sitio al que se mira. */
@@ -83,9 +86,10 @@ export class MapaUI {
     }
   }
 
-  abrir(): void {
-    const e = this.punto;
-    this.vista = { x: e.x, z: e.z, escala: Math.max(0.24, this.grande.clientHeight / 950) };
+  /** `lejos`: abarca media jornada de camino, para elegir adónde ir. */
+  abrir(lejos = false): void {
+    const e = lejos ? this.juego.tribu.campamento : this.punto;
+    this.vista = { x: e.x, z: e.z, escala: lejos ? this.grande.clientHeight / 4200 : Math.max(0.24, this.grande.clientHeight / 950) };
     this.pintar();
   }
 
@@ -93,17 +97,39 @@ export class MapaUI {
     const r = this.grande.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
     const ms = this.juego.mapa.marcas;
+    if (this.elegir) {
+      const x = this.vista.x + (px - r.width / 2) / this.vista.escala, z = this.vista.z + (py - r.height / 2) / this.vista.escala;
+      const m = this.juego.epoca.mundo.lado / 2 - 60;
+      const q = this.conocidos().map((k) => ({ ...k, d: Math.hypot(k.x - x, k.z - z) * this.vista.escala })).filter((k) => k.d < 26).sort((a, b) => a.d - b.d)[0];
+      const elige = this.elegir;
+      if (Math.max(Math.abs(x), Math.abs(z)) > m && !q) return;
+      elige(q ? { x: q.x, z: q.z, nombre: q.nombre, pueblo: q.pueblo } : { x, z, nombre: this.juego.mapa.visto(x, z) ? this.juego.epoca.biomas.find((b) => b.id === this.juego.gen.biomaDominante(x, z))!.nombre : 'Tierra desconocida' });
+      return;
+    }
     const cerca = ms.findIndex((m) => Math.hypot((m.x - this.vista.x) * this.vista.escala + r.width / 2 - px, (m.z - this.vista.z) * this.vista.escala + r.height / 2 - py) < 24);
     if (cerca >= 0) ms.splice(cerca, 1);
     else if (ms.length < 60) ms.push({ x: Math.round(this.vista.x + (px - r.width / 2) / this.vista.escala), z: Math.round(this.vista.z + (py - r.height / 2) / this.vista.escala), tipo: this.marca });
     this.pintar();
   }
 
+  /** Lugares y tribus que ya tienen nombre, y rumores que no. */
+  private conocidos(): { x: number; z: number; nombre: string; pueblo?: string; color?: string; rumor?: boolean }[] {
+    const j = this.juego, { sociedad } = j;
+    if (!j.sociedad) return [];
+    return [
+      ...j.epoca.mundo.hitos.filter((h) => j.taller.saber.vistos.includes(`hito:${h.id}`)).map((h) => ({ nombre: h.nombre, x: (j.gen.colocados.find((g) => g.hito === h.id) ?? h).x, z: (j.gen.colocados.find((g) => g.hito === h.id) ?? h).z })),
+      ...j.epoca.vecinos.pueblos.filter((p) => sociedad.conoce(p.id)).map((p) => ({ ...sociedad.sitio(p.id), nombre: p.nombre, pueblo: p.id, color: p.color })),
+      ...sociedad.rumores().slice(0, 7).map((q) => ({ x: q.x, z: q.z, nombre: q.pueblo ? 'Unos desconocidos' : 'Un sitio del que se habla', pueblo: q.pueblo, rumor: true })),
+    ];
+  }
+
   /** Pide las baldosas exploradas y vuelve a componer si hay novedades. */
   private componer(): void {
     const mapa = this.juego.mapa;
     const lado = this.juego.epoca.mundo.lado;
-    if (mapa.version !== this.version) {
+    // Con gente explorando hay novedades sin parar: con repintar cada segundo basta.
+    if (mapa.version !== this.version && performance.now() - this.hecho > 1000) {
+      this.hecho = performance.now();
       this.version = mapa.version;
       this.sucio = true;
       const c = this.niebla.getContext('2d')!;
@@ -123,9 +149,7 @@ export class MapaUI {
     this.sucio = false;
     const c = this.listo.getContext('2d')!;
     c.globalCompositeOperation = 'copy';
-    c.filter = 'blur(2px)';
     c.drawImage(this.niebla, 0, 0, N, N);
-    c.filter = 'none';
     c.globalCompositeOperation = 'source-in';
     c.drawImage(this.terreno, 0, 0);
   }
@@ -288,6 +312,38 @@ export class MapaUI {
       c.fillStyle = '#3a2417';
       c.strokeText(q.nombre, X(s.x), Z(s.z));
       c.fillText(q.nombre, X(s.x), Z(s.z));
+    }
+    if (document.body.classList.contains('sin-guia')) for (const q of this.conocidos()) {
+      if (!q.rumor && !q.color) continue;
+      const px = X(q.x), pz = Z(q.z);
+      c.beginPath();
+      c.arc(px, pz, q.rumor ? 11 : 13, 0, 7);
+      c.fillStyle = q.color ?? '#7a5b3ab0';
+      c.strokeStyle = '#2b1f18';
+      c.lineWidth = 2;
+      c.fill();
+      c.stroke();
+      c.fillStyle = q.rumor ? '#f1e2c0' : '#2b1f18';
+      c.font = '700 15px system-ui';
+      c.fillText(q.rumor ? '?' : '▲', px, pz + 5);
+      if (q.rumor) continue;
+      c.font = '600 14px Georgia, serif';
+      c.strokeStyle = '#f1e2c0';
+      c.lineWidth = 3.5;
+      c.fillStyle = '#3a2417';
+      c.strokeText(q.nombre, px, pz + 29);
+      c.fillText(q.nombre, px, pz + 29);
+    }
+    for (const s of this.juego.sociedad.g.salidas) {
+      const d = this.juego.sociedad.donde(s);
+      c.beginPath();
+      c.moveTo(X(d.x), Z(d.z));
+      for (const [a, b] of s.ruta.slice(s.tramo + 1)) c.lineTo(X(a), Z(b));
+      c.setLineDash([6, 6]);
+      c.strokeStyle = '#8c2f1f';
+      c.lineWidth = 2.5;
+      c.stroke();
+      c.setLineDash([]);
     }
     for (const m of [{ ...this.juego.tribu.campamento, tipo: 'campamento' as TipoMarca }, ...this.juego.mapa.marcas]) this.simbolo(c, m.tipo, X(m.x), Z(m.z), 14);
     this.gente(c, (a, b) => [X(a), Z(b)], 5);

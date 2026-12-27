@@ -1,4 +1,4 @@
-import type { Epoca } from '../datos/tipos';
+import { BIOMAS, type Epoca } from '../datos/tipos';
 import type { Generador } from './generador';
 import { Ruido } from '../nucleo/ruido';
 import { suave } from '../nucleo/mates';
@@ -68,7 +68,7 @@ export interface DatosParcela {
 }
 
 const LADO = N + 1;
-export const VERTICES = LADO * LADO + 4 * LADO;
+export const VERTICES = LADO * LADO + 8 * LADO;
 
 let indices: Uint16Array | null = null;
 /** Índices comunes a todas las parcelas, con faldones que tapan cualquier rendija. */
@@ -84,16 +84,11 @@ export function indicesParcela(): Uint16Array {
     else l.push(a, c, b, b, c, d);
   }
   const base = LADO * LADO;
-  const borde = [
-    (i: number) => i, // norte
-    (i: number) => N * LADO + i, // sur
-    (i: number) => i * LADO, // oeste
-    (i: number) => i * LADO + N, // este
-  ];
+  // Cuatro lados (norte, sur, oeste, este), cada uno con su fila de arriba y su fila de abajo.
   for (let s = 0; s < 4; s++) for (let i = 0; i < N; i++) {
-    const a = borde[s](i);
-    const b = borde[s](i + 1);
-    const c = base + s * LADO + i;
+    const a = base + s * LADO + i;
+    const b = a + 1;
+    const c = a + 4 * LADO;
     const d = c + 1;
     if (s === 0 || s === 3) l.push(a, b, c, b, d, c);
     else l.push(a, c, b, b, c, d);
@@ -108,19 +103,23 @@ const hex = (c: string): [number, number, number] => [
 
 export class ConstructorParcelas {
   private tonos: [number[], number[]][];
-  private roca; private rocaOscura; private orilla; private nieve; private volcan;
+  private roca; private rocaOscura; private orilla; private nieve; private volcan; private arena; private sal;
   private hitoVolcan;
+  private salares: { x: number; z: number; radio: number }[];
   private ruido: Ruido;
-  private w = new Float32Array(6);
+  private w = new Float32Array(BIOMAS.length);
 
   constructor(private gen: Generador, epoca: Epoca) {
-    this.tonos = epoca.biomas.map((b) => [hex(b.suelo[0]), hex(b.suelo[1])]);
+    this.tonos = BIOMAS.map((id) => epoca.biomas.find((b) => b.id === id)!).map((b) => [hex(b.suelo[0]), hex(b.suelo[1])]);
     const c = epoca.mundo.colores;
     this.roca = hex(c.roca);
     this.rocaOscura = hex(c.rocaOscura);
     this.orilla = hex(c.orilla);
     this.nieve = hex(c.nieve);
     this.volcan = hex(c.volcan);
+    this.arena = hex(c.arena);
+    this.sal = hex(c.sal);
+    this.salares = epoca.mundo.lagos.filter((l) => l.seco);
     const v = epoca.mundo.hitos.find((h) => h.tipo === 'volcan');
     this.hitoVolcan = v && 'radio' in v ? v : null;
     this.ruido = new Ruido(gen.semilla ^ 0xc0104);
@@ -173,11 +172,11 @@ export class ConstructorParcelas {
     }
     const hondo = paso * 1.5 + 2;
     const base = LADO * LADO;
-    for (let s = 0; s < 4; s++) for (let i = 0; i < LADO; i++) {
+    for (let q = 0; q < 2; q++) for (let s = 0; s < 4; s++) for (let i = 0; i < LADO; i++) {
       const o = s === 0 ? i : s === 1 ? N * LADO + i : s === 2 ? i * LADO : i * LADO + N;
-      const v = base + s * LADO + i;
+      const v = base + (q * 4 + s) * LADO + i;
       posiciones[v * 3] = posiciones[o * 3];
-      posiciones[v * 3 + 1] = posiciones[o * 3 + 1] - hondo;
+      posiciones[v * 3 + 1] = posiciones[o * 3 + 1] - hondo * q;
       posiciones[v * 3 + 2] = posiciones[o * 3 + 2];
       fundido[v] = fundido[o];
       for (let k = 0; k < 3; k++) colores[v * 4 + k] = colores[o * 4 + k];
@@ -192,7 +191,8 @@ export class ConstructorParcelas {
     let r = 0;
     let g = 0;
     let b = 0;
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < this.tonos.length; k++) {
+      if (!w[k]) continue;
       const [a, c] = this.tonos[k];
       r += w[k] * (a[0] + (c[0] - a[0]) * m);
       g += w[k] * (a[1] + (c[1] - a[1]) * m);
@@ -211,11 +211,17 @@ export class ConstructorParcelas {
     const kr = suave(0.55, 0.95, pend + (m - 0.5) * 0.25);
     if (kr > 0) hacia(deVolcan ? this.rocaOscura : this.roca, kr * (deVolcan ? 0.45 : 0.92));
     hacia(this.rocaOscura, kr * 0.35 * suave(120, 260, h));
-    const nieve = suave(-25, 35, h - gen.def.cotaNieve + (m - 0.5) * 90) * (1 - suave(0.95, 1.5, pend));
+    for (const q of this.salares) {
+      const d = Math.hypot(x - q.x, z - q.z) / q.radio;
+      if (d < 1.2) hacia(this.sal, 1 - suave(0.72, 1.02, d + (m - 0.5) * 0.2));
+    }
+    // En la meseta fría la nieve se queda mucho más abajo, a manchas.
+    const cota = gen.def.cotaNieve - 105 * w[9];
+    const nieve = suave(-25, 35, h - cota + (m - 0.5) * 90) * (1 - suave(0.95, 1.5, pend));
     hacia(this.nieve, nieve);
     const nivelAgua = gen.nivelCargado();
     const seco = h - nivelAgua;
-    if (nivelAgua > 0 || seco < 1.5) hacia(this.orilla, 0.75 * (1 - suave(0.25, 1.3, seco)));
+    if (nivelAgua > 0 || seco < (w[7] > 0.3 ? 3.5 : 1.5)) hacia(w[6] + w[7] > 0.3 && nivelAgua < 20 ? this.arena : this.orilla, 0.75 * (1 - suave(0.25, w[7] > 0.3 && nivelAgua === 0 ? 3.4 : 1.3, seco)));
     const v = 0.98 + 0.04 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1);
     out[o] = Math.max(0, Math.min(255, r * v));
     out[o + 1] = Math.max(0, Math.min(255, g * v));

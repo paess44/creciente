@@ -9,6 +9,7 @@ const DIBUJOS: Record<FormaObjeto, string> = {
   tronco: '<path stroke="A" stroke-width="8" d="M7 17L17 7"/><circle cx="17.5" cy="6.5" r="3.6" fill="#e2c795"/><circle cx="17.5" cy="6.5" r="1.4" fill="A"/>',
   haz: '<path stroke="A" stroke-width="2" d="M12 21C11 13 7 7 5 4M12 21c0-9 0-13 0-18M12 21c1-8 5-14 7-17M12 21c-1-6-6-9-8-10M12 21c1-6 6-9 8-10"/><path stroke="#0005" stroke-width="2.4" d="M9.5 16h5"/>',
   fruto: '<g fill="A"><ellipse cx="8.5" cy="14" rx="4" ry="5"/><ellipse cx="15.5" cy="14.5" rx="4" ry="5"/><ellipse cx="12" cy="8" rx="4" ry="5"/></g><path fill="#fff4" d="M10.5 5.5l2-1 .5 3z"/>',
+  concha: '<path fill="A" d="M12 20C5 18 2 12 4 7c2-3 5-4 8-4s6 1 8 4c2 5-1 11-8 13z"/><path stroke="#0004" stroke-width="1.400" d="M12 19V5M11 19L6.500 7M13 19l4.500-12"/>',
   lasca: '<path fill="A" d="M13 2l5 9-4 11-7-7z"/><path fill="#fff4" d="M13 2l1 10-7 3z"/>',
   cordel: '<g stroke="A" stroke-width="2.4"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="4.4"/><path d="M18 17l3 4"/></g>',
   cuchillo: '<path stroke="B" stroke-width="4" d="M4 20l6-6"/><path stroke="C" stroke-width="5.5" stroke-linecap="butt" d="M9.4 14.6l2-2"/><path fill="A" d="M10 12L20 3c1 5-2 10-7 12z"/>',
@@ -105,6 +106,7 @@ export const trazo = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"
 /** Retrato sencillo de un animal con sus colores y sus cuernos. */
 export function iconoAnimal(d: AnimalDef): string {
   const f = d.forma;
+  if (f.ave) return `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true"><path stroke="${claro(f.colorCuerno)}" stroke-width="2" d="M9 17l-1 6M13 17l1 6M14 13C19 11 14 6 17 3"/><ellipse cx="10.500" cy="14" rx="7" ry="4.500" fill="${claro(f.lomo)}"/><ellipse cx="4" cy="13" rx="2.500" ry="2" fill="#fff6e8"/><circle cx="17.500" cy="3.500" r="2.200" fill="${claro(f.colorCuerno)}"/><path fill="#c98a4a" d="M19 2.800l4 1.200-4 1z"/></svg>`;
   const larga = f.orejas > 2;
   const cuernos = {
     ninguno: '', lira: '<path stroke="K" stroke-width="1.800" d="M9.500 7C8 5 9 3 8.500 1M14.500 7c1.500-2 .5-4 1-6"/>',
@@ -112,6 +114,9 @@ export function iconoAnimal(d: AnimalDef): string {
     caracol: '<path stroke="K" stroke-width="2.600" d="M8.500 7C4 4 1.500 8 3 11s4 1 3.500-1M15.500 7C20 4 22.500 8 21 11s-4 1-3.500-1"/>',
     toro: '<path stroke="K" stroke-width="2.400" d="M8.500 7C4 8 2 5 3 1.500M15.500 7C20 8 22 5 21 1.500"/>',
     colmillos: '',
+    recto: '<path stroke="K" stroke-width="1.800" d="M10 7L7 0M14 7l3-7"/>',
+    astas: '<path stroke="K" stroke-width="1.700" d="M9.500 7L6 3V0M7 4L3 4M14.500 7L18 3V0M17 4l4 0"/>',
+    palas: '<path stroke="K" stroke-width="1.800" d="M9.500 7L7 4M14.500 7L17 4"/><path fill="K" d="M8 5L2 4l1-4 3 2 1-2zM16 5l6-1-1-4-3 2-1-2z"/>',
   }[f.cuernos];
   const orejas = larga ? '<ellipse cx="9" cy="5" rx="1.700" ry="5"/><ellipse cx="15" cy="5" rx="1.700" ry="5"/>' : d.caracter === 'caza' || f.cola === 'pincel' ? '<path d="M6 9l0-6 5 4zM18 9l0-6-5 4z"/>' : '<ellipse cx="5" cy="10" rx="3" ry="1.700"/><ellipse cx="19" cy="10" rx="3" ry="1.700"/>';
   return `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true"><g fill="${claro(f.lomo)}">${orejas}<ellipse cx="12" cy="12.500" rx="6.500" ry="7"/></g><ellipse cx="12" cy="17.500" rx="4" ry="4.300" fill="${claro(f.vientre)}"/>${f.cuernos === 'colmillos' ? '<path stroke="#fff3d8" stroke-width="1.800" d="M8 19l-1-3M16 19l1-3"/>' : ''}<ellipse cx="12" cy="16.500" rx="1.800" ry="1.200" fill="#221a16"/><circle cx="9" cy="11.500" r="1.200" fill="#221a16"/><circle cx="15" cy="11.500" r="1.200" fill="#221a16"/>${cuernos.replaceAll('"K"', `"${claro(f.colorCuerno)}"`)}</svg>`;

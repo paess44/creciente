@@ -14,8 +14,8 @@ export function validarEpoca(e: Epoca): string[] {
   }
 
   const grupos: [string, Ficha[]][] = [
-    ['bioma', e.biomas], ['flora', e.flora], ['roca', e.rocas], ['suelto', e.sueltos],
-    ['material', e.materiales], ['objeto', e.objetos], ['técnica', e.tecnicas], ['animal', e.animales], ['pez', e.peces],
+    ['bioma', e.biomas], ['flora', e.flora], ['roca', e.rocas], ['suelto', e.sueltos], ['de las afueras', e.lejanas],
+    ['material', e.materiales], ['objeto', e.objetos], ['técnica', e.tecnicas], ['animal', e.animales], ['pez', e.peces], ['tribu', e.vecinos.pueblos],
   ];
   for (const [tipo, fichas] of grupos) {
     const ids = new Set<string>();
@@ -36,9 +36,9 @@ export function validarEpoca(e: Epoca): string[] {
   for (const b of BIOMAS) if (!e.biomas.some((x) => x.id === b)) errores.push(`falta el bioma ${b}`);
   const materiales = new Set(e.materiales.map((m) => m.id));
   const hitos = new Set(e.mundo.hitos.map((h) => h.id));
-  const elementos = new Set([...e.flora, ...e.rocas, ...e.sueltos].map((x) => x.id));
+  const elementos = new Set([...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas].map((x) => x.id));
   for (const r of e.rocas) if (!materiales.has(r.material)) errores.push(`roca ${r.id}: material desconocido ${r.material}`);
-  for (const x of [...e.flora, ...e.rocas, ...e.sueltos]) {
+  for (const x of [...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas]) {
     if (x.cercaDe && !hitos.has(x.cercaDe.hito)) errores.push(`${x.id}: hito desconocido ${x.cercaDe.hito}`);
   }
   for (const h of e.mundo.hitos) {
@@ -56,7 +56,7 @@ export function validarEpoca(e: Epoca): string[] {
     }
   }
   const objetos = new Map(e.objetos.map((o) => [o.id, o]));
-  for (const x of [...e.flora, ...e.rocas, ...e.sueltos]) for (const a of x.aprovechar ?? []) for (const d of a.da) {
+  for (const x of [...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas]) for (const a of x.aprovechar ?? []) for (const d of a.da) {
     const o = objetos.get(d.objeto);
     if (!o) errores.push(`${x.id}: da un objeto desconocido ${d.objeto}`);
     else if (!o.piezas[0].materiales.includes(d.material)) errores.push(`${x.id}: ${d.objeto} no puede ser de ${d.material}`);
@@ -73,6 +73,14 @@ export function validarEpoca(e: Epoca): string[] {
     for (const d of p.da) if (!objetos.get(d.objeto)?.piezas[0].materiales.includes(d.material)) errores.push(`pez ${p.id}: ${d.objeto} no puede ser de ${d.material}`);
   }
   for (const o of e.objetos) if (!o.sirve && !o.futura) errores.push(`objeto ${o.id}: no dice para qué sirve`);
+  const v = e.vecinos;
+  const da = (q: string, d: { objeto: string; material: string }) => { if (!objetos.get(d.objeto)?.piezas[0].materiales.includes(d.material)) errores.push(`${q}: ${d.objeto} no puede ser de ${d.material}`); };
+  for (const p of v.pueblos) {
+    for (const d of p.sobra) da(`tribu ${p.id}`, d);
+    for (const id of p.falta) if (!objetos.has(id)) errores.push(`tribu ${p.id}: objeto desconocido ${id}`);
+  }
+  for (const b of BIOMAS) if (v.hallazgos[b]) da(`hallazgo de ${b}`, v.hallazgos[b]); else errores.push(`falta el hallazgo de ${b}`);
+  for (const h of e.mundo.hitos) if (!v.rumores[h.id]) errores.push(`falta el rumor de ${h.id}`);
   const edades = new Set(e.info.edades.map((x) => x.id));
   for (const t of e.tecnicas) {
     if (!edades.has(t.edad)) errores.push(`técnica ${t.id}: edad desconocida ${t.edad}`);

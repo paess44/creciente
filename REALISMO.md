@@ -46,7 +46,8 @@ Dos hallazgos útiles para más adelante (`friesem-2019`):
 | Licencia | Realidad | En el juego |
 |---|---|---|
 | Distancias comprimidas | La obsidiana de East Chia Sabz venía de Nemrut Dağ, a casi 750 km | Obsidiana y malaquita, a menos de 3 km |
-| Paisajes juntos | Éufrates, Zagros y sureste de Anatolia están a cientos de kilómetros | Conviven en 4 × 4 km |
+| Paisajes juntos | Éufrates, Zagros y sureste de Anatolia están a cientos de kilómetros | Conviven en 12 × 12 km, junto con costa, desierto, cedros y meseta |
+| Cuatro climas a dos horas de camino | Entre la costa, el desierto del este y la meseta de Anatolia hay cientos de kilómetros | Se llega andando, para que explorar tenga premio |
 | Más roble y bosque más denso | Hacia el 10.000 a. C. dominaban pistacho y almendro, con muy poco roble (`chogha-golan-2015`, `gusir-2021`); en el Dryas Reciente el robledal estaba más abierto (`rossner-2018`) | Bosque de roble y pistacho ya formado, como pedía el encargo |
 | Tiempo acelerado | La domesticación llevó siglos o milenios | Día de 20 minutos, año de 12 días |
 | Agujas de caliza y pistacho gigante | Roca y especie reales; forma y tamaño exagerados | Sirven para orientarse |
@@ -226,6 +227,42 @@ La fragilidad de las piedras, la dureza del basalto, la resistencia de cada made
 | Técnica | Sedal con anzuelo | Demostrado | `pedergnana-2021` | Los anzuelos salieron junto a piedras con surco y restos de fibra. |
 | Técnica | Cesto grande | Hipótesis | `solazzo-2016` | Hay cestería del Neolítico precerámico. Un cesto fijo de este tamaño y tan antiguo es una deducción: las fibras casi nunca se conservan. |
 | Técnica | Hoyo con tapa | Hipótesis | `kuijt-finlayson-2009` | Hay hoyos que suelen llamarse silos, pero no está claro para qué servían. Los primeros graneros seguros son de hacia 9300 a. C., en Dhra'. |
+| Bioma | Desierto | Probable | `martin-2016`, `edwards-2024` | Las cuencas secas del este tenían agua a ratos y se cazaba allí. Las dunas grandes son una licencia para que el paisaje se distinga. |
+| Bioma | Costa | Probable | `bar-oz-dayan-2005`, `cheddadi-khater-2016` | Monte bajo y encinar cerca del mar. En la realidad la costa queda a cientos de kilómetros del Éufrates: aquí está comprimida. |
+| Bioma | Bosque de cedros | Probable | `hajar-2010`, `cheddadi-khater-2016` | Había cedros, pero en el Dryas Reciente el bosque estaba más abierto que aquí. |
+| Bioma | Meseta fría | Probable | `pickarski-litt-2017`, `baird-2013` | Estepa seca y fría con enebros dispersos y un gran lago, inspirada en el lago Van. |
+| Animal | Onagro | Demostrado | `edwards-2024`, `martin-2016` | Aparece como équido en Ayn Qasiyya. |
+| Animal | Órix | Demostrado | `edwards-2024` | Pocos huesos en Ayn Qasiyya: era una presa rara. |
+| Animal | Avestruz | Demostrado | `edwards-2024` |  |
+| Animal | Gamo persa | Demostrado | `bar-oz-dayan-2005` | La segunda presa tras la gacela, y cada vez más escasa. |
+| Animal | Ciervo | Demostrado | `emra-2022` |  |
+| Animal | Oso pardo | Probable | `emra-2022` | Un solo hueso en Körtik Tepe: estaba, pero apenas se cazaba. |
+| Material | Madera de cedro | Probable | `hajar-2010` |  |
+| Material | Madera de pino | Probable | `cheddadi-khater-2016` |  |
+| Material | Madera de enebro | Demostrado | `baird-2013` | Se quemaba enebro en Pınarbaşı. |
+| Material | Dátil | Hipótesis | **Pendiente** | No he encontrado dátiles comprobados antes de unos 5000 a. C. |
+| Material | Concha | Demostrado | `bar-yosef-mayer-dentalium-2008`, `maher-2012` |  |
+| Objeto | Dátiles | Hipótesis | **Pendiente** | La palmera silvestre existía; que se comiera su fruto tan pronto está sin comprobar. |
+| Objeto | Conchas | Demostrado | `bar-yosef-mayer-dentalium-2008`, `maher-2012` | Se han encontrado a más de 250 km del mar: pasaban de mano en mano. |
+| Objeto | Betún | Demostrado | `boeda-1996` |  |
+| Planta | Cedro | Probable | `hajar-2010`, `cheddadi-khater-2016` |  |
+| Planta | Pino | Probable | `cheddadi-khater-2016` | El pino está en el polen; la especie concreta sale de la vegetación actual. |
+| Planta | Enebro | Demostrado | `baird-2013`, `pickarski-litt-2017` |  |
+| Planta | Palmera datilera | Hipótesis | **Pendiente** | Que hubiera palmeras silvestres en los oasis es probable; no he encontrado restos comprobados de esta época. |
+| Planta | Lentisco | Hipótesis | `cheddadi-khater-2016` | Es típico del monte bajo actual; sin comprobar para esta fecha. |
+| Planta | Jara | Hipótesis | **Pendiente** | Vegetación actual, sin comprobar para esta fecha. |
+| Planta | Astrágalo espinoso | Hipótesis | **Pendiente** | Vegetación actual, sin comprobar para esta fecha. |
+| Planta | Rama caída de cedro | Probable | `hajar-2010`, `cheddadi-khater-2016` |  |
+| Planta | Rama caída de pino | Probable | `cheddadi-khater-2016` | El pino está en el polen; la especie concreta sale de la vegetación actual. |
+| Planta | Rama seca de enebro | Demostrado | `baird-2013`, `pickarski-litt-2017` |  |
+| Suelto | Obsidiana suelta | Demostrado | `obsidiana-chia-sabz` |  |
+| Suelto | Conchas de la playa | Demostrado | `bar-yosef-mayer-dentalium-2008` |  |
+| Suelto | Grumo de betún | Demostrado | `boeda-1996` |  |
+| Tribu | La gente del Encinar | Hipótesis | `gusir-2021`, `elwad-basalto-2021` | Grupo inventado. Vivir de pistachos y almendras sí consta; tapar las brasas es una deducción. |
+| Tribu | La gente de la Orilla | Hipótesis | `bar-yosef-mayer-dentalium-2008`, `zohar-2018` | Grupo inventado. Las conchas viajaban cientos de kilómetros; en Ohalo II se pescaba mucho, seguramente con redes o nasas. |
+| Tribu | La gente del Pozo | Hipótesis | `martin-2016`, `boeda-1996` | Grupo inventado. La caza de gacelas y équidos sí consta; el modo de rodearlas es una deducción. |
+| Tribu | La gente del Lago Alto | Hipótesis | `obsidiana-chia-sabz`, `belfer-cohen-1991` | Grupo inventado. La obsidiana de esa zona viajó muy lejos, y hay casas natufienses con base de piedra, pero en el Levante. |
+| Tribu | La gente de la Sombra | Hipótesis | `hajar-2010` | Grupo inventado. De ahumar en esta época y zona no he encontrado prueba directa. |
 
 ## Fuentes
 
@@ -287,3 +324,6 @@ Las de las etapas futuras están en `CRONOLOGIA.md`.
 | `kuijt-finlayson-2009` | I. Kuijt y B. Finlayson (2009). [Evidence for food storage and predomestication granaries 11,000 years ago in the Jordan Valley](https://pmc.ncbi.nlm.nih.gov/articles/PMC2700141/). *PNAS* | texto |
 | `pedergnana-2021` | A. Pedergnana et al. (2021). [Early line and hook fishing at the Epipaleolithic site of Jordan River Dureijat (Northern Israel)](https://pubmed.ncbi.nlm.nih.gov/34613991/). *PLoS ONE* | resumen |
 | `zohar-2018` | I. Zohar et al. (2018). [Opportunism or aquatic specialization? Evidence of freshwater fish exploitation at Ohalo II - A waterlogged Upper Paleolithic site](https://pmc.ncbi.nlm.nih.gov/articles/PMC6005578/). *PLoS ONE 13 (6)* | texto |
+| `martin-2016` | L. Martin, Y. H. Edwards, J. Roe, A. Garrard (2016). [Faunal turnover in the Azraq Basin, eastern Jordan 28,000 to 9000 cal yr BP, signalling climate change and human impact](https://www.cambridge.org/core/product/33EB41F2B1378D06CEA1C40390F01112). *Quaternary Research 86(2), 200-219* | resumen |
+| `maher-2012` | L. A. Maher et al. (2012). [Twenty Thousand-Year-Old Huts at a Hunter-Gatherer Settlement in Eastern Jordan](https://pmc.ncbi.nlm.nih.gov/articles/PMC3280235/). *PLOS ONE 7(2)* | texto |
+| `pickarski-litt-2017` | N. Pickarski, T. Litt (2017). [Historia de la vegetación del lago Van en el Pleistoceno (título por confirmar)](https://cp.copernicus.org/articles/13/689/2017/). *Climate of the Past 13, 689-710* | resumen |

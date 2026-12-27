@@ -26,6 +26,7 @@ export const empaquetar = (escala: number, giro01: number) => Math.round(escala 
 export const escalaDe = (w: number) => Math.floor(w) / 100;
 export const giroDe = (w: number) => (w - Math.floor(w)) * Math.PI * 2;
 
+const NB = BIOMAS.length;
 const GEO = 9; // rejilla de muestreo por celda
 
 export class Sembrador {
@@ -33,7 +34,7 @@ export class Sembrador {
   private porCapa: Record<Capa, number[]>;
   private densidades: Float32Array[];
   private volcanes = new Map<number, { x: number; z: number; r2: number }>();
-  private w = new Float32Array(6);
+  private w = new Float32Array(NB);
   private ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   private corros: Ruido;
 
@@ -62,14 +63,14 @@ export class Sembrador {
 
     // Biomas muestreados en una rejilla gruesa: cambian despacio.
     const q = lado / (GEO - 1);
-    const biomas = new Float32Array(GEO * GEO * 6);
+    const biomas = new Float32Array(GEO * GEO * NB);
     for (let j = 0; j < GEO; j++) for (let i = 0; i < GEO; i++) {
       const x = x0 + i * q;
       const z = z0 + j * q;
       const h = suelo.en(x, z);
       const p = Math.hypot(suelo.en(x + 3, z) - h, suelo.en(x, z + 3) - h) / 3;
       gen.biomas(x, z, h, p, w);
-      biomas.set(w, (j * GEO + i) * 6);
+      biomas.set(w, (j * GEO + i) * NB);
     }
 
     const porTipo = new Map<number, number[]>();
@@ -80,7 +81,7 @@ export class Sembrador {
       const z = z0 + (j + 0.08 + 0.84 * a2) * paso;
       const gi = Math.min(GEO - 1, Math.round((x - x0) / q));
       const gj = Math.min(GEO - 1, Math.round((z - z0) / q));
-      const o = (gj * GEO + gi) * 6;
+      const o = (gj * GEO + gi) * NB;
       let total = 0;
       for (let k = 0; k < lista.length; k++) {
         const e = lista[k];
@@ -88,7 +89,7 @@ export class Sembrador {
         let d = 0;
         if (!cerca || (x - cerca.x) ** 2 + (z - cerca.z) ** 2 < cerca.r2) {
           const ds = this.densidades[e];
-          for (let b = 0; b < 6; b++) d += ds[b] * biomas[o + b];
+          for (let b = 0; b < NB; b++) d += ds[b] * biomas[o + b];
           // Cada especie crece a corros, no repartida como una alfombra.
           if (d > 0) d *= Math.max(0, 1 + 1.5 * this.corros.en(x / 47 + e * 13.7, z / 47 - e * 7.1));
         }
@@ -151,4 +152,4 @@ export class Sembrador {
 }
 
 /** Orden estable compartido por la simulación, el trabajador y el render. Lo nuevo va al final: el orden decide los corros. */
-export const listaElementos = (e: Epoca): ElementoMundo[] => [...e.flora, ...e.rocas, ...e.sueltos];
+export const listaElementos = (e: Epoca): ElementoMundo[] => [...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas];

@@ -7,7 +7,7 @@ import type { Partida } from './guardado/partida';
 import { VERSION } from './guardado/partida';
 import { inventarioVacio } from './sim/datos/inventario';
 import type { Epoca, Objeto, TecnicaDef } from './sim/datos/tipos';
-import type { Lugar } from './sim/lugares';
+import { Lugares, type Lugar } from './sim/lugares';
 import { envejecer } from './sim/objetos/comida';
 import { cuerpoSano } from './sim/cuerpo';
 import { Consejero, guiaNueva, PRIMER_ALBA } from './sim/consejero';
@@ -27,6 +27,7 @@ import { limitar, mezclar, normalizarAngulo, suave } from './sim/nucleo/mates';
 import { Personaje, SIN_ORDENES, estadoInicial, type Ordenes } from './sim/personaje/personaje';
 import { Reloj, direccionSol } from './sim/tiempo';
 import type { Persona } from './sim/tribu/persona';
+import { Sociedad, sociedadNueva, type SucesoSociedad } from './sim/tribu/sociedad';
 import { Tribu, type SucesoTribu } from './sim/tribu/tribu';
 import { AguaRender } from './render/agua';
 import { CALIDADES } from './render/calidad';
@@ -36,6 +37,7 @@ import { FaunaRender } from './render/fauna';
 import type { Figura } from './render/figura';
 import { Gente } from './render/gente';
 import { Humo } from './render/humo';
+import { Pueblos } from './render/pueblos';
 import { PecesRender } from './render/peces';
 import { LugaresRender } from './render/lugares';
 import { Efectos, SueltosRender, Vitrina } from './render/objetos';
@@ -67,7 +69,10 @@ export class Juego {
   /** Desde fuera. */
   readonly alta: CamaraAlta;
   readonly tribu: Tribu;
+  /** Metas, ánimo, salidas lejanas y trato con otras tribus. */
+  readonly sociedad: Sociedad;
   alTribu: (s: SucesoTribu) => void = () => {};
+  alSociedad: (s: SucesoSociedad) => void = () => {};
   elegidas: Persona[] = [];
   siguiendo: Persona | null = null;
   /** 0 en pausa, 1 normal, 4 rápido. En pausa se puede mirar y encargar. */
@@ -103,6 +108,7 @@ export class Juego {
   private cielo: Cielo;
   private nubes = new Nubes();
   private gente: Gente;
+  private pueblos: Pueblos;
   private acumGente = 0;
   /** De 0 (dentro de alguien) a 1 (fuera). */
   private fuera = 1;
@@ -183,21 +189,34 @@ export class Juego {
     const fuego = lugares.filter((l) => l.tipo === 'hoguera').pop();
     const centro = this.vida.refugio ?? fuego ?? i;
     const plantas: [number, number][] = [];
-    if (!partida?.tribu) {
-      // Para plantar el campamento hay que saber dónde hay troncos, y los trabajadores aún no han llegado.
+    /** Para plantar el campamento hay que saber dónde hay troncos, y los trabajadores aún no han llegado. */
+    const prepara = (x: number, z: number) => {
       const s = new Sembrador(this.gen, this.suelo, this.epoca), L = CAPAS.alta.lado;
+      plantas.length = 0;
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-        const q = s.generar('alta', Math.floor(centro.x / L) + a, Math.floor(centro.z / L) + b);
+        const q = s.generar('alta', Math.floor(x / L) + a, Math.floor(z / L) + b);
         this.solido.poner(q);
         for (let k = 0; k < q.datos.length; k += 4) plantas.push([q.datos[k], q.datos[k + 2]]);
       }
-    }
+    };
+    if (!partida?.tribu) prepara(centro.x, centro.z);
     this.tribu = new Tribu({
       epoca: this.epoca, entorno: this.solido, reloj: this.reloj, lugares: this.vida.lugares, recursos: this.recursos, catalogo: this.catalogo,
       limite: this.limite, animales: () => this.vida.fauna.vivos, azar: Math.random,
       libre: (x, z, r) => !plantas.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < r * r),
     }, { yo: { e: this.personaje.e, inv, cuerpo: this.vida.cuerpo.e }, guardada: partida?.tribu, centro });
     this.tribu.alSuceso = (s) => this.alTribu(s);
+    const social = partida?.sociedad ?? sociedadNueva(this.reloj.dias);
+    for (const s of social.salidas) s.carga = s.carga.filter(conocido);
+    this.sociedad = new Sociedad({
+      epoca: this.epoca, gen: this.gen, reloj: this.reloj, tribu: this.tribu, mapa: this.mapa, catalogo: this.catalogo, suelo: (x, z) => this.suelo.en(x, z),
+      vistos: () => this.taller.saber.vistos.filter((v) => v.startsWith('hito:')).map((v) => v.slice(5)), descubre: (x, z) => this.llegaA(x, z, 150),
+      foco: () => this.centro, prepara, limite: this.limite, azar: Math.random,
+    }, social);
+    // Los alrededores de casa los conoce todo el mundo.
+    if (!partida) this.mapa.ver(this.tribu.campamento.x, this.tribu.campamento.z, 520);
+    this.sociedad.alSuceso = (s) => this.alSociedad(s);
+    this.pueblos = new Pueblos(this.epoca, this.sociedad, this.solido, (x, z) => this.suelo.en(x, z), this.limite);
     this.gente = new Gente(this.tribu.personas, this.vitrina);
     this.vida.gente = () => this.tribu.intrusos();
     this.vida.alHerirGente = (a, q) => {
@@ -227,7 +246,7 @@ export class Juego {
     this.cielo = new Cielo(this.escena, this.epoca.info.tiempo.latitud);
     this.mancha = new Mesh(new CircleGeometry(0.42, 14), new MeshBasicMaterial({ color: '#1a1408', transparent: true, opacity: 0.34, depthWrite: false }));
     this.mancha.renderOrder = 1;
-    this.escena.add(this.terreno.grupo, this.agua.grupo, this.vegetacion.grupo, this.nubes.malla, this.gente.grupo, this.mancha, this.sueltosR.malla, this.efectos.grupo, this.faunaR.grupo, this.lugaresR.grupo, this.pecesR.grupo, this.humo.grupo);
+    this.escena.add(this.terreno.grupo, this.agua.grupo, this.vegetacion.grupo, this.nubes.malla, this.gente.grupo, this.pueblos.grupo, this.mancha, this.sueltosR.malla, this.efectos.grupo, this.faunaR.grupo, this.lugaresR.grupo, this.pecesR.grupo, this.humo.grupo);
     this.cuadrilla.encargar({ tipo: 'agua' }, (e) => {
       if (e.tipo === 'agua') this.agua.poner(e.laminas);
       this.hayAgua = true;
@@ -292,6 +311,7 @@ export class Juego {
   entrar(p: Persona): void {
     if (this.dentro === p) return;
     if (this.dentro) this.salir();
+    this.sociedad.soltar(p);
     const brazos = this.tribu.entrar(p);
     this.personaje.e = p.e;
     this.mochila.inv = p.inv;
@@ -463,7 +483,8 @@ export class Juego {
     const fuera = envejecer(inv.carga, dias, 1, this.catalogo);
     for (const o of fuera) this.mochila.sacar(claveDe(o), 0);
     for (const p of this.tribu.personas) if (p.inv !== inv) envejecer(p.inv.carga, dias, 1, this.catalogo);
-    for (const l of this.vida.lugares.lista) if (l.guarda) fuera.push(...envejecer(l.guarda, dias, LUGARES[l.tipo].guarda!.ritmo, this.catalogo));
+    const ahumada = this.sociedad.sabe('conserva') ? 0.45 : 1;
+    for (const l of this.vida.lugares.lista) if (l.guarda) fuera.push(...envejecer(l.guarda, dias, LUGARES[l.tipo].guarda!.ritmo * ahumada, this.catalogo));
     for (let i = this.faena.sueltos.length - 1; i >= 0; i--) if (envejecer([this.faena.sueltos[i].o], dias, 1.3, this.catalogo).length) this.faena.sueltos.splice(i, 1);
     if (fuera.length) this.alSuceso({ tipo: 'pasada', objetos: fuera });
   }
@@ -495,7 +516,7 @@ export class Juego {
     const otra = this.tribu.personas[this.turnoMira++ % this.tribu.personas.length];
     if (otra !== this.dentro) {
       this.mapa.ver(otra.e.x, otra.e.z, 130 + limitar(otra.e.y, 0, 300));
-      const h = this.llegaA(otra.e.x, otra.e.z);
+      const h = otra.viaje ? undefined : this.llegaA(otra.e.x, otra.e.z);
       if (h) this.alSuceso({ tipo: 'aviso', texto: `${otra.def.nombre} ha encontrado un lugar: ${h}.` });
     }
     if (!this.dentro) return;
@@ -510,12 +531,13 @@ export class Juego {
     if (apuntes.length) this.alSuceso({ tipo: 'apunta', nombre: apuntes[0] + (apuntes.length > 1 ? ` y ${apuntes.length - 1} más` : '') });
     const h = this.llegaA(e.x, e.z);
     if (h) this.alSuceso({ tipo: 'aviso', texto: `Has llegado a ${h}.` });
+    if (!this.guiada) { this.sociedad.saludar(e.x, e.z); this.sociedad.pisa(e.x, e.z); }
   }
   /** Nombre del lugar que se acaba de descubrir, si es nuevo. */
-  private llegaA(x: number, z: number): string | undefined {
+  private llegaA(x: number, z: number, margen = 45): string | undefined {
     return this.epoca.mundo.hitos.find((h) => {
       const c = this.gen.colocados.find((q) => q.hito === h.id) ?? h;
-      return Math.hypot(c.x - x, c.z - z) < ('radio' in h ? h.radio : 45) && this.taller.visto(`hito:${h.id}`);
+      return Math.hypot(c.x - x, c.z - z) < Math.max(margen, 'radio' in h ? h.radio : 45) && this.taller.visto(`hito:${h.id}`);
     })?.nombre;
   }
 
@@ -572,6 +594,7 @@ export class Juego {
         if (this.acumGente >= PASO_GENTE - 1e-6) {
           this.acumGente = Math.max(0, this.acumGente - PASO_GENTE);
           this.tribu.paso(PASO_GENTE);
+          if (!this.guiada) this.sociedad.paso(PASO_GENTE);
         }
         if (this.obra && !this.faena.ocupado) {
           this.obra = null;
@@ -653,7 +676,7 @@ export class Juego {
       this.ultimaRevision = performance.now();
       this.terreno.actualizar(x, z);
       const c = this.tribu.campamento;
-      this.vegetacion.actualizar(x, z, [{ x: c.x, z: c.z, r: 112 }, ...this.tribu.personas.filter((p) => Math.hypot(p.e.x - c.x, p.e.z - c.z) > 75).map((p) => ({ x: p.e.x, z: p.e.z, r: 40 }))]);
+      this.vegetacion.actualizar(x, z, [{ x: c.x, z: c.z, r: 112 }, ...this.tribu.personas.filter((p) => !p.viaje && Math.hypot(p.e.x - c.x, p.e.z - c.z) > 75).map((p) => ({ x: p.e.x, z: p.e.z, r: 40 }))]);
       if (!this.listo) this.medirCarga(x, z);
     }
 
@@ -665,10 +688,14 @@ export class Juego {
     this.gente.actualizar(dentro, this.entreGente, this.lente, pasa);
     this.gente.marcar(dentro ? [] : this.elegidas, this.entreGente, performance.now() / 1000, this.alta.dist, (a, b) => this.suelo.en(a, b));
     this.faunaR.actualizar(this.vida.fauna.vivos, this.vida.entrePasos, U.uTiempo.value, pasa);
-    this.lugaresR.actualizar(this.vida.lugares, x, z, U.uTiempo.value, limitar(0.5 - direccionSol(this.reloj)[1] * 2, 0, 1), dentro && this.lente.position);
-    this.humo.actualizar(this.consejero.g.humo, (a, b) => this.gen.altura(a, b), U.uTiempo.value, limitar(direccionSol(this.reloj)[1] * 2 + 0.5, 0.25, 1), x, z);
+    this.pueblos.actualizar(x, z, pasa, this.reloj.dias, this.lente);
+    const l = this.vida.lugares, todos = this.pueblos.lugares.length ? new Lugares([...l.lista, ...this.pueblos.lugares], () => this.reloj.dias) : l;
+    this.lugaresR.actualizar(todos, x, z, U.uTiempo.value, limitar(0.5 - direccionSol(this.reloj)[1] * 2, 0, 1), dentro && this.lente.position);
+    this.humo.actualizar(this.guiada ? this.consejero.g.humo : this.humoCerca(x, z), (a, b) => this.gen.altura(a, b), U.uTiempo.value, limitar(direccionSol(this.reloj)[1] * 2 + 0.5, 0.25, 1), x, z);
     this.lugaresR.volar(this.vida.proyectiles);
-    this.lugaresR.levantar(this.obra?.lugar ?? null, this.avanceObra);
+    const o = this.tribu.obra;
+    if (this.obra?.lugar || !o) this.lugaresR.levantar(this.obra?.lugar ?? null, this.avanceObra);
+    else this.lugaresR.levantar({ ...o, hasta: 0 }, o.hecho / o.total);
     this.pecesR.actualizar(this.vida.peces.vivos, this.vida.sedal, this.vida.entrePasos, U.uTiempo.value, this.figura.posicionMano(this.punta));
     this.sueltosR.actualizar(this.faena.sueltos);
     this.efectos.actualizar(this.pausado ? 0 : dt);
@@ -682,6 +709,16 @@ export class Juego {
     // La sombra se renueva un fotograma sí y otro no: media factura y no se nota.
     this.gl.shadowMap.needsUpdate = this.cuadro % 2 === 0 || !this.listo;
     this.gl.render(this.escena, this.lente);
+  }
+
+  /** El fuego de otra tribu que se vería desde aquí. */
+  private humoCerca(x: number, z: number): { x: number; z: number } | null {
+    let mejor = null, d0 = 2600;
+    for (const p of this.epoca.vecinos.pueblos) {
+      const s = this.sociedad.sitio(p.id), d = Math.hypot(s.x - x, s.z - z);
+      if (d < d0) { d0 = d; mejor = s; }
+    }
+    return mejor;
   }
 
   /** La persona a la que se maneja, con lo que tiene en las manos. */
@@ -773,7 +810,7 @@ export class Juego {
       juego: 'creciente', version: VERSION, epoca: this.epoca.info.id, semilla: this.gen.semilla, dias: this.reloj.dias,
       personaje: { ...yo.e }, camara: { yaw: k.yaw, pitch: k.pitch, zoom: k.zoom },
       inventario: yo.inv, saber: this.taller.saber, mapa: this.mapa.guardar(), cambios: this.recursos.cambios, sueltos: this.faena.sueltos,
-      cuerpo: yo.cuerpo, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g, tribu: this.tribu.guardar(),
+      cuerpo: yo.cuerpo, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g, tribu: this.tribu.guardar(), sociedad: this.sociedad.g,
       segundosJugados: Math.round(this.segundosJugados), guardada: new Date().toISOString(),
     };
   }
@@ -809,5 +846,6 @@ export class Juego {
     this.pecesR.liberar();
     this.humo.liberar();
     this.gente.liberar();
+    this.pueblos.liberar();
   }
 }

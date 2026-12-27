@@ -11,6 +11,7 @@ import { claveDe } from './sim/objetos/mochila';
 import { hashTexto } from './sim/nucleo/azar';
 import { colorDe, GUIA, iconoObjeto, MARCAS, TRAZOS, trazo, VITALES } from './ui/iconos';
 import { AltaUI } from './ui/alta';
+import { TribuUI } from './ui/tribu';
 import { MapaUI } from './ui/mapa';
 import { MochilaUI, type Hoja } from './ui/mochila';
 import { Sonido } from './ui/sonido';
@@ -56,6 +57,18 @@ const alta = new AltaUI({
   encargo: () => { op.encargos++; if (op.encargos < 5) guardarOpciones(op); return op.encargos; },
   encargos: () => op.encargos,
 });
+const tribuUI = new TribuUI({
+  avisar: (t, ms) => avisar(t, ms),
+  suena: (q) => { if (q === 'toca') sonido.coge(); else if (q === 'no') sonido.falla(); else if (q === 'gran') { sonido.descubre(); navigator.vibrate?.([20, 40, 30]); } else sonido.apunta(); },
+  enMapa: (titulo, alElegir) => {
+    abrirMapa(true);
+    mapa.elegir = (d) => { cerrarPaneles(); juego.pausado = false; alElegir(d); };
+    $('pide-mapa').textContent = titulo;
+    $('mapa').classList.add('elige');
+  },
+  guardar: () => guardar(),
+  ocupado: () => !$('mapa').hidden || !$('menu').hidden || !$('dialogo').hidden || $('velo').classList.contains('ver'),
+});
 alta.alSalir = () => { entrada.soltarTodo(); cerrarOpcionesAccion(); cerrarPaneles(); };
 alta.alEntrar = () => { entrada.soltarTodo(); alta.entrada.soltarTodo(); };
 
@@ -65,6 +78,7 @@ function arrancar(semilla: number, partida?: Partida): void {
   if (new URLSearchParams(location.search).has('depurar')) (window as unknown as { juego: Juego }).juego = juego;
   juego.alSuceso = contar;
   alta.poner(juego);
+  tribuUI.poner(juego);
   mapa = new MapaUI(juego, $<HTMLCanvasElement>('mini'), $<HTMLCanvasElement>('plano'));
   bolsa = new MochilaUI(juego, $('bolsa'), avisar, (r) => {
     if (!r.bien) sonido.falla();
@@ -150,6 +164,7 @@ $('b-empezar').onclick = () => {
   alta.entrada.soltarTodo();
 };
 function abrirMenu(): void {
+  tribuUI.cerrar();
   juego.pausado = true;
   entrada.soltarTodo();
   cerrarOpcionesAccion();
@@ -157,7 +172,7 @@ function abrirMenu(): void {
   guardar();
   $<HTMLInputElement>('d-hora').value = String(juego.reloj.fraccion);
   pintarGuia();
-  $('b-antes').hidden = !almacen.anterior;
+  $('b-antes').hidden = !almacen.anteriores.length;
   $('menu').hidden = false;
 }
 /** Los mandos de la guía van con la partida, no con el dispositivo. */
@@ -174,7 +189,7 @@ $('g-saltar').onclick = () => {
 $('b-menu').onclick = abrirMenu;
 $('b-seguir').onclick = () => {
   $('menu').hidden = true;
-  juego.pausado = false;
+  juego.pausado = tribuUI.tratando;
   if (matchMedia('(pointer: coarse)').matches) void pantallaCompleta();
 };
 $('b-pantalla').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : void pantallaCompleta());
@@ -323,9 +338,9 @@ function importar(texto: string): boolean {
     return false;
   }
 }
-$('b-antes').onclick = () => dialogo('Copia de antes de la tribu', ['Es tu partida tal como estaba la última vez que la abriste con la versión anterior. Si la recuperas, sustituye a la actual: expórtala primero si quieres conservar las dos.'], [
+$('b-antes').onclick = () => dialogo('Copias de versiones anteriores', ['Son tus partidas tal como estaban antes de actualizar el juego. Si recuperas una, sustituye a la actual: expórtala primero si quieres conservar las dos.'], [
   { texto: 'Dejarlo como está', principal: true },
-  { texto: 'Recuperar la copia', hacer: () => { const t = almacen.anterior; if (t) importar(t); return false; } },
+  ...almacen.anteriores.slice(0, 2).map((c) => ({ texto: `Recuperar la del ${new Date(c.guardada).toLocaleDateString('es', { day: 'numeric', month: 'long' })} (versión ${c.version})`, hacer: () => { importar(c.texto); return false; } })),
 ]);
 $('b-importar').onclick = () => {
   const area = document.createElement('textarea');
@@ -447,11 +462,13 @@ function abrirBolsa(hoja?: Hoja, tecnica?: string): void {
   bolsa.abrir(hoja, tecnica);
   apartar();
 }
-function abrirMapa(): void {
+function abrirMapa(lejos = false): void {
   entrada.soltarTodo();
+  mapa.elegir = null;
+  $('mapa').classList.remove('elige');
   juego.pausado = true;
   $('mapa').hidden = false;
-  mapa.abrir();
+  mapa.abrir(lejos);
 }
 function cerrarPaneles(): void {
   recogido = null;
@@ -733,6 +750,7 @@ function pintarUI(t: number): void {
   const fuego = (juego.dentro || juego.alta.dist < 40) && juego.vida.lugares.protege(oye.x, oye.z, 11);
   if (fuego && Math.random() < 0.12) sonido.crepita(1 - Math.hypot(fuego.x - oye.x, fuego.z - oye.z) / 12);
   alta.pintar(t);
+  tribuUI.pintar(t);
   if (t - estadoUI.mini > 90) {
     estadoUI.mini = t;
     mapa.pintarMini();

@@ -10,7 +10,11 @@
       "montana": 24,
       "bosque": 5,
       "estepa": 2.2,
-      "valle": 1
+      "valle": 1,
+      "desierto": 1.2,
+      "costa": 3,
+      "cedros": 12,
+      "meseta": 3
     },
     "escala": [
       0.5,
@@ -61,7 +65,9 @@
       "montana": 40,
       "bosque": 14,
       "estepa": 22,
-      "valle": 3
+      "valle": 3,
+      "desierto": 1.4,
+      "meseta": 9
     },
     "escala": [
       0.5,

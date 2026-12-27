@@ -4,7 +4,7 @@ import { Generador } from '../sim/mundo/generador';
 import { ConstructorParcelas, SueloVisible } from '../sim/mundo/malla';
 import { Sembrador } from '../sim/mundo/plantas';
 import { plano } from '../sim/mundo/plano';
-import { laminasDeMarisma, laminasDeRios } from '../sim/mundo/laminas';
+import { laminasDeMar, laminasDeMarisma, laminasDeRios } from '../sim/mundo/laminas';
 import type { Encargo, Entrega } from './protocolo';
 
 /** Hace el cálculo pesado del mundo. Sirve igual dentro de un Worker o fuera. */
@@ -38,7 +38,9 @@ export class Obrero {
       const pixeles = plano(this.gen, this.epoca, e.i, e.j);
       return { entrega: { tipo: 'mapa', id: e.id, pixeles }, transferir: [pixeles.buffer] };
     }
-    const laminas = [...laminasDeRios(this.gen), ...laminasDeMarisma(this.gen)];
+    const cubiertas = new Set<string>();
+    const mar = laminasDeMar(this.gen, cubiertas);
+    const laminas = [...laminasDeRios(this.gen), ...laminasDeMarisma(this.gen, cubiertas), ...mar];
     return { entrega: { tipo: 'agua', id: e.id, laminas }, transferir: laminas.flatMap((l) => [l.posiciones.buffer, l.datos.buffer, l.indices.buffer]) };
   }
 }

@@ -26,6 +26,31 @@ export function crearAnimal(def: AnimalDef): BufferGeometry {
   const A = f.alto, L = f.largo, W = f.ancho;
   const yc = A * 0.74, ry = A * 0.27;
 
+  const unir = () => coser(trozos.map(({ t, p, piv }) => ({ g: t.terminar(), p, piv })));
+  if (f.ave) {
+    // Dos patas largas, cuerpo de bola y un cuello que no se acaba.
+    const h = A * 0.98, piel = de(cuerno);
+    const cu = trozo('cuerpo', 0, 0, 0);
+    cu.pieza(bola(2), M(0, h + A * 0.14, 0, [W * 0.62, A * 0.27, L * 0.5], 0.12), de(lomo));
+    for (const s of [1, -1]) cu.pieza(bola(), M(s * W * 0.46, h + A * 0.17, -L * 0.1, [W * 0.24, A * 0.18, L * 0.36], 0.2), (y) => (y > h + A * 0.12 ? lomo : blanco));
+    for (const [s, p] of [[1, 'pataA'], [-1, 'pataB']] as const) {
+      const t = trozo(p, s * W * 0.3, h, 0);
+      t.pieza(bola(), M(s * W * 0.3, h * 0.88, 0, [A * 0.1, A * 0.2, A * 0.11]), piel);
+      t.pieza(new CylinderGeometry(A * 0.03, A * 0.026, h * 0.86, 6), M(s * W * 0.3, h * 0.43, 0), piel);
+      t.pieza(bola(), M(s * W * 0.3, A * 0.025, A * 0.07, [A * 0.05, A * 0.03, A * 0.12]), de(cuerno, 0.7));
+    }
+    const ny = h + A * 0.28, nz = L * 0.4, hy = ny + f.cuello * A, hz = nz + A * 0.16, r = 0.2 * A ** 0.8 * f.cabeza;
+    const c = trozo('cabeza', 0, ny, nz);
+    c.pieza(new CylinderGeometry(A * 0.04, A * 0.075, hy - ny + A * 0.06, 7), M(0, (ny + hy) / 2, (nz + hz) / 2, [1, 1, 1], Math.atan2(hz - nz, hy - ny)), piel);
+    c.pieza(bola(), M(0, hy, hz, [r * 0.85, r * 0.75, r]), piel);
+    c.pieza(new ConeGeometry(r * 0.5, r * 1.5, 5), M(0, hy - r * 0.1, hz + r * 1.35, [1.1, 1, 0.5], Math.PI / 2), de(cuerno, 0.75));
+    for (const s of [1, -1]) {
+      c.pieza(bola(), M(s * r * 0.66, hy + r * 0.22, hz + r * 0.35, [r * 0.24, r * 0.3, r * 0.24]), de(blanco));
+      c.pieza(bola(), M(s * r * 0.78, hy + r * 0.22, hz + r * 0.46, [r * 0.15, r * 0.2, r * 0.15]), de(negro));
+    }
+    trozo('cola', 0, h + A * 0.2, -L * 0.45).pieza(bola(), M(0, h + A * 0.24, -L * 0.52, [W * 0.3, A * 0.14, A * 0.14], -0.5), de(blanco));
+    return unir();
+  }
   const cuerpo = trozo('cuerpo', 0, 0, 0);
   const dos = (y: number) => (y > yc - ry * 0.35 ? lomo : vientre);
   cuerpo.pieza(bola(2), M(0, yc, 0, [W * 0.56, ry, L * 0.56]), dos);
@@ -70,6 +95,19 @@ export function crearAnimal(def: AnimalDef): BufferGeometry {
     } else if (f.cuernos === 'toro') {
       c.pieza(new CylinderGeometry(r * 0.12, r * 0.17, r * 0.95, 6), M(s * r * 0.95, hh - r * 0.05, hz, [1, 1, 1], 0, 0, -s * 1.2), de(cuerno));
       c.pieza(new ConeGeometry(r * 0.12, r * 0.95, 6), M(s * r * 1.5, hh + r * 0.42, hz + r * 0.22, [1, 1, 1], 0.45, 0, -s * 0.12), de(cuerno, 0.45));
+    } else if (f.cuernos === 'recto') {
+      c.pieza(new ConeGeometry(r * 0.12, r * 3.4, 6), M(hx * 1.15, hh + r * 1.45, hz - r * 0.75, [1, 1, 1], -0.42, 0, -s * 0.07), de(cuerno));
+    } else if (f.cuernos === 'astas') {
+      const vara = (x: number, y: number, z: number, l: number, g: number, rx: number, rz: number) => c.pieza(new CylinderGeometry(r * g * 0.45, r * g, r * l, 5), M(hx + s * r * x, hh + r * y, hz + r * z, [1, 1, 1], rx, 0, -s * rz), de(cuerno));
+      vara(0.3, 0.55, -0.15, 1.4, 0.13, -0.3, 0.55);
+      vara(0.8, 1.6, -0.35, 1.3, 0.1, -0.05, 0.25);
+      vara(0.25, 0.55, 0.35, 0.8, 0.09, 0.95, 0.2);
+      vara(0.65, 1.25, 0.12, 0.8, 0.08, 0.8, 0.1);
+      vara(1.15, 2.05, -0.3, 0.7, 0.08, 0.1, 0.95);
+    } else if (f.cuernos === 'palas') {
+      c.pieza(new CylinderGeometry(r * 0.09, r * 0.13, r * 1.2, 5), M(hx + s * r * 0.3, hh + r * 0.5, hz - r * 0.2, [1, 1, 1], -0.35, 0, -s * 0.6), de(cuerno));
+      c.pieza(bola(), M(hx + s * r * 0.8, hh + r * 1.45, hz - r * 0.5, [r * 0.12, r * 0.75, r * 0.45], -0.3, 0, -s * 0.35), de(cuerno, 1.1));
+      c.pieza(new ConeGeometry(r * 0.08, r * 0.7, 5), M(hx + s * r * 0.15, hh + r * 0.4, hz + r * 0.35, [1, 1, 1], 1, 0, 0), de(cuerno));
     } else if (f.cuernos === 'colmillos') {
       c.pieza(new ConeGeometry(r * 0.13, r * 0.6, 5), M(s * r * 0.5, hy - r * 0.1, hz + r * 1.05 * hoc, [1, 1, 1], 0.2, 0, -s * 0.45), de(cuerno));
     }
@@ -86,7 +124,11 @@ export function crearAnimal(def: AnimalDef): BufferGeometry {
     q.pieza(bola(), M(0, cy - A * 0.52, cz - A * 0.06, [A * 0.045, A * 0.09, A * 0.045]), de(negro));
   } else q.pieza(bola(), M(0, cy, cz - A * 0.03, [A * 0.05, f.cola === 'borla' ? A * 0.07 : A * 0.1, A * 0.05]), de(f.cola === 'borla' ? blanco : lomo));
 
-  const gs = trozos.map(({ t, p, piv }) => ({ g: t.terminar(), p, piv }));
+  return unir();
+}
+
+/** Junta los trozos en una sola malla y anota de cada uno por dónde gira. */
+function coser(gs: { g: BufferGeometry; p: Pieza; piv: Vector3 }[]): BufferGeometry {
   const n = gs.reduce((s, x) => s + x.g.getAttribute('position').count, 0);
   const salida = new BufferGeometry();
   for (const k of ['position', 'normal', 'color']) {

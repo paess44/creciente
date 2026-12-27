@@ -45,8 +45,9 @@ export function seleccionar(
     }
     dibujar.push({ nivel, ix, iz });
   };
-  // El territorio son cuatro parcelas raíz: de -8192 a 8192.
-  for (let ix = -1; ix <= 0; ix++) for (let iz = -1; iz <= 0; iz++) {
+  // El territorio son cuatro parcelas raíz, de -8192 a 8192. Cerca del límite se añaden las de más allá.
+  for (let ix = -2; ix <= 1; ix++) for (let iz = -2; iz <= 1; iz++) {
+    if ((ix < -1 || iz < -1 || ix > 0 || iz > 0) && distancia(cx, cz, NIVEL_RAIZ, ix, iz) > 5200) continue;
     if (lista(claveParcela(NIVEL_RAIZ, ix, iz))) visitar(NIVEL_RAIZ, ix, iz);
     else pedir.push({ nivel: NIVEL_RAIZ, ix, iz, u: -1e9 });
   }

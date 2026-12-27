@@ -283,7 +283,7 @@ describe('guardar', () => {
     const p = deTexto(JSON.stringify({ ...base, lugares: [l] })) as Partida;
     expect(p.lugares[0].guarda).toEqual([cat.simple('piedra', 'basalto')]);
     const v4 = deTexto(JSON.stringify({ ...base, version: 4, lugares: [{ tipo: 'choza', x: 1, y: 2, z: 3, giro: 0, hasta: 99 }, { ...l, guarda: undefined }] }));
-    expect(v4.version).toBe(6);
+    expect(v4.version).toBe(7);
     expect(v4.lugares[0].guarda).toBeUndefined();
     expect(v4.lugares[1].guarda).toEqual([]);
   });

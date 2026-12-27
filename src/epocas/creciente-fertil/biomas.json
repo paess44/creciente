@@ -106,5 +106,77 @@
       "certeza": "probable",
       "nota": "Matorral abierto por encima del robledal y cuevas de caliza habitadas."
     }
+  },
+  {
+    "id": "desierto",
+    "nombre": "Desierto",
+    "suelo": [
+      "#d6b173",
+      "#e4c388"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "martin-2016",
+        "edwards-2024"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Estepa árida y desierto del este de Jordania",
+      "certeza": "probable",
+      "nota": "Las cuencas secas del este tenían agua a ratos y se cazaba allí. Las dunas grandes son una licencia para que el paisaje se distinga."
+    }
+  },
+  {
+    "id": "costa",
+    "nombre": "Costa",
+    "suelo": [
+      "#a7ae66",
+      "#b9ad70"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "bar-oz-dayan-2005",
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante mediterráneo",
+      "certeza": "probable",
+      "nota": "Monte bajo y encinar cerca del mar. En la realidad la costa queda a cientos de kilómetros del Éufrates: aquí está comprimida."
+    }
+  },
+  {
+    "id": "cedros",
+    "nombre": "Bosque de cedros",
+    "suelo": [
+      "#74824c",
+      "#8b8c56"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "hajar-2010",
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Tardiglaciar - Holoceno",
+      "region": "Montes del Líbano",
+      "certeza": "probable",
+      "nota": "Había cedros, pero en el Dryas Reciente el bosque estaba más abierto que aquí."
+    }
+  },
+  {
+    "id": "meseta",
+    "nombre": "Meseta fría",
+    "suelo": [
+      "#aba981",
+      "#9b9b77"
+    ],
+    "respaldo": {
+      "fuentes": [
+        "pickarski-litt-2017",
+        "baird-2013"
+      ],
+      "epoca": "Final de la glaciación",
+      "region": "Anatolia oriental y central",
+      "certeza": "probable",
+      "nota": "Estepa seca y fría con enebros dispersos y un gran lago, inspirada en el lago Van."
+    }
   }
 ]

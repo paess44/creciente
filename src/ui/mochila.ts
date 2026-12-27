@@ -21,7 +21,7 @@ const USOS: Record<Uso, string> = { cortar: 'Cortar', picar: 'Picar piedra', cla
 const CERTEZAS = { demostrado: 'Demostrado', probable: 'Probable', hipotesis: 'Hipótesis' };
 const GRUPOS = { herramientas: 'Herramientas', comida: 'Comida', llevar: 'Para llevar y ponerse', materiales: 'Materiales' };
 const ROLES = { cabeza: 'Cabeza', mango: 'Mango', atadura: 'Atadura', adhesivo: 'Pegamento', cuerpo: 'Material' };
-const BIOMAS_NOMBRE: Record<string, string> = { valle: 'valle del río', bosque: 'bosque', estepa: 'estepa', marisma: 'marisma', colinas: 'colinas', montana: 'montaña' };
+const BIOMAS_NOMBRE: Record<string, string> = { valle: 'valle del río', bosque: 'bosque', estepa: 'estepa', marisma: 'marisma', colinas: 'colinas', montana: 'montaña', desierto: 'desierto', costa: 'costa', cedros: 'bosque de cedros', meseta: 'meseta fría' };
 const mucho = (v: number) => (v >= 30 ? 'Muchísimo' : v >= 15 ? 'Bastante' : v >= 6 ? 'Un poco' : v > 0 ? 'Casi nada' : 'Nada');
 
 /** Panel con sus hojas: qué toca, lo que se lleva, lo que se puede fabricar, lo aprendido y lo guardado aquí al lado. */
@@ -604,7 +604,7 @@ export class MochilaUI {
     const grupos: [string, string, (Ficha & { color?: string })[], (f: any) => string, string][] = [
       ['animal', 'Animales', epoca.animales, (f: AnimalDef) => iconoAnimal(f), 'Acércate a uno sin que te oiga.'],
       ['pez', 'Peces', epoca.peces, (f: PezDef) => iconoPez(f), 'Quédate quieto en la orilla.'],
-      ['planta', 'Plantas', epoca.flora, (f: PlantaDef) => `<i class="color" style="background:${f.color}"></i>`, 'Pasa junto a ellas.'],
+      ['planta', 'Plantas', [...epoca.flora, ...epoca.lejanas.filter((x): x is PlantaDef => 'cientifico' in x && x.modelo !== 'rama')], (f: PlantaDef) => `<i class="color" style="background:${f.color}"></i>`, 'Pasa junto a ellas.'],
       ['material', 'Materiales', epoca.materiales, (f: MaterialDef) => `<i class="color" style="background:${f.color}"></i>`, 'Coge algo hecho de él.'],
     ];
     const todos = grupos.flatMap(([g, , fs]) => fs.filter((f) => visto(`${g}:${f.id}`)).map((f) => `${g}:${f.id}`));
@@ -633,7 +633,7 @@ export class MochilaUI {
     const [g, id] = this.apunte.split(':');
     if (g === 'animal') this.fichaAnimal(ficha, epoca.animales.find((a) => a.id === id)!);
     else if (g === 'pez') this.fichaPez(ficha, epoca.peces.find((a) => a.id === id)!);
-    else if (g === 'planta') this.fichaPlanta(ficha, epoca.flora.find((a) => a.id === id)!);
+    else if (g === 'planta') this.fichaPlanta(ficha, [...epoca.flora, ...epoca.lejanas].find((a) => a.id === id) as PlantaDef);
     else this.fichaMaterial(ficha, epoca.materiales.find((a) => a.id === id)!);
   }
 

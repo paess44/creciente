@@ -41,7 +41,8 @@ export interface Ficha {
 
 // ── Mundo (fase 1) ───────────────────────────────────────────────────────
 
-export const BIOMAS = ['valle', 'bosque', 'estepa', 'marisma', 'colinas', 'montana'] as const;
+/** Los seis primeros son los del centro; el orden no se toca: decide cómo se guarda y se siembra el mundo. */
+export const BIOMAS = ['valle', 'bosque', 'estepa', 'marisma', 'colinas', 'montana', 'desierto', 'costa', 'cedros', 'meseta'] as const;
 export type BiomaId = (typeof BIOMAS)[number];
 
 export interface Bioma extends Ficha {
@@ -52,7 +53,8 @@ export interface Bioma extends Ficha {
 
 export type ModeloPlanta =
   | 'copa-ancha' | 'copa-redonda' | 'alamo' | 'enebro' | 'arbusto'
-  | 'carrizo' | 'hierba' | 'espigas' | 'artemisia' | 'rama';
+  | 'carrizo' | 'hierba' | 'espigas' | 'artemisia' | 'rama'
+  | 'cedro' | 'pino' | 'palmera' | 'mata' | 'cojin';
 export type ModeloRoca = 'penasco' | 'aguja' | 'abrigo' | 'canto';
 
 export interface ElementoMundo extends Ficha {
@@ -115,10 +117,28 @@ export interface RioDef {
 
 export type HitoDef =
   | { id: string; nombre: string; tipo: 'volcan' | 'mesa' | 'picos'; x: number; z: number; radio: number; alto: number }
-  | { id: string; nombre: string; tipo: 'agujas' | 'arbol' | 'cueva'; x: number; z: number; elemento: string };
+  | { id: string; nombre: string; tipo: 'agujas' | 'arbol' | 'cueva'; x: number; z: number; elemento: string }
+  | { id: string; nombre: string; tipo: 'paraje'; x: number; z: number; radio: number };
+
+/** Un paisaje de las afueras: empieza a notarse en `tramo[0]` metros en esa dirección y manda del todo en `tramo[1]`. */
+export interface RegionDef {
+  bioma: 'desierto' | 'costa' | 'cedros' | 'meseta';
+  hacia: [number, number];
+  tramo: [number, number];
+  /** Solo al oeste de aquí: de donde ya no hay nada a donde está entero. */
+  oeste?: [number, number];
+}
+/** Agua quieta, o su fondo seco y blanco. */
+export interface LagoDef { x: number; z: number; radio: number; nivel: number; seco?: boolean }
 
 export interface MundoDef {
   lado: number;
+  /** Mitad del lado del territorio de las primeras versiones: ahí dentro no cambia nada, para no romper partidas. */
+  nucleo: number;
+  regiones: RegionDef[];
+  lagos: LagoDef[];
+  /** A cuántos metros hacia el oeste está la orilla del mar. */
+  mar: number;
   /** Dirección hacia la que sube el terreno (unitaria). */
   haciaMontana: [number, number];
   /** Tramo de esa dirección donde nacen colinas y montaña. */
@@ -129,7 +149,7 @@ export interface MundoDef {
   rios: RioDef[];
   hitos: HitoDef[];
   inicio: { x: number; z: number; rumbo: number };
-  colores: { roca: string; rocaOscura: string; orilla: string; nieve: string; volcan: string };
+  colores: { roca: string; rocaOscura: string; orilla: string; nieve: string; volcan: string; arena: string; sal: string };
 }
 
 export interface TiempoDef {
@@ -141,6 +161,8 @@ export interface TiempoDef {
   diaInicial: number;
   /** Aire en °C: media anual, cuánto oscila en el año y en el día, y cambio por metro de altura. */
   temperatura: { media: number; estacion: number; dia: number; porMetro: number };
+  /** Grados que suma cada paisaje de las afueras: a media tarde y de madrugada. */
+  climas: Record<RegionDef['bioma'], { tarde: number; noche: number }>;
 }
 
 // ── Animales ─────────────────────────────────────────────────────────────
@@ -149,7 +171,9 @@ export interface TiempoDef {
 export interface FormaAnimal {
   alto: number; largo: number; ancho: number;
   cuello: number; cabeza: number; orejas: number; giba: number; hocico?: number;
-  cuernos: 'ninguno' | 'lira' | 'caracol' | 'sable' | 'colmillos' | 'toro';
+  /** Un ave que corre: dos patas y cuello largo. */
+  ave?: boolean;
+  cuernos: 'ninguno' | 'lira' | 'caracol' | 'sable' | 'colmillos' | 'toro' | 'recto' | 'astas' | 'palas';
   cola: 'corta' | 'borla' | 'larga' | 'pincel';
   barba?: boolean;
   lomo: string; vientre: string; colorCuerno: string;
@@ -223,7 +247,7 @@ export type RolPieza = 'cabeza' | 'mango' | 'atadura' | 'adhesivo' | 'cuerpo';
 export type FormaObjeto =
   | 'piedra' | 'rama' | 'tronco' | 'haz' | 'fruto' | 'lasca' | 'cordel' | 'cuchillo' | 'hacha' | 'lanza' | 'cesta'
   | 'carne' | 'asado' | 'piel' | 'hueso' | 'cuerno' | 'punzon' | 'taladro' | 'monton' | 'torta' | 'zurron' | 'odre' | 'capa'
-  | 'pez' | 'anzuelo' | 'sedal';
+  | 'pez' | 'anzuelo' | 'sedal' | 'concha';
 
 /** Lo que se monta en el suelo y se queda ahí. */
 export type TipoLugar = 'hoguera' | 'cama' | 'choza' | 'cesto' | 'hoyo';
@@ -362,6 +386,7 @@ export interface TribuDef { nota: string; /** Técnicas que ya se practican en e
 
 export interface Epoca {
   tribu: TribuDef;
+  vecinos: PueblosDef;
   guia: GuiaDef;
   info: EpocaDef;
   mundo: MundoDef;
@@ -370,10 +395,48 @@ export interface Epoca {
   rocas: RocaDef[];
   /** Lo que hay tirado por el suelo: ramas, cantos… */
   sueltos: ElementoMundo[];
+  /** Plantas y cosas sueltas que solo hay en las afueras. Van aparte para no mover el orden de las demás. */
+  lejanas: (PlantaDef | ElementoMundo)[];
   materiales: MaterialDef[];
   objetos: ObjetoDef[];
   tecnicas: TecnicaDef[];
   animales: AnimalDef[];
   peces: PezDef[];
   fuentes: Fuente[];
+}
+
+// ── Otras tribus y metas (bloque 2) ──────────────────────────────────────
+
+/** Lo que se aprende de otra tribu y para qué vale en la vida diaria. */
+export type Costumbre = 'fuego' | 'pesca' | 'conserva' | 'caza' | 'abrigo';
+export interface PuebloDef extends Ficha {
+  x: number; z: number;
+  color: string;
+  cuantos: number;
+  texto: string;
+  /** Lo que se cuenta de ellos antes de conocerlos. */
+  rumor: string;
+  saludo: string;
+  sobra: { objeto: string; material: string; cuantos: number }[];
+  /** Objetos que agradecen el doble, y cómo se dice. */
+  falta: string[];
+  faltaTexto: string;
+  ensena: { id: Costumbre; nombre: string; texto: string; efecto: string };
+}
+export type TareaMeta = 'comida' | 'lena' | 'chozas' | 'hoyos' | 'gente' | 'salidas' | 'parajes' | 'conocidos' | 'amigos' | 'trueques' | 'fiestas' | 'sabe' | 'climas' | 'encuentro';
+export interface MetaDef {
+  id: string; nombre: string; porque: string;
+  tareas: { que: TareaMeta; n: number; texto: string }[];
+  premio: { texto: string; gente?: number; animo?: number };
+}
+export interface PueblosDef {
+  nota: string;
+  pueblos: PuebloDef[];
+  metas: MetaDef[];
+  /** Nombres para quien llega o nace. */
+  nombres: string[];
+  /** Lo que se dice de cada paraje antes de verlo. */
+  rumores: Record<string, string>;
+  /** Lo que se trae y lo que se cuenta de explorar cada paisaje. */
+  hallazgos: Record<BiomaId, { objeto: string; material: string; texto: string }>;
 }

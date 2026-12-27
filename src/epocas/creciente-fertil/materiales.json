@@ -828,5 +828,145 @@
       "certeza": "probable",
       "nota": "Los peces se comían; que se asaran así es una deducción."
     }
+  },
+  {
+    "id": "madera-cedro",
+    "nombre": "Madera de cedro",
+    "color": "#9a6b45",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "hajar-2010"
+      ],
+      "epoca": "Tardiglaciar en adelante",
+      "region": "Montes del Líbano",
+      "certeza": "probable"
+    },
+    "tenacidad": 0.7
+  },
+  {
+    "id": "madera-pino",
+    "nombre": "Madera de pino",
+    "color": "#a07a4e",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Tardiglaciar en adelante",
+      "region": "Levante mediterráneo",
+      "certeza": "probable"
+    },
+    "tenacidad": 0.6
+  },
+  {
+    "id": "madera-enebro",
+    "nombre": "Madera de enebro",
+    "color": "#8a5a44",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "baird-2013"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Meseta de Anatolia",
+      "certeza": "demostrado",
+      "nota": "Se quemaba enebro en Pınarbaşı."
+    },
+    "tenacidad": 0.75
+  },
+  {
+    "id": "datil",
+    "nombre": "Dátil",
+    "color": "#7a4a26",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": null
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin datos tan antiguos",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "No he encontrado dátiles comprobados antes de unos 5000 a. C."
+    }
+  },
+  {
+    "id": "concha",
+    "nombre": "Concha",
+    "color": "#efe6d4",
+    "propiedades": {
+      "durezaMohs": null,
+      "fragilidad": null,
+      "plasticidad": 0,
+      "densidadKgM3": null,
+      "ignicionC": null,
+      "fusionC": null,
+      "toxicidad": 0,
+      "energiaKcal100g": 0
+    },
+    "fuentePropiedades": {
+      "fuentes": [],
+      "pendiente": true
+    },
+    "respaldo": {
+      "fuentes": [
+        "bar-yosef-mayer-dentalium-2008",
+        "maher-2012"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Levante",
+      "certeza": "demostrado"
+    }
   }
 ]

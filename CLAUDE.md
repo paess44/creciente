@@ -45,7 +45,9 @@ npm run preview    sirve dist/ en la red local (puerto 4173)
 | `src/sim/cronologia.ts` | Revisa el árbol de técnicas y escribe `CRONOLOGIA.md` | El juego aún no lo usa |
 | `src/epocas/<época>/cronologia/` | Etapas, técnicas, recursos y fuentes de la progresión. 1 y 2 completas; de la 3 a la 8, esquema | Los ids de `juego` enlazan con `tecnicas.json` |
 | `src/epocas/<época>/` | JSON: mundo, biomas, flora, rocas, sueltos, materiales, objetos, técnicas, animales, fuentes | Aquí vive lo histórico. El motor no nombra especies ni lugares |
-| `src/sim/tribu/` | `persona.ts` (cada una, con su física, mochila y cuerpo) y `tribu.ts` (campamento, qué decide cada cual, encargos y negativas) | Las doce salen de `tribu.json` de la época; nombres inventados. Con tests |
+| `src/sim/tribu/` | `persona.ts` (cada una, con su física, mochila y cuerpo) y `tribu.ts` (campamento, qué decide cada cual, encargos y negativas) | Las doce primeras salen de `tribu.json` de la época; quien llega o nace se inventa con los nombres de `pueblos.json`. Con tests |
+| `src/sim/tribu/sociedad.ts`, `src/sim/mundo/caminos.ts` | Lo común: comida, ánimo, metas, quién llega o se va, salidas en grupo, trato con las otras tribus, fiesta y mudanza. `caminos.ts` busca por dónde llegar andando | Tribus, metas, rumores y hallazgos en `pueblos.json`. No funciona en la vista de antes. Con tests |
+| `src/ui/tribu.ts`, `src/render/pueblos.ts` | Meta a la vista, panel Tribu, encuentros y noticias; campamentos de las otras tribus | El encuentro para el juego; todo lo demás no |
 | `src/camara/alta.ts`, `src/entrada/alta.ts`, `src/ui/alta.ts`, `src/render/gente.ts` | La vista desde fuera: cámara, gestos, rótulos y ficha, figuras | Un dedo mueve, dos giran o acercan; «Varios» rodea |
 | `src/render/` | Three.js: terreno, agua, vegetación, cielo, figura | Solo lee de la simulación |
 | `src/trabajador/` | Web workers que generan terreno y plantas | Si no hay workers, sigue en el hilo principal |
@@ -65,10 +67,11 @@ Decisiones que no hay que deshacer sin motivo:
 - Al fabricar desde el panel, este se recoge, la cámara rodea al personaje (`camara.obra`) y vuelve al acabar. Moverse cancela sin gastar nada. Lo pidió el usuario: que se vea el trabajo.
 - `Mochila.aMano` es lo guardado al alcance; `disponible` y `tomar` lo juntan con la carga. Fabricar usa siempre esas dos, no `inv.carga`.
 - No hay botón de correr (lo pidió el usuario): se esprinta empujando el joystick más allá del aro.
-- El personaje de siempre es hombre y barrigón (lo pidió el usuario) y ahora es uno más de la tribu. **El aspecto de todos cambia en el bloque 3**: no se retoca antes de que elija estilo.
+- El personaje de siempre es hombre y barrigón (lo pidió el usuario) y ahora es uno más de la tribu. **El aspecto de todos cambia en el bloque 4**: no se retoca antes de que elija estilo.
 - `Juego.dentro` es la persona que se lleva, o nadie si se mira desde fuera. Llevar a alguien usa todo lo de la vista de antes.
 - Las plantas y obstáculos se cargan alrededor de cada persona, detrás de lo que se ve: si no, atravesarían árboles lejos de la cámara.
-- La versión 6 del guardado añadió la tribu. La partida anterior queda intacta en `creciente.partida.antes`.
+- La versión 6 del guardado añadió la tribu y la 7, la sociedad y el mapa de 12 km. La partida anterior queda intacta en `creciente.partida.antes`; si ya había una de otra versión, pasa a `creciente.partida.antes.<versión>`.
+- El mundo mide 12.288 m. Los 4 km del centro no pueden cambiar: `tests/huella.json` guarda cómo eran.
 - La vista de antes (tercera persona, con su guía) sigue accesible hasta que el usuario dé el visto bueno a la nueva.
 - Norte = −Z, este = +X. Unidades en metros y segundos.
 

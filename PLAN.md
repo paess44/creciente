@@ -5,12 +5,13 @@ Manda el tercer documento del usuario. Se hace un bloque, se prueba en el móvil
 | Bloque | Qué | Estado |
 |---|---|---|
 | 0 | Revisión, sin cambiar nada | Hecho |
-| 1 | Prueba rápida de la vista desde fuera, con doce personas | Hecho, **pendiente de tu prueba en el móvil** |
-| 2 | Menús, tareas, construir donde se quiera, mapa y marcas, viajes y expediciones | |
-| 3 | Tres estilos visuales en la misma escena; el usuario elige | |
-| 4 | Gente que vive por su cuenta | |
-| 5 | Otros grupos | |
-| 6 | Agricultura y ganadería | |
+| 1 | Prueba rápida de la vista desde fuera, con doce personas | Hecho y probado: le faltaba un para qué |
+| 2 | **Un para qué:** metas de tribu, crecer, mundo de 12 km con climas, cinco tribus más y salidas en grupo | Hecho, pendiente de tu prueba en el móvil |
+| 3 | Menús, tareas, construir donde se quiera, marcas y senderos | |
+| 4 | Tres estilos visuales en la misma escena; el usuario elige | |
+| 5 | Gente que vive por su cuenta | |
+| 6 | Otros grupos, a fondo: que vivan aunque no los mires | |
+| 7 | Agricultura y ganadería | |
 | Después | Experimentar con materiales, hornos y metales, agua y oficios, bronce | Sin orden cerrado |
 
 **Bloque no es etapa.** Bloque: orden en que se programa. Etapa: avance dentro del juego (`CRONOLOGIA.md`). Las etapas 1 a 3 quedan muy completas antes de tocar las demás.
@@ -70,32 +71,50 @@ Medido en un navegador a tamaño de móvil, con el procesador frenado cuatro vec
 
 **Terminado cuando:** recorres el territorio, encuentras a cualquiera, le mandas algo y te metes en su piel sin leer instrucciones.
 
-## Bloque 2. Lo que ahora molesta
+## Bloque 2. Un para qué
+
+Lo que dijiste al probar el bloque 1: no se le ve sentido, hace falta algo que hacer, crecer como sociedad, explorar, un mapa más grande con climas y animales distintos, más tribus y acciones con la tribu.
+
+La vuelta entera: **salir → encontrar algo o a alguien → volver con ello → vivir mejor → ser más → necesitar más → salir más lejos.**
+
+1. **Una meta a la vista.** Siete, por orden, siempre con lo que falta y lo que se gana. De un campamento de doce a una banda grande que reúne a las demás tribus. Siempre se puede hacer otra cosa.
+2. **Crecer.** La tribu come de lo guardado. Con comida, techo y buen ánimo llega gente o nace alguien; con hambre de varios días, alguien se va. Hasta 24 personas por ahora, por rendimiento.
+3. **Mundo de 12 × 12 km.** Los 4 km de siempre no cambian ni una piedra; alrededor hay cuatro paisajes nuevos: desierto al sur, costa y mar al oeste, bosque de cedros al noroeste y meseta fría con un lago al nordeste. Cada uno con su clima, sus plantas, sus animales y lugares con nombre.
+4. **Cinco tribus más,** una por paisaje. A cada una le sobra algo y le falta algo. Recuerdan cómo las tratas: se pasa de desconocidos a amigos hablando, regalando y cambiando. Cada una enseña una cosa que mejora la vida.
+5. **Acciones de tribu.** Explorar, cazar en grupo, visitar, levantar entre varios, hacer fiesta, mudarse y decidir en qué se trabaja más.
+
+**Lo que no entra:** senderos, provisiones a elegir, construir donde se quiera (bloque 3); que las otras tribus vivan sin que las mires (bloque 6); sembrar (bloque 7).
+
+**Guardado:** formato 7. Se conserva todo; el mapa explorado se pasa a la cuadrícula nueva y se guarda copia de la partida anterior.
+
+**Terminado cuando:** al abrir el juego sabes qué toca, mandas una expedición, conoces a otra tribu y la tuya ha crecido, sin explicaciones.
+
+## Bloque 3. Lo que ahora molesta
 
 - **Menús:** cuatro accesos (Tribu, Construir, Tareas, Cuaderno); el inventario se abre desde una persona o un almacén, el mapa desde el minimapa. Todo a dos toques. Cerrar, volver y confirmar, siempre en el mismo sitio. Lo que no se puede usar se ve apagado y dice qué falta. Ayudas breves, repetibles y desactivables.
 - **Tareas:** prioridades de la tribu, encargos y mis objetivos. Cada una con qué, por qué, qué falta, quién y progreso. Una fijada como máximo. Encargos sin elegir persona.
 - **Construir donde quiera:** silueta que se arrastra y se gira; verde o rojo con el motivo escrito; nada se gasta hasta confirmar. Marcar, llevar materiales, levantar; ayudan otros. Mover antes de empezar, desmontar después. El sitio importa.
 - **Mapa y marcas:** nombres propios; marcas con icono, color, nombre y nota; filtros; brújula con la activa; fecha de lo que cambia.
-- **Viajes:** saltar a cualquier marca, persona o campamento; expediciones con gente, provisiones y objetivo; senderos que salen con el uso; vados, balsas y canoas; ir hasta una marca con el tiempo acelerado. Animales de carga y carros, solo cuando toque y con la fecha comprobada.
+- **Viajes:** saltar a cualquier marca o persona; provisiones que se eligen; senderos que salen con el uso; vados, balsas y canoas; ir hasta una marca con el tiempo acelerado. Animales de carga y carros, solo cuando toque y con la fecha comprobada.
 
-**Terminado cuando:** colocas una cabaña donde quieres, la giras, encargas la obra, marcas un sitio con nombre y mandas allí una expedición, sin explicaciones.
+**Terminado cuando:** colocas una cabaña donde quieres, la giras, encargas la obra, marcas un sitio con nombre y vas a él, sin explicaciones.
 
-## Bloque 3. Nuevo aspecto
+## Bloque 4. Nuevo aspecto
 
 La misma escena (campamento, río, árboles, tres personas y una gacela) en tres estilos: **naturalista estilizado**, **pintado a mano** y **maqueta artesanal**. Capturas de día, al atardecer y de noche, con sus fps. **Se espera a que elija.** En los tres, personas de verdad y no muñecos: edades, cuerpos, peinados y ropa distintos, manos y herramientas visibles y animaciones propias. Sin tópicos de cavernícola.
 
-## Bloque 4. Gente que vive por su cuenta
+## Bloque 5. Gente que vive por su cuenta
 
 - Necesidades, salud, edad, habilidades, carácter, gustos, relaciones, recuerdos y objetivos. Nadie es bueno en todo. Solo saben lo que han visto, vivido o les han contado. Al tocarlos, qué hacen y **por qué**, en una frase.
 - Familia, amistad, rivalidad, reparto, cuidados, música, duelo. El conocimiento pasa por imitación y enseñanza, y puede perderse. Las creencias, con respeto y como hipótesis.
 - Mi tribu, siempre persona a persona; los demás, simplificados a lo lejos y sin saltos.
 - **Test de un año** que detecte gente atascada, sin comer teniendo comida o repitiendo sin fin.
 
-## Bloque 5. Otros grupos
+## Bloque 6. Otros grupos, a fondo
 
-Cuatro grupos de 10 a 25 personas contando el mío (cantidad pensada para jugar, no un dato). Cada uno con territorio, costumbres, conocimientos y problemas; las diferencias salen del entorno y la experiencia, nunca de ser más listos. Viven aunque yo no haga nada. Relación con memoria, señas al principio, trueque por necesidad, conflictos raros y casi siempre hablados. **Sin sistema de guerra.** Lo descubierto se extiende por contacto. El humo del segundo día pasa a ser uno de ellos.
+El bloque 2 los pone en el mundo: se encuentran, se tratan, cambian y enseñan. Aquí pasan a vivir aunque yo no haga nada: se mudan con la estación, crecen o pasan hambre, se tratan entre ellos y vienen por su cuenta. Costumbres propias, señas al principio, conflictos raros y casi siempre hablados. **Sin sistema de guerra.** Lo descubierto se extiende por contacto. Las diferencias salen del entorno y la experiencia, nunca de ser más listos.
 
-## Bloque 6. Agricultura y ganadería
+## Bloque 7. Agricultura y ganadería
 
 Un cereal, una legumbre y la cabra. Cultivo completo, con plagas, sequía y suelo agotado; ganado observado, acercado, cercado y criado. Se puede probar desde el principio; lo que tarda son los resultados. Fechas de partida del usuario (Zeder, 2011): cultivo desde hacia el 9550 a. C., oveja manejada hacia el 8550 y cabra hacia el 7950. **Se cotejan con `CRONOLOGIA.md` y con la fuente al empezar el bloque.**
 

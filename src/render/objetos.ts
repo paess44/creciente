@@ -40,6 +40,9 @@ export function crearObjeto(o: Objeto, cat: Catalogo): BufferGeometry {
     case 'fruto':
       for (const [x, y, z] of [[0, 0, 0], [0.05, 0.005, 0.03], [0.02, 0.045, 0.045], [-0.01, 0.02, 0.06]]) t.pieza(bola(), M(x, y, z, [0.034, 0.04, 0.034]), de(cuerpo));
       break;
+    case 'concha':
+      for (const [x, z, g] of [[0, 0, 0.3], [0.05, 0.03, 1.4], [-0.02, 0.055, 2.6]]) t.pieza(new ConeGeometry(0.03, 0.075, 7), M(x, 0.02, z, [1, 1, 0.55], 1.2, g), de(cuerpo, 0.92 + g * 0.05));
+      break;
     case 'lasca':
       t.pieza(bola(), M(0, 0.05, 0, [0.045, 0.1, 0.014], 0, 0, 0.2), de(cuerpo));
       break;

@@ -1,9 +1,9 @@
-import type { Inventario, Objeto, PersonaDef } from '../datos/tipos';
+import type { Inventario, Objeto, PersonaDef, TipoLugar } from '../datos/tipos';
 import type { EstadoCuerpo } from '../cuerpo';
 import type { Gesto } from '../faena';
 import type { EstadoPersonaje, Personaje } from '../personaje/personaje';
 
-export type Que = 'ir' | 'coger' | 'guardar' | 'agua' | 'fuego' | 'oficio' | 'comer' | 'descansar' | 'dormir' | 'charlar' | 'mirar' | 'corretear' | 'huir';
+export type Que = 'ir' | 'coger' | 'guardar' | 'agua' | 'fuego' | 'oficio' | 'comer' | 'descansar' | 'dormir' | 'charlar' | 'mirar' | 'corretear' | 'huir' | 'obra' | 'fiesta' | 'lazos';
 
 /** Lo que alguien está haciendo. Se puede guardar tal cual. */
 export interface Tarea {
@@ -40,7 +40,16 @@ export interface PersonaGuardada {
   brazos: Objeto[];
   encargo: Tarea | null;
 }
-export interface TribuGuardada { campamento: { x: number; z: number }; personas: PersonaGuardada[] }
+/** Algo que se levanta entre varios. `hecho` y `total`, en segundos de trabajo de una persona. */
+export interface ObraTribu { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hecho: number; total: number }
+export interface TribuGuardada {
+  campamento: { x: number; z: number };
+  personas: PersonaGuardada[];
+  /** Quien se ha unido después de empezar, y quien se ha marchado. */
+  nuevas?: PersonaDef[];
+  idas?: string[];
+  obra?: ObraTribu | null;
+}
 
 /** Una persona de la tribu. Usa la misma física que cuando se la maneja. */
 export class Persona {
@@ -55,6 +64,8 @@ export class Persona {
   rodeo = 0;
   lado = 1;
   atasco = { t: 0, d: Infinity, veces: 0 };
+  /** De viaje con un grupo: adónde. Mientras tanto no decide ni atiende encargos. */
+  viaje: string | null = null;
   /** Segundos hasta volver a mirar si hay peligro. */
   vigila = 0;
 
@@ -84,6 +95,7 @@ export class Persona {
 
 /** Qué hace ahora mismo, en presente y sin tecnicismos. */
 export function haciendo(p: Persona): string {
+  if (p.viaje) return p.dormida ? 'Duerme al raso, de viaje' : p.viaje;
   const t = p.tarea;
   if (!t) return 'Mira qué hace falta';
   const va = t.fase === 'va';
@@ -100,6 +112,9 @@ export function haciendo(p: Persona): string {
     case 'charlar': return va ? `Se acerca a ${t.nombre}` : `Charla con ${t.nombre}`;
     case 'mirar': return va ? 'Se acerca a mirar' : `Observa: ${t.nombre}`;
     case 'corretear': return 'Corretea por el campamento';
+    case 'lazos': return t.fase === 'vuelve' ? 'Trae una liebre' : va ? 'Va a mirar los lazos' : 'Busca caza menor';
+    case 'obra': return va ? `Va a levantar ${t.nombre}` : `Levanta ${t.nombre}`;
+    case 'fiesta': return va ? 'Va a la fiesta' : 'Baila alrededor del fuego';
     case 'huir': return 'Se pone a salvo junto al fuego';
   }
 }

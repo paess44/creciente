@@ -1,0 +1,529 @@
+{
+  "nota": "Las cinco tribus, sus nombres y sus territorios son inventados. Lo que tienen y lo que saben se apoya en lo que se conoce de cada paisaje. Los números (cuánta gente, cuánto cuesta) están pensados para jugar.",
+  "pueblos": [
+    {
+      "id": "encinar",
+      "nombre": "La gente del Encinar",
+      "x": 900,
+      "z": -600,
+      "color": "#8fb05a",
+      "cuantos": 14,
+      "texto": "Viven bajo los robles y no tienen prisa. Conocen cada árbol que da fruto.",
+      "rumor": "Hacia el nordeste, entre los robles, se ve humo por las tardes.",
+      "saludo": "Dejan las lanzas en el suelo antes de acercarse. Buena señal.",
+      "sobra": [
+        {
+          "objeto": "pistachos",
+          "material": "pistacho",
+          "cuantos": 14
+        },
+        {
+          "objeto": "fibra",
+          "material": "fibra-vegetal",
+          "cuantos": 10
+        }
+      ],
+      "falta": [
+        "piedra",
+        "lasca",
+        "piel"
+      ],
+      "faltaTexto": "Buena piedra y pieles",
+      "ensena": {
+        "id": "fuego",
+        "nombre": "Fuego tapado",
+        "texto": "Cubren las brasas con ceniza y tierra, y por la mañana siguen vivas.",
+        "efecto": "Tu fuego gasta la mitad de leña."
+      },
+      "respaldo": {
+        "fuentes": [
+          "gusir-2021",
+          "elwad-basalto-2021"
+        ],
+        "epoca": "Epipaleolítico final",
+        "region": "Próximo Oriente",
+        "certeza": "hipotesis",
+        "nota": "Grupo inventado. Vivir de pistachos y almendras sí consta; tapar las brasas es una deducción."
+      }
+    },
+    {
+      "id": "orilla",
+      "nombre": "La gente de la Orilla",
+      "x": -3950,
+      "z": 900,
+      "color": "#5fb4d6",
+      "cuantos": 18,
+      "texto": "Llevan conchas cosidas a la ropa y huelen a humo de pescado. Miran el agua como tú miras el bosque.",
+      "rumor": "Muy al oeste vive gente que se cuelga conchas del cuello.",
+      "saludo": "Una mujer mayor te pone una concha en la mano y espera a ver qué haces.",
+      "sobra": [
+        {
+          "objeto": "concha",
+          "material": "concha",
+          "cuantos": 12
+        },
+        {
+          "objeto": "pescado-asado",
+          "material": "pescado-asado",
+          "cuantos": 8
+        }
+      ],
+      "falta": [
+        "piedra",
+        "piel",
+        "cuerno"
+      ],
+      "faltaTexto": "Piedra que corte y pieles",
+      "ensena": {
+        "id": "pesca",
+        "nombre": "Nasas",
+        "texto": "Cestos con la boca hacia dentro: el pez entra y no sabe salir. Se dejan por la noche.",
+        "efecto": "Cada mañana hay pescado en el campamento."
+      },
+      "respaldo": {
+        "fuentes": [
+          "bar-yosef-mayer-dentalium-2008",
+          "zohar-2018"
+        ],
+        "epoca": "Epipaleolítico",
+        "region": "Costa del Levante",
+        "certeza": "hipotesis",
+        "nota": "Grupo inventado. Las conchas viajaban cientos de kilómetros; en Ohalo II se pescaba mucho, seguramente con redes o nasas."
+      }
+    },
+    {
+      "id": "pozo",
+      "nombre": "La gente del Pozo",
+      "x": 2560,
+      "z": 3760,
+      "color": "#e0a84a",
+      "cuantos": 11,
+      "texto": "Pocos y curtidos. Saben dónde hay agua cuando parece que no la hay.",
+      "rumor": "Al sur, en la tierra seca, hay gente que sale de caza en grandes grupos.",
+      "saludo": "Lo primero que ofrecen es agua. Aquí eso es mucho.",
+      "sobra": [
+        {
+          "objeto": "betun",
+          "material": "betun",
+          "cuantos": 8
+        },
+        {
+          "objeto": "piel",
+          "material": "piel",
+          "cuantos": 6
+        }
+      ],
+      "falta": [
+        "rama",
+        "lena",
+        "pistachos",
+        "grano",
+        "almendras"
+      ],
+      "faltaTexto": "Leña y frutos secos",
+      "ensena": {
+        "id": "caza",
+        "nombre": "Cerrar el paso",
+        "texto": "Unos espantan a la manada y otros esperan donde el terreno se estrecha.",
+        "efecto": "Las cacerías salen mejor y traen más."
+      },
+      "respaldo": {
+        "fuentes": [
+          "martin-2016",
+          "boeda-1996"
+        ],
+        "epoca": "Epipaleolítico",
+        "region": "Este de Jordania",
+        "certeza": "hipotesis",
+        "nota": "Grupo inventado. La caza de gacelas y équidos sí consta; el modo de rodearlas es una deducción."
+      }
+    },
+    {
+      "id": "lago",
+      "nombre": "La gente del Lago Alto",
+      "x": 3560,
+      "z": -3560,
+      "color": "#8a86d8",
+      "cuantos": 16,
+      "texto": "Visten pieles dobles y levantan las chozas sobre un anillo de piedra para que no entre el viento.",
+      "rumor": "Más allá de las montañas del nordeste hay gente que tiene piedra negra a montones.",
+      "saludo": "Te miran un rato largo. Después, alguien se ríe de tu ropa fina.",
+      "sobra": [
+        {
+          "objeto": "piedra",
+          "material": "obsidiana",
+          "cuantos": 8
+        },
+        {
+          "objeto": "piel",
+          "material": "piel",
+          "cuantos": 4
+        }
+      ],
+      "falta": [
+        "fibra",
+        "cordel",
+        "pistachos",
+        "concha"
+      ],
+      "faltaTexto": "Fibra, cordel y frutos secos",
+      "ensena": {
+        "id": "abrigo",
+        "nombre": "Chozas con zócalo",
+        "texto": "Un anillo de piedras abajo y las ramas mejor apretadas: cabe más gente y no se cuela el frío.",
+        "efecto": "En cada choza duerme una persona más."
+      },
+      "respaldo": {
+        "fuentes": [
+          "obsidiana-chia-sabz",
+          "belfer-cohen-1991"
+        ],
+        "epoca": "Epipaleolítico final - Neolítico inicial",
+        "region": "Lago Van y Levante",
+        "certeza": "hipotesis",
+        "nota": "Grupo inventado. La obsidiana de esa zona viajó muy lejos, y hay casas natufienses con base de piedra, pero en el Levante."
+      }
+    },
+    {
+      "id": "cedros",
+      "nombre": "La gente de la Sombra",
+      "x": -2800,
+      "z": -3150,
+      "color": "#4f8f6a",
+      "cuantos": 13,
+      "texto": "Hablan bajo, como el bosque. Guardan la caza colgada donde da el humo.",
+      "rumor": "Al noroeste, donde los árboles tapan el sol, se oye golpear madera.",
+      "saludo": "No los has visto llegar. Ya estaban ahí.",
+      "sobra": [
+        {
+          "objeto": "lena",
+          "material": "madera-cedro",
+          "cuantos": 6
+        },
+        {
+          "objeto": "carne-asada",
+          "material": "carne-asada",
+          "cuantos": 8
+        }
+      ],
+      "falta": [
+        "concha",
+        "betun",
+        "piedra"
+      ],
+      "faltaTexto": "Conchas, betún y piedra",
+      "ensena": {
+        "id": "conserva",
+        "nombre": "Ahumar",
+        "texto": "Tiras finas colgadas sobre un fuego de leña verde, que haga humo y no llama.",
+        "efecto": "La comida guardada aguanta más del doble."
+      },
+      "respaldo": {
+        "fuentes": [
+          "hajar-2010"
+        ],
+        "epoca": "Tardiglaciar",
+        "region": "Montes del Líbano",
+        "certeza": "hipotesis",
+        "nota": "Grupo inventado. De ahumar en esta época y zona no he encontrado prueba directa."
+      }
+    }
+  ],
+  "metas": [
+    {
+      "id": "aguantar",
+      "nombre": "Un campamento que aguanta",
+      "porque": "Con comida y techo para todos se puede pensar en algo más que en mañana.",
+      "tareas": [
+        {
+          "que": "comida",
+          "n": 2,
+          "texto": "Días de comida guardada"
+        },
+        {
+          "que": "lena",
+          "n": 25,
+          "texto": "Leña guardada"
+        },
+        {
+          "que": "chozas",
+          "n": 4,
+          "texto": "Chozas en pie"
+        }
+      ],
+      "premio": {
+        "texto": "El humo de tu fuego se ve de lejos, y alguien lo ha seguido.",
+        "gente": 2,
+        "animo": 10
+      }
+    },
+    {
+      "id": "alrededor",
+      "nombre": "Saber qué hay alrededor",
+      "porque": "Nadie de aquí ha ido nunca a más de una mañana de camino.",
+      "tareas": [
+        {
+          "que": "salidas",
+          "n": 1,
+          "texto": "Expediciones de vuelta"
+        },
+        {
+          "que": "parajes",
+          "n": 3,
+          "texto": "Lugares descubiertos"
+        },
+        {
+          "que": "conocidos",
+          "n": 1,
+          "texto": "Tribus encontradas"
+        }
+      ],
+      "premio": {
+        "texto": "Los relatos del viaje corren de boca en boca. Ahora todos quieren ir.",
+        "animo": 15
+      }
+    },
+    {
+      "id": "vecinos",
+      "nombre": "No estamos solos",
+      "porque": "Lo que aquí falta, a otros les sobra. Y al revés.",
+      "tareas": [
+        {
+          "que": "trueques",
+          "n": 2,
+          "texto": "Trueques o regalos"
+        },
+        {
+          "que": "sabe",
+          "n": 1,
+          "texto": "Cosas aprendidas de otros"
+        },
+        {
+          "que": "fiestas",
+          "n": 1,
+          "texto": "Noches de fiesta"
+        }
+      ],
+      "premio": {
+        "texto": "Una familia vecina decide quedarse contigo.",
+        "gente": 2,
+        "animo": 10
+      }
+    },
+    {
+      "id": "bocas",
+      "nombre": "Más bocas, más manos",
+      "porque": "Cada persona que llega trae dos manos y un estómago.",
+      "tareas": [
+        {
+          "que": "gente",
+          "n": 16,
+          "texto": "Personas en la tribu"
+        },
+        {
+          "que": "chozas",
+          "n": 6,
+          "texto": "Chozas en pie"
+        },
+        {
+          "que": "comida",
+          "n": 3,
+          "texto": "Días de comida guardada"
+        },
+        {
+          "que": "hoyos",
+          "n": 1,
+          "texto": "Hoyos para guardar"
+        }
+      ],
+      "premio": {
+        "texto": "Los mayores dicen que nunca habían visto un campamento tan grande.",
+        "animo": 15
+      }
+    },
+    {
+      "id": "saberes",
+      "nombre": "Lo que saben los demás",
+      "porque": "Cada tierra enseña algo distinto a quien vive en ella.",
+      "tareas": [
+        {
+          "que": "climas",
+          "n": 3,
+          "texto": "Paisajes lejanos pisados"
+        },
+        {
+          "que": "sabe",
+          "n": 3,
+          "texto": "Cosas aprendidas de otros"
+        },
+        {
+          "que": "amigos",
+          "n": 2,
+          "texto": "Tribus amigas"
+        }
+      ],
+      "premio": {
+        "texto": "Ya se habla de tu gente en sitios que no conoces.",
+        "gente": 2,
+        "animo": 10
+      }
+    },
+    {
+      "id": "banda",
+      "nombre": "Una banda grande",
+      "porque": "Con tanta gente ya no basta con ir a por lo que hay: hay que organizarse.",
+      "tareas": [
+        {
+          "que": "gente",
+          "n": 20,
+          "texto": "Personas en la tribu"
+        },
+        {
+          "que": "chozas",
+          "n": 7,
+          "texto": "Chozas en pie"
+        },
+        {
+          "que": "parajes",
+          "n": 8,
+          "texto": "Lugares descubiertos"
+        },
+        {
+          "que": "comida",
+          "n": 3,
+          "texto": "Días de comida guardada"
+        }
+      ],
+      "premio": {
+        "texto": "Llegan mensajes de otras tribus: quieren venir a conocerte.",
+        "animo": 15
+      }
+    },
+    {
+      "id": "encuentro",
+      "nombre": "El gran encuentro",
+      "porque": "Muchas tribus alrededor de un mismo fuego. Nadie recuerda algo así.",
+      "tareas": [
+        {
+          "que": "amigos",
+          "n": 3,
+          "texto": "Tribus amigas"
+        },
+        {
+          "que": "encuentro",
+          "n": 3,
+          "texto": "Tribus en una misma fiesta"
+        }
+      ],
+      "premio": {
+        "texto": "Esa noche se habla de quedarse, de no levantar más el campamento. Aquí empieza otra época.",
+        "gente": 2,
+        "animo": 30
+      }
+    }
+  ],
+  "nombres": [
+    "Arsu",
+    "Belit",
+    "Kaya",
+    "Damo",
+    "Esha",
+    "Ferun",
+    "Gita",
+    "Ilan",
+    "Jaru",
+    "Kesi",
+    "Lomar",
+    "Maela",
+    "Nuri",
+    "Osha",
+    "Pirin",
+    "Rael",
+    "Salu",
+    "Tamer",
+    "Unai",
+    "Vesna",
+    "Yaro",
+    "Zeli",
+    "Adun",
+    "Brina",
+    "Cael",
+    "Dalia",
+    "Enki",
+    "Fara",
+    "Goran",
+    "Hesta",
+    "Imra",
+    "Kolo"
+  ],
+  "rumores": {
+    "mar": "Al oeste el suelo se acaba y empieza un agua que no se puede beber.",
+    "dunas": "Al sur, el viento amontona la tierra como si fuera nieve.",
+    "oasis": "En mitad de la tierra seca del sur hay un sitio verde.",
+    "salar": "Al sudeste, una llanura blanca que cruje al pisarla.",
+    "manantial-negro": "Al sur mana un barro negro que lo pega todo.",
+    "cedros": "Al noroeste hay árboles que tapan el sol.",
+    "paso": "Al nordeste, la única puerta para cruzar la montaña.",
+    "lago": "Detrás de las montañas del nordeste, un lago más cerca del cielo.",
+    "volcan": "Al sudeste, una montaña partida por arriba.",
+    "mesa": "Al noroeste, un monte con la cima plana.",
+    "cuernos": "Al nordeste, dos picos que parecen cuernos.",
+    "agujas": "Al sur, piedras en pie como personas.",
+    "arbol": "Al oeste, el árbol más viejo que nadie recuerda.",
+    "cueva-rio": "Río arriba hay una cueva seca.",
+    "cueva-norte": "Muy al norte, una roca con techo.",
+    "cueva-este": "Al este, un abrigo en la piedra."
+  },
+  "hallazgos": {
+    "valle": {
+      "objeto": "fibra",
+      "material": "fibra-vegetal",
+      "texto": "Junto al río la hierba les llegaba a la cintura."
+    },
+    "bosque": {
+      "objeto": "pistachos",
+      "material": "pistacho",
+      "texto": "Había tantos frutos que volvieron con los bolsos llenos."
+    },
+    "estepa": {
+      "objeto": "grano",
+      "material": "cereal-silvestre",
+      "texto": "Hierba hasta donde alcanza la vista, y grano para quien se agache."
+    },
+    "marisma": {
+      "objeto": "fibra",
+      "material": "fibra-vegetal",
+      "texto": "Barro, cañas y más pájaros de los que se pueden contar."
+    },
+    "colinas": {
+      "objeto": "piedra",
+      "material": "silex",
+      "texto": "En las laderas asoma piedra de la buena."
+    },
+    "montana": {
+      "objeto": "piedra",
+      "material": "silex",
+      "texto": "Arriba hace frío y se ve todo lo que han andado."
+    },
+    "desierto": {
+      "objeto": "betun",
+      "material": "betun",
+      "texto": "El suelo quema de día y hiela de noche. Encontraron grumos negros que pegan."
+    },
+    "costa": {
+      "objeto": "concha",
+      "material": "concha",
+      "texto": "Un agua sin fin que va y viene. Trajeron conchas."
+    },
+    "cedros": {
+      "objeto": "lena",
+      "material": "madera-cedro",
+      "texto": "Árboles que no abarcan tres personas. La madera huele bien."
+    },
+    "meseta": {
+      "objeto": "piedra",
+      "material": "obsidiana",
+      "texto": "Viento, hierba amarilla y una piedra negra que corta como ninguna."
+    }
+  }
+}

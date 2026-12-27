@@ -6,7 +6,7 @@ export interface Lugar { tipo: TipoLugar; x: number; y: number; z: number; giro:
 export const LUGARES: Record<TipoLugar, { nombre: string; texto: string; radio: number; duraDias: number; max: number; guarda?: { kg: number; litros: number; ritmo: number } }> = {
   hoguera: { nombre: 'Hoguera', texto: 'Da calor y luz, asa la carne y espanta a las fieras.', radio: 5, duraDias: 0.3, max: 12 },
   cama: { nombre: 'Cama de hierba', texto: 'Para dormir y despertar mejor.', radio: 2.4, duraDias: 40, max: 6 },
-  choza: { nombre: 'Choza de ramas', texto: 'Dentro no pasas frío.', radio: 1.9, duraDias: 60, max: 6 },
+  choza: { nombre: 'Choza de ramas', texto: 'Dentro no pasas frío.', radio: 1.9, duraDias: 60, max: 10 },
   // `ritmo`: lo deprisa que se pasa dentro la comida; al aire es 1.
   cesto: { nombre: 'Cesto grande', texto: 'Guarda 40 kilos de lo que sea.', radio: 0.6, duraDias: 9999, max: 8, guarda: { kg: 40, litros: 60, ritmo: 0.85 } },
   hoyo: { nombre: 'Hoyo con tapa', texto: 'Guarda 90 kilos y conserva la comida más del doble de tiempo.', radio: 0.7, duraDias: 9999, max: 6, guarda: { kg: 90, litros: 120, ritmo: 0.4 } },

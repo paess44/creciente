@@ -1,6 +1,7 @@
 import { EntradaAlta } from '../entrada/alta';
 import type { Juego } from '../juego';
 import { Gente } from '../render/gente';
+import type { PersonaDef } from '../sim/datos/tipos';
 import { haciendo, type Persona, type Que } from '../sim/tribu/persona';
 import type { SucesoTribu } from '../sim/tribu/tribu';
 import { MARCAS, TRAZOS, trazo } from './iconos';
@@ -12,12 +13,13 @@ const PASOS = 'M9 4c2 0 2.500 3 2 5s-3.500 2-4 0 0-5 2-5zM7.500 12l3-.5M15 11c2 
 const MANOS = 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500';
 const ICONO: Record<Que, string> = {
   ir: PASOS, coger: TRAZOS.coger, guardar: TRAZOS.guardar, agua: TRAZOS.agua, fuego: TRAZOS.fuego, oficio: MANOS, comer: TRAZOS.comer,
-  descansar: TRAZOS.descansar, dormir: TRAZOS.dormir, charlar: OIDO, mirar: TRAZOS.otear, corretear: PASOS, huir: 'M12 3v11M12 18v2',
+  descansar: TRAZOS.descansar, dormir: TRAZOS.dormir, charlar: OIDO, mirar: TRAZOS.otear, corretear: PASOS, lazos: TRAZOS.coger, obra: MANOS, fiesta: 'M9 18a2.500 2.500 0 1 1-2.500-2.500H9zM9 15.500V5l10-2v11M19 14a2.500 2.500 0 1 1-2.500-2.500H19', huir: 'M12 3v11M12 18v2',
 };
 
 /** Una cara sencilla con los colores de cada cual, para reconocerla de lejos y en las listas. */
-export function cara(p: Persona): string {
-  const a = p.def.aspecto;
+export const cara = (p: Persona): string => caraDe(p.def);
+export function caraDe(def: PersonaDef): string {
+  const a = def.aspecto;
   const largo = a.peinado === 'largo' ? `<path fill="${a.pelo}" d="M4.500 11h15l-1 10h-13z"/>` : '';
   const mono = a.peinado === 'moño' ? `<circle cx="12" cy="3" r="2.600" fill="${a.pelo}"/>` : '';
   const barba = a.barba ? `<path fill="${a.pelo}" d="M5.500 14c2 2 4 1.500 6.500.500 2.500 1 4.500 1.500 6.500-.500-.500 5-3 7.500-6.500 7.500S6 19 5.500 14z"/>` : '<path stroke="#7c3f2e" stroke-width="1.200" d="M10 17.500q2 1.300 4 0"/>';
@@ -155,6 +157,7 @@ export class AltaUI {
     if (a === 'cerrar') { j.elegidas = []; j.siguiendo = null; }
     else if (a === 'seguir') { if (j.siguiendo === p) j.siguiendo = null; else j.verA(p, 20); }
     else if (a === 'entrar') { this.rodear(false); this.cerrarGente(); this.alEntrar(); j.entrar(p); }
+    else if (a === 'vuelve') { const s = j.sociedad.g.salidas.find((q) => q.quienes.includes(p.def.id)); if (s) { j.sociedad.volver(s); this.av.avisar('Dan la vuelta y vuelven a casa.'); } }
     else if (a === 'suelta') for (const q of j.elegidas) j.tribu.liberar(q);
     this.av.suena('toca');
     this.pintarTarjeta();
@@ -162,6 +165,7 @@ export class AltaUI {
 
   private contar(s: SucesoTribu): void {
     const j = this.juego;
+    if (s.que === 'obra') { this.av.avisar(s.texto); this.av.suena('hecho'); return; }
     if (s.que === 'hecho') { if (!j.elegidas.includes(s.persona)) this.av.avisar(s.texto); this.av.suena('hecho'); return; }
     this.av.suena(s.que === 'peligro' || s.que === 'herida' ? 'peligro' : 'no');
     // Si se le tiene delante ya se lee en su bocadillo.
@@ -264,6 +268,10 @@ export class AltaUI {
     const c = j.tribu.campamento;
     poner('campamento', 'sitio casa', `<i>${trazo(MARCAS.campamento.trazo)}</i><b>Campamento</b>`, c.x, c.z);
     j.mapa.marcas.forEach((m, i) => poner(`m${i}`, 'sitio', `<i style="color:${MARCAS[m.tipo].color}">${trazo(MARCAS[m.tipo].trazo)}</i>`, m.x, m.z));
+    for (const p of j.epoca.vecinos.pueblos) if (j.sociedad.conoce(p.id)) {
+      const s = j.sociedad.sitio(p.id);
+      poner(`p${p.id}`, 'sitio', `<i style="color:${p.color}">${trazo(MARCAS.campamento.trazo)}</i><b>${p.nombre}</b>`, s.x, s.z);
+    }
     if (cam.dist > 120) for (const h of j.epoca.mundo.hitos) {
       if (!j.taller.saber.vistos.includes(`hito:${h.id}`)) continue;
       const q = j.gen.colocados.find((g) => g.hito === h.id) ?? h;
@@ -278,13 +286,14 @@ export class AltaUI {
     let html = '';
     if (e.length === 1) {
       const p = e[0];
-      const como = p.cuerpo.salud < 45 ? 'Con heridas' : p.cansancio > 72 ? 'Con cansancio' : p.cansancio > 45 ? 'Algo de cansancio' : 'En forma';
+      const como = p.cuerpo.salud < 45 ? 'Con heridas' : p.cuerpo.comida < 15 ? 'Con hambre' : p.cansancio > 72 ? 'Con cansancio' : p.cansancio > 45 ? 'Algo de cansancio' : 'En forma';
       html = `<i>${cara(p)}</i><div><b>${p.def.nombre}</b> <small>${p.def.anios} años · ${como}</small><p>${haciendo(p)}</p><small>${p.tarea ? `${p.tarea.porque}.` : ''}</small></div>
         <button data-a="seguir" class="${j.siguiendo === p ? 'activo' : ''}">${trazo(TRAZOS.otear)}Seguir</button><button data-a="entrar" class="principal">${trazo('M12 6a3 3 0 1 0 .01 0M6 20c0-5 3-7 6-7s6 2 6 7')}Ser ${p.def.nombre}</button>`;
     } else if (e.length) {
       html = `<div><b>${e.length} personas</b><p>${e.map((p) => p.def.nombre).join(', ')}</p><small>Toca adónde van.</small></div>`;
     }
-    if (html) html += `${e.some((p) => p.tarea?.pedida) ? `<button data-a="suelta">${trazo('M4 12a8 8 0 1 1 3 6M4 19v-5h5')}A lo suyo</button>` : ''}<button data-a="cerrar" class="cerrar" aria-label="Soltar">${trazo('M6 6l12 12M18 6L6 18')}</button>`;
+    const viaje = e.length ? j.sociedad.g.salidas.find((s) => s.fase === 'va' && s.que !== 'mudarse' && s.quienes.includes(e[0].def.id)) : undefined;
+    if (html) html += `${viaje ? `<button data-a="vuelve">${trazo('M4 12a8 8 0 1 1 3 6M4 19v-5h5')}Volver</button>` : ''}${e.some((p) => p.tarea?.pedida) ? `<button data-a="suelta">${trazo('M4 12a8 8 0 1 1 3 6M4 19v-5h5')}A lo suyo</button>` : ''}<button data-a="cerrar" class="cerrar" aria-label="Soltar">${trazo('M6 6l12 12M18 6L6 18')}</button>`;
     if (html === this.tarjeta) return;
     this.tarjeta = html;
     caja.hidden = !html;
@@ -295,10 +304,10 @@ export class AltaUI {
     const caja = $('gente');
     if (caja.hidden) return;
     const j = this.juego;
-    const firma = j.tribu.personas.map((p) => haciendo(p) + j.elegidas.includes(p)).join();
+    const firma = j.tribu.personas.map((p) => p.def.id + haciendo(p) + j.elegidas.includes(p)).join();
     if (firma === this.filas) return;
     // Solo cambian los textos: así un toque a medias no se pierde.
-    const nueva = !this.filas;
+    const nueva = !this.filas || caja.children.length !== j.tribu.personas.length || j.tribu.personas.some((p, i) => (caja.children[i] as HTMLElement).dataset.id !== p.def.id);
     this.filas = firma;
     if (nueva) caja.innerHTML = j.tribu.personas.map((p) => `<button data-id="${p.def.id}"><i>${cara(p)}</i><span><b>${p.def.nombre}</b><small></small></span></button>`).join('');
     j.tribu.personas.forEach((p, i) => {

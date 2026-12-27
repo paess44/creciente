@@ -1,0 +1,600 @@
+[
+  {
+    "id": "cedro",
+    "nombre": "Cedro",
+    "cientifico": "Cedrus libani",
+    "modelo": "cedro",
+    "capa": "alta",
+    "densidad": {
+      "cedros": 88
+    },
+    "escala": [
+      0.8,
+      1.9
+    ],
+    "color": "#54724c",
+    "colorSecundario": "#6d5038",
+    "pendienteMax": 1.05,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "tronco": 0.34,
+    "aprovechar": [
+      {
+        "id": "talar",
+        "verbo": "Cortar",
+        "da": [
+          {
+            "objeto": "lena",
+            "material": "madera-cedro",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "objeto": "rama",
+            "material": "madera-cedro",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 20,
+        "uso": "cortar",
+        "aguante": 16,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "hajar-2010",
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Tardiglaciar - Holoceno",
+      "region": "Montes del Líbano",
+      "certeza": "probable"
+    }
+  },
+  {
+    "id": "pino",
+    "nombre": "Pino",
+    "cientifico": "Pinus brutia",
+    "modelo": "pino",
+    "capa": "alta",
+    "densidad": {
+      "costa": 30,
+      "cedros": 9
+    },
+    "escala": [
+      0.75,
+      1.4
+    ],
+    "color": "#6f8f4c",
+    "colorSecundario": "#8a5f41",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "tronco": 0.24,
+    "aprovechar": [
+      {
+        "id": "talar",
+        "verbo": "Cortar",
+        "da": [
+          {
+            "objeto": "lena",
+            "material": "madera-pino",
+            "min": 3,
+            "max": 4
+          },
+          {
+            "objeto": "rama",
+            "material": "madera-pino",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 20,
+        "uso": "cortar",
+        "aguante": 11,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Tardiglaciar - Holoceno",
+      "region": "Levante mediterráneo",
+      "certeza": "probable",
+      "nota": "El pino está en el polen; la especie concreta sale de la vegetación actual."
+    }
+  },
+  {
+    "id": "enebro",
+    "nombre": "Enebro",
+    "cientifico": "Juniperus",
+    "modelo": "enebro",
+    "capa": "alta",
+    "densidad": {
+      "meseta": 8,
+      "cedros": 10
+    },
+    "escala": [
+      0.6,
+      1.3
+    ],
+    "color": "#5f7350",
+    "colorSecundario": "#74563f",
+    "pendienteMax": 1.1,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "tronco": 0.2,
+    "aprovechar": [
+      {
+        "id": "talar",
+        "verbo": "Cortar",
+        "da": [
+          {
+            "objeto": "lena",
+            "material": "madera-enebro",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "objeto": "rama",
+            "material": "madera-enebro",
+            "min": 2,
+            "max": 3
+          }
+        ],
+        "renueva": 20,
+        "uso": "cortar",
+        "aguante": 9,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "baird-2013",
+        "pickarski-litt-2017"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Meseta de Anatolia",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "palmera",
+    "nombre": "Palmera datilera",
+    "cientifico": "Phoenix dactylifera",
+    "modelo": "palmera",
+    "capa": "alta",
+    "densidad": {
+      "valle": 70,
+      "desierto": 24
+    },
+    "escala": [
+      0.8,
+      1.25
+    ],
+    "color": "#7d9a4a",
+    "colorSecundario": "#8a6a45",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "tronco": 0.2,
+    "cercaDe": {
+      "hito": "oasis",
+      "radio": 190
+    },
+    "aprovechar": [
+      {
+        "id": "fruto",
+        "verbo": "Coger dátiles",
+        "da": [
+          {
+            "objeto": "datiles",
+            "material": "datil",
+            "min": 3,
+            "max": 5
+          }
+        ],
+        "renueva": 9
+      }
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin datos tan antiguos",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Que hubiera palmeras silvestres en los oasis es probable; no he encontrado restos comprobados de esta época."
+    }
+  },
+  {
+    "id": "lentisco",
+    "nombre": "Lentisco",
+    "cientifico": "Pistacia lentiscus",
+    "modelo": "mata",
+    "capa": "alta",
+    "densidad": {
+      "costa": 58
+    },
+    "escala": [
+      0.7,
+      1.4
+    ],
+    "color": "#6c8a44",
+    "colorSecundario": "#6d5640",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "aprovechar": [
+      {
+        "id": "rama",
+        "verbo": "Coger ramas",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-pistacho",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 6
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Holoceno",
+      "region": "Levante mediterráneo",
+      "certeza": "hipotesis",
+      "nota": "Es típico del monte bajo actual; sin comprobar para esta fecha."
+    }
+  },
+  {
+    "id": "jara",
+    "nombre": "Jara",
+    "cientifico": "Cistus",
+    "modelo": "cojin",
+    "capa": "baja",
+    "densidad": {
+      "costa": 210
+    },
+    "escala": [
+      0.8,
+      1.5
+    ],
+    "color": "#7c9150",
+    "colorSecundario": "#e8c8d4",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Actual",
+      "region": "Levante mediterráneo",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Vegetación actual, sin comprobar para esta fecha."
+    }
+  },
+  {
+    "id": "astragalo",
+    "nombre": "Astrágalo espinoso",
+    "cientifico": "Astragalus",
+    "modelo": "cojin",
+    "capa": "baja",
+    "densidad": {
+      "meseta": 170,
+      "desierto": 22
+    },
+    "escala": [
+      0.7,
+      1.4
+    ],
+    "color": "#8b9460",
+    "colorSecundario": "#d9c27a",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.5
+    ],
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Actual",
+      "region": "Meseta de Anatolia",
+      "certeza": "hipotesis",
+      "pendiente": true,
+      "nota": "Vegetación actual, sin comprobar para esta fecha."
+    }
+  },
+  {
+    "id": "rama-cedro",
+    "nombre": "Rama caída de cedro",
+    "cientifico": "Cedrus libani",
+    "modelo": "rama",
+    "capa": "baja",
+    "densidad": {
+      "cedros": 30
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#8d6242",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-cedro",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "hajar-2010",
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Tardiglaciar - Holoceno",
+      "region": "Montes del Líbano",
+      "certeza": "probable"
+    }
+  },
+  {
+    "id": "rama-pino",
+    "nombre": "Rama caída de pino",
+    "cientifico": "Pinus brutia",
+    "modelo": "rama",
+    "capa": "baja",
+    "densidad": {
+      "costa": 14
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#9a744c",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-pino",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "cheddadi-khater-2016"
+      ],
+      "epoca": "Tardiglaciar - Holoceno",
+      "region": "Levante mediterráneo",
+      "certeza": "probable",
+      "nota": "El pino está en el polen; la especie concreta sale de la vegetación actual."
+    }
+  },
+  {
+    "id": "rama-enebro",
+    "nombre": "Rama seca de enebro",
+    "cientifico": "Juniperus",
+    "modelo": "rama",
+    "capa": "baja",
+    "densidad": {
+      "meseta": 12
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#7f5742",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger rama",
+        "da": [
+          {
+            "objeto": "rama",
+            "material": "madera-enebro",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "baird-2013",
+        "pickarski-litt-2017"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Meseta de Anatolia",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "obsidiana-lago",
+    "nombre": "Obsidiana suelta",
+    "modelo": "canto",
+    "capa": "baja",
+    "densidad": {
+      "meseta": 26
+    },
+    "escala": [
+      0.8,
+      1.3
+    ],
+    "color": "#2a2933",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "cercaDe": {
+      "hito": "lago",
+      "radio": 1250
+    },
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger obsidiana",
+        "da": [
+          {
+            "objeto": "piedra",
+            "material": "obsidiana",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "renueva": 5,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "obsidiana-chia-sabz"
+      ],
+      "epoca": "Neolítico precerámico",
+      "region": "Nemrut Dağ, junto al lago Van",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "concha-playa",
+    "nombre": "Conchas de la playa",
+    "modelo": "canto",
+    "capa": "baja",
+    "densidad": {
+      "costa": 150
+    },
+    "escala": [
+      0.6,
+      0.95
+    ],
+    "color": "#efe3cf",
+    "pendienteMax": 0.95,
+    "agua": [
+      -3.2,
+      0.12
+    ],
+    "cercaDe": {
+      "hito": "mar",
+      "radio": 900
+    },
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger conchas",
+        "da": [
+          {
+            "objeto": "concha",
+            "material": "concha",
+            "min": 1,
+            "max": 3
+          }
+        ],
+        "renueva": 4,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "bar-yosef-mayer-dentalium-2008"
+      ],
+      "epoca": "Epipaleolítico",
+      "region": "Costa del Levante",
+      "certeza": "demostrado"
+    }
+  },
+  {
+    "id": "betun-suelto",
+    "nombre": "Grumo de betún",
+    "modelo": "canto",
+    "capa": "baja",
+    "densidad": {
+      "desierto": 90,
+      "estepa": 90
+    },
+    "escala": [
+      0.8,
+      1.4
+    ],
+    "color": "#1f1b19",
+    "pendienteMax": 0.95,
+    "agua": [
+      -999,
+      -0.1
+    ],
+    "cercaDe": {
+      "hito": "manantial-negro",
+      "radio": 120
+    },
+    "aprovechar": [
+      {
+        "id": "coger",
+        "verbo": "Coger betún",
+        "da": [
+          {
+            "objeto": "betun",
+            "material": "betun",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "renueva": 6,
+        "quita": true
+      }
+    ],
+    "respaldo": {
+      "fuentes": [
+        "boeda-1996"
+      ],
+      "epoca": "Paleolítico medio en adelante",
+      "region": "Siria",
+      "certeza": "demostrado"
+    }
+  }
+]

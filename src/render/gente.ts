@@ -21,16 +21,27 @@ export class Gente {
   private blanco = new MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, fog: false });
   private rojo = new MeshBasicMaterial({ color: '#ff9a4a', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, fog: false });
 
-  constructor(personas: Persona[], private vitrina: Vitrina) {
-    personas.forEach((p, i) => {
+  constructor(private personas: Persona[], private vitrina: Vitrina) {
+    this.repasar();
+  }
+  /** Quien llega tiene su figura y a quien se va se le quita. */
+  private repasar(): void {
+    for (const [p, { f }] of this.figuras) if (!this.personas.includes(p)) {
+      this.grupo.remove(f.raiz);
+      f.malla.geometry.dispose();
+      f.malla.skeleton.dispose();
+      this.figuras.delete(p);
+    }
+    for (const p of this.personas) if (!this.figuras.has(p)) {
       const f = new Figura(p.def.aspecto);
-      f.desfase = i * 1.37;
+      f.desfase = this.figuras.size * 1.37;
       this.figuras.set(p, { f, lleva: '-' });
       this.grupo.add(f.raiz);
-    });
+    }
   }
 
   de(p: Persona): Figura {
+    if (!this.figuras.has(p)) this.repasar();
     return this.figuras.get(p)!.f;
   }
 
@@ -42,6 +53,7 @@ export class Gente {
 
   actualizar(dentro: Persona | null, t: number, lente: PerspectiveCamera, dt: number): void {
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(lente.projectionMatrix, lente.matrixWorldInverse));
+    if (this.figuras.size !== this.personas.length || !this.figuras.has(this.personas[this.personas.length - 1])) this.repasar();
     for (const [p, q] of this.figuras) {
       if (p === dentro) { q.lleva = '-'; q.f.tumbada = false; continue; }
       const s = Gente.sitio(p, t);
@@ -78,11 +90,12 @@ export class Gente {
     for (const m of [...this.aros, ...this.metas]) m.visible = false;
     // De lejos los aros crecen para que se sigan viendo.
     const k = Math.max(1, dist / 32);
+    let n = 0;
     elegidas.forEach((p, i) => {
       const s = Gente.sitio(p, t);
       this.poner(this.aros, i, this.blanco, s.x, s.y, s.z, k * p.def.aspecto.talla);
       const q = p.tarea;
-      if (q?.pedida && q.fase !== 'hace') this.poner(this.metas, i, this.rojo, q.x, suelo(q.x, q.z), q.z, k * (0.75 + Math.sin(reloj * 5) * 0.12));
+      if (q?.pedida && q.fase !== 'hace') this.poner(this.metas, n++, this.rojo, q.x, suelo(q.x, q.z), q.z, k * (0.75 + Math.sin(reloj * 5) * 0.12));
     });
   }
 

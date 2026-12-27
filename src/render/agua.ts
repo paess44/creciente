@@ -71,7 +71,7 @@ export class AguaRender {
           vec3 cielo = mix( uHorizonte, uCielo, smoothstep( 0.0, 0.6, r.y ) );
           vec3 c = mix( agua, cielo, fres );
           c += uSolColor * pow( max( dot( r, uSol ), 0.0 ), 220.0 ) * 1.6;
-          float espuma = smoothstep( 0.3, 0.02, prof + 0.09 * sin( uTiempo * 1.4 + vPos.x * 0.7 + vPos.z * 0.9 ) );
+          float espuma = smoothstep( 0.3, 0.02, prof + 0.09 * sin( uTiempo * 1.2 + vPos.x * 0.07 + vPos.z * 0.09 - prof * 9.0 ) );
           c = mix( c, vec3( 0.92, 0.95, 0.92 ) * uLuz, espuma * 0.35 );
           float alfa = mix( 0.5, 0.94, smoothstep( 0.05, 1.5, prof ) );
           alfa = max( alfa, fres ) * smoothstep( -0.12, 0.08, prof );

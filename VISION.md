@@ -33,6 +33,12 @@ La tribu sobrevive razonablemente sin estar encima. Nada de clics constantes.
 - Sale de observar, experimentar, equivocarse, enseñar, explorar y tratar con otros. Sin puntos: se elige en qué se prueba o qué se enseña, y el resultado depende de materiales, condiciones y personas.
 - El juego no bloquea por fecha. Se puede adelantar a la historia, nunca saltarse la física, la química o la biología.
 
+## Para qué se juega
+
+**Salir, encontrar, volver con ello, vivir mejor, ser más, necesitar más y salir más lejos.** Siempre hay una meta de la tribu a la vista, con lo que falta y lo que se gana, y nunca obliga. Crecer es la recompensa y a la vez el problema siguiente.
+
+Las otras tribus son vecinas, no rivales: a cada una le sobra algo y le falta algo, recuerda cómo se la trata y enseña lo suyo.
+
 ## Expansión
 
 - Explorar, campamentos de temporada, senderos, segunda aldea, trato con otros. Crecer cuesta: bocas, leña, desacuerdos, distancia. Ser pocos y nómadas vale igual.
@@ -41,7 +47,7 @@ La tribu sobrevive razonablemente sin estar encima. Nada de clics constantes.
 
 ## Mundo y materia (de la visión anterior, sigue en pie)
 
-**Mundo.** Unos 4 × 4 km desde una semilla: valle con río, robles y pistachos, estepa, marisma, colinas y montaña. Los recursos dependen del lugar. Día y noche, clima y estaciones. El mapa se dibuja según se explora.
+**Mundo.** Unos 12 × 12 km desde una semilla, con climas de verdad distintos: en el centro, valle con río, robles y pistachos, estepa, marisma, colinas y montaña; alrededor, desierto, costa con mar, bosque de cedros y meseta fría. Es un Próximo Oriente comprimido, no un mapa real. Animales, plantas y recursos dependen del lugar. Día y noche, clima y estaciones. El mapa se dibuja según se explora.
 
 **Materiales y experimentación.** Cada material tiene propiedades (dureza, fragilidad, humedad, plasticidad, ignición, fusión, toxicidad, valor nutritivo…). Acciones: golpear, tallar, moler, calentar, mojar, secar, mezclar, atar, fermentar, enterrar. El resultado sale de reglas, **no de una lista de recetas**. El fuego tiene temperatura real. Los fallos también enseñan.
 

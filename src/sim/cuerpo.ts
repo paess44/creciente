@@ -19,12 +19,14 @@ export interface Ambiente {
 /** Puntos por segundo. Un día de juego son 20 minutos. */
 const GASTO = { comida: 100 / 2000, agua: 100 / 1350 };
 
-export function temperatura(t: TiempoDef, dias: number, altura: number): number {
+/** `clima`: lo que suma el paisaje a media tarde y de madrugada. */
+export function temperatura(t: TiempoDef, dias: number, altura: number, clima?: { tarde: number; noche: number }): number {
   const q = t.temperatura;
   const anio = Math.sin((2 * Math.PI * (dias % t.diasPorAnio)) / t.diasPorAnio);
   // Lo más cálido, a media tarde.
   const dia = Math.cos((dias - Math.floor(dias) - 15 / 24) * 2 * Math.PI);
-  return q.media + q.estacion * anio + q.dia * dia + q.porMetro * Math.max(0, altura - 20);
+  return q.media + q.estacion * anio + q.dia * dia + q.porMetro * Math.max(0, altura - 20)
+    + (clima ? clima.noche + (clima.tarde - clima.noche) * (0.5 + 0.5 * dia) : 0);
 }
 
 /** Hambre, sed, frío y heridas. Avisa con tiempo y nunca mata de golpe. */

@@ -41,7 +41,7 @@ describe('generación', () => {
       let secos = 0, fuera = 0, n = 0;
       for (let i = 1; i < r.x.length - 1; i++) {
         expect(r.nivel[i]).toBeLessThanOrEqual(r.nivel[i - 1] + 1e-6);
-        if (Math.max(Math.abs(r.x[i]), Math.abs(r.z[i])) > 2100) continue;
+        if (Math.max(Math.abs(r.x[i]), Math.abs(r.z[i])) > epoca.mundo.lado / 2) continue;
         n++;
         if (gen.agua(r.x[i], r.z[i], ag).nivel - suelo.en(r.x[i], r.z[i]) < 0.7) secos++;
         // En la orilla (justo fuera del cauce) el terreno debe quedar por encima del agua.

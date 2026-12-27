@@ -1,10 +1,13 @@
-import type { Epoca, HitoDef, MundoDef } from '../datos/tipos';
+import type { Epoca, HitoDef, MundoDef, RegionDef, TiempoDef } from '../datos/tipos';
 import { BIOMAS } from '../datos/tipos';
 import { Ruido } from '../nucleo/ruido';
 import { limitar, mezclar, suave } from '../nucleo/mates';
 import { crearRios, type CercaDeRio, type Rio } from './rios';
 
-export const V = 0, B = 1, E = 2, M = 3, C = 4, T = 5; // índices de BIOMAS
+export const V = 0, B = 1, E = 2, M = 3, C = 4, T = 5, D = 6; // índices de BIOMAS
+/** Paisajes de las afueras, en el orden de BIOMAS a partir de D. */
+export const AFUERAS = BIOMAS.slice(D) as readonly RegionDef['bioma'][];
+const DES = 0, CED = 2, MES = 3;
 
 type Relieve = Extract<HitoDef, { alto: number }>;
 type Colocado = Extract<HitoDef, { elemento: string }>;
@@ -25,6 +28,9 @@ export interface Agua {
   corrienteX: number;
   corrienteZ: number;
 }
+
+/** Qué bioma cede sitio a los de las afueras, y cuánto. */
+const CEDEN = [[B, 1], [E, 1], [C, 1], [T, 0.8]] as const;
 
 const vacio = (): CercaDeRio => ({ d: 1e9, nivel: 0, ancho: 0, dx: 0, dz: 0, caida: 0 });
 
@@ -51,6 +57,12 @@ export class Generador {
   private kMarisma = 0;
   private kColina = 0;
   private kMontana = 0;
+  /** Cuánto manda cada paisaje de las afueras, de 0 a 1. */
+  private kr = new Float32Array(4);
+  /** Nivel del lago que moja este punto (0 = ninguno) y cuánta ribera hay a su alrededor. */
+  private lago = 0;
+  private kLago = 0;
+  private regiones: (RegionDef | undefined)[];
 
   constructor(epoca: Epoca, semilla: number) {
     this.def = epoca.mundo;
@@ -60,6 +72,7 @@ export class Generador {
     this.n3 = new Ruido(this.semilla ^ 0x5bd1);
     this.rios = crearRios(this.def.rios, this.semilla);
     this.r = this.rios.map(vacio);
+    this.regiones = AFUERAS.map((b) => this.def.regiones.find((q) => q.bioma === b));
     this.relieves = this.def.hitos.filter((h): h is Relieve => 'alto' in h);
     this.colocarHitos();
   }
@@ -108,6 +121,9 @@ export class Generador {
       h = mezclar(h, (base + suave(0.3, 0.7, f - base)) * paso, kEscarpe * 0.85);
     }
 
+    const fuera = this.afueras(x, z);
+    if (fuera) h = this.otrosSuelos(h, x, z);
+
     for (const r of this.relieves) {
       const dx = x - r.x;
       const dz = z - r.z;
@@ -141,6 +157,7 @@ export class Generador {
       h = mezclar(h, charca, kMar);
     }
     h += 0.45 * (1 - kMar) * n3.en(x / 23, z / 23);
+    if (fuera) h = this.aguasQuietas(h, x, z);
 
     // Cauces, al final: ninguna otra capa puede taparlos.
     for (let i = 0; i < R.length; i++) {
@@ -152,6 +169,74 @@ export class Generador {
       if (cauce < h) h = cauce;
     }
     return h;
+  }
+
+  /** Cuánto pesa cada paisaje de las afueras. Dentro del núcleo, nada: ahí el mundo es el de siempre. */
+  private afueras(x: number, z: number): boolean {
+    const { kr } = this;
+    kr[0] = kr[1] = kr[2] = kr[3] = this.lago = this.kLago = 0;
+    const n = this.def.nucleo, s = Math.max(Math.abs(x), Math.abs(z));
+    if (s <= n) return false;
+    const borde = suave(n, n + 600, s);
+    const ondula = 330 * this.n2.octavas(x / 1100 + 5, z / 1100 - 9, 2);
+    for (let i = 0; i < 4; i++) {
+      const r = this.regiones[i];
+      if (!r) continue;
+      kr[i] = borde * suave(r.tramo[0], r.tramo[1], x * r.hacia[0] + z * r.hacia[1] + ondula);
+      if (r.oeste) kr[i] *= suave(r.oeste[0], r.oeste[1], x);
+    }
+    return true;
+  }
+  /** Dunas, sierra de cedros y meseta. */
+  private otrosSuelos(h: number, x: number, z: number): number {
+    const { kr, n1, n2, n3 } = this;
+    if (kr[CED] > 0) h += kr[CED] * (34 + 210 * Math.pow(n3.crestas(x / 820 + 3, z / 820, 4), 1.25));
+    if (kr[MES] > 0) h = mezclar(h, 212 + 26 * n2.octavas(x / 640, z / 640, 3) + 34 * suave(0.2, 0.6, n1.octavas(x / 700 + 8, z / 700, 2)), kr[MES]);
+    if (kr[DES] > 0) {
+      const campo = suave(-0.05, 0.3, n3.octavas(x / 1000 + 4, z / 1000, 2));
+      const f = (x * 0.88 + z * 0.47) / 92 + 1.7 * n1.en(x / 300, z / 300 + 6);
+      const t = f - Math.floor(f);
+      // Cada duna sube despacio por donde sopla el viento y cae de golpe por el otro lado.
+      const duna = suave(0, 1, t < 0.72 ? t / 0.72 : (1 - t) / 0.28) * (6.5 + 5 * n2.en(x / 210, z / 210));
+      h = mezclar(h, 12 + h * 0.42 + campo * duna, kr[DES]);
+    }
+    return h;
+  }
+  /** Lagos, salares y mar: van después de los valles, para que nada los tape. */
+  private aguasQuietas(h: number, x: number, z: number): number {
+    const { n1, n2 } = this;
+    for (const l of this.def.lagos) {
+      const d0 = Math.hypot(x - l.x, z - l.z);
+      if (d0 > l.radio * 2.2) continue;
+      const d = d0 / (l.radio * (1 + 0.2 * n1.en(x / (l.radio * 0.6), z / (l.radio * 0.6))));
+      if (l.seco) { h = mezclar(l.nivel + 0.12 * n2.en(x / 9, z / 9), h, suave(0.8, 1.25, d)); continue; }
+      const hondo = Math.min(9, 1.6 + l.radio * 0.02);
+      const orilla = l.nivel + (d - 1) * l.radio * 0.06;
+      if (d < 1) h = l.nivel - hondo * (1 - d * d);
+      else h = Math.max(mezclar(orilla, h, suave(1.05, 1.7, d)), l.nivel + Math.min(1.1, (d - 1) * l.radio * 0.06));
+      this.kLago = Math.max(this.kLago, 1 - suave(l.radio * 0.02 + 25, l.radio * 0.04 + 80, (d - 1) * l.radio));
+      if (d < 1.08) this.lago = l.nivel;
+    }
+    const m = -x + 300 * n2.octavas(x / 1300 + 1, z / 1300, 2) + 70 * n1.en(x / 210, z / 210);
+    const orilla = this.def.mar;
+    if (m > orilla - 900) {
+      const playa = limitar((orilla - m) * 0.024, -28, 30);
+      let k = suave(orilla - 850, orilla - 130, m);
+      // Mientras un río baja hacia el mar, sus orillas siguen siendo suyas.
+      for (const c of this.r) k *= 1 - limitar(c.nivel / 0.8, 0, 1) * (1 - suave(c.ancho + 9, c.ancho + 60, c.d));
+      h = mezclar(h, playa + (playa > 1 ? 0.5 * n1.en(x / 40, z / 40) : 0), k);
+    }
+    return h;
+  }
+  /** Grados que suma el paisaje. Se gasta la memoria de `altura`, así que quien la necesite después la vuelve a pedir. */
+  clima(x: number, z: number, t: TiempoDef['climas'], salida: { tarde: number; noche: number }): { tarde: number; noche: number } {
+    salida.tarde = salida.noche = 0;
+    this.ux = NaN;
+    if (this.afueras(x, z)) for (let i = 0; i < 4; i++) {
+      salida.tarde += t[AFUERAS[i]].tarde * this.kr[i];
+      salida.noche += t[AFUERAS[i]].noche * this.kr[i];
+    }
+    return salida;
   }
 
   private relieve(r: Relieve, h: number, x: number, z: number, d: number): number {
@@ -222,13 +307,17 @@ export class Generador {
 
   /** Números que hay que guardar por punto para reanudar `biomas` y `agua` sin recalcular. */
   get tamFactores(): number {
-    return 3 + this.rios.length * 3;
+    return 9 + this.rios.length * 3;
   }
 
   guardarFactores(out: Float32Array, o: number): void {
     out[o] = this.kMarisma;
     out[o + 1] = this.kColina;
     out[o + 2] = this.kMontana;
+    for (let i = 0; i < 4; i++) out[o + 3 + i] = this.kr[i];
+    out[o + 7] = this.lago;
+    out[o + 8] = this.kLago;
+    o += 6;
     for (const c of this.r) {
       out[(o += 3)] = c.d;
       out[o + 1] = c.nivel;
@@ -242,6 +331,10 @@ export class Generador {
     this.kMarisma = f[o];
     this.kColina = f[o + 1];
     this.kMontana = f[o + 2];
+    for (let i = 0; i < 4; i++) this.kr[i] = f[o + 3 + i];
+    this.lago = f[o + 7];
+    this.kLago = f[o + 8];
+    o += 6;
     for (const c of this.r) {
       c.d = f[(o += 3)];
       c.nivel = f[o + 1];
@@ -251,7 +344,7 @@ export class Generador {
 
   /** Nivel del agua con los factores ya cargados. */
   nivelCargado(): number {
-    let n = 0;
+    let n = this.lago;
     for (const c of this.r) if (c.d < c.ancho + 3 && c.nivel > n) n = c.nivel;
     return n;
   }
@@ -265,6 +358,9 @@ export class Generador {
   agua(x: number, z: number, salida: Agua): Agua {
     this.ux = NaN; // reutiliza los mismos huecos que `alturaNatural`
     salida.nivel = 0;
+    if (Math.max(Math.abs(x), Math.abs(z)) > this.def.nucleo) for (const l of this.def.lagos) {
+      if (!l.seco && Math.hypot(x - l.x, z - l.z) < l.radio * 1.3) salida.nivel = l.nivel;
+    }
     salida.corrienteX = 0;
     salida.corrienteZ = 0;
     for (let i = 0; i < this.rios.length; i++) {
@@ -280,7 +376,7 @@ export class Generador {
   }
 
   /**
-   * Pesos de los seis biomas (suman 1), en el orden de BIOMAS.
+   * Pesos de los biomas (suman 1), en el orden de BIOMAS.
    * `h` y `pendiente` se reciben porque quien llama ya los tiene.
    */
   biomas(x: number, z: number, h: number, pendiente: number, w: Float32Array): Float32Array {
@@ -294,6 +390,10 @@ export class Generador {
       ribera = Math.max(ribera, 1 - suave(c.ancho + 45, c.ancho + 135, c.d + n));
       humedad = Math.max(humedad, 1 - suave(120, 700, c.d));
     }
+    if (this.kLago > 0) {
+      ribera = Math.max(ribera, this.kLago * (1 - 0.75 * this.kr[MES]));
+      humedad = Math.max(humedad, this.kLago);
+    }
     const altura = suave(24, 46, h) * (1 - suave(190, 290, h));
     const mancha = this.n2.octavas(x / 480 + 70, z / 480, 3) + 0.38 * humedad + 0.12 * kColina - 0.1;
     let bosque = suave(-0.06, 0.2, mancha) * altura * (1 - suave(0.75, 1.15, pendiente));
@@ -306,15 +406,27 @@ export class Generador {
     bosque *= resto; w[B] = bosque; resto -= bosque;
     w[C] = resto * suave(0.15, 0.6, kColina); resto -= w[C];
     w[E] = Math.max(0, resto);
+    // Los paisajes de las afueras se quedan con el sitio de los de siempre, menos con riberas, marismas y parte de las cumbres.
+    for (let i = 0; i < 4; i++) {
+      const k = this.kr[i];
+      let suma = 0;
+      if (k > 0) for (const [b, q] of CEDEN) {
+        const v = w[b] * k * q;
+        w[b] -= v;
+        suma += v;
+      }
+      for (let j = 0; j < i; j++) { const v = w[D + j] * k; w[D + j] -= v; suma += v; }
+      w[D + i] = suma;
+    }
     return w;
   }
 
   biomaDominante(x: number, z: number): (typeof BIOMAS)[number] {
     const h = this.altura(x, z);
     const p = Math.hypot(this.altura(x + 4, z) - h, this.altura(x, z + 4) - h) / 4;
-    const w = this.biomas(x, z, h, p, new Float32Array(6));
+    const w = this.biomas(x, z, h, p, new Float32Array(BIOMAS.length));
     let k = 0;
-    for (let i = 1; i < 6; i++) if (w[i] > w[k]) k = i;
+    for (let i = 1; i < BIOMAS.length; i++) if (w[i] > w[k]) k = i;
     return BIOMAS[k];
   }
 }

@@ -5,6 +5,7 @@ import biomas from './biomas.json';
 import flora from './flora.json';
 import rocas from './rocas.json';
 import sueltos from './sueltos.json';
+import lejanas from './lejanas.json';
 import materiales from './materiales.json';
 import objetos from './objetos.json';
 import tecnicas from './tecnicas.json';
@@ -12,10 +13,11 @@ import animales from './animales.json';
 import peces from './peces.json';
 import guia from './guia.json';
 import tribu from './tribu.json';
+import vecinos from './pueblos.json';
 import fuentes from './fuentes.json';
 
 // El JSON llega con tipos más anchos (string en vez de uniones). `validarEpoca`
 // comprueba el contenido en los tests.
 export const crecienteFertil = {
-  info, mundo, biomas, flora, rocas, sueltos, materiales, objetos, tecnicas, animales, peces, fuentes, guia, tribu,
+  info, mundo, biomas, flora, rocas, sueltos, lejanas, materiales, objetos, tecnicas, animales, peces, fuentes, guia, tribu, vecinos,
 } as unknown as Epoca;

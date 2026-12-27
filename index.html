@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Creciente</title>
-  <meta name="claude:search" content="Juego 3D de mundo abierto desde fuera y en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 4 x 4 km corriendo, nadando y trepando, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se pesca, se guarda comida, se enciende fuego y el mapa se dibuja al andar.">
+  <meta name="claude:search" content="Juego 3D de mundo abierto desde fuera y en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 12 x 12 km con mar, desierto, cedros y montañas, se lleva una tribu que crece, manda expediciones y trata con otras tribus, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se pesca, se guarda comida, se enciende fuego y el mapa se dibuja al andar.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
   <meta name="theme-color" content="#2b2018">
   <meta name="mobile-web-app-capable" content="yes">
@@ -28,6 +28,7 @@
         <button data-v="1" aria-label="Normal"><svg viewBox="0 0 24 24"><path d="M9 6l8 6-8 6z"/></svg></button>
         <button data-v="4" aria-label="Rápido"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
       </div>
+      <button id="b-meta" aria-live="polite"></button>
       <button id="b-salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h13"/></svg><span>Salir</span></button>
       <button id="vitales" aria-label="Cómo estás"></button>
       <i class="separador"></i>
@@ -37,12 +38,18 @@
     </div>
     <div id="pista" role="status" hidden></div>
     <div id="ordenes">
+      <button id="a-tribu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5c4-2.500 8 2.500 13 0v8c-5 2.500-9-2.500-13 0"/></svg>Tribu</button>
       <button id="a-campamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5L4 19h16zM12 12l-3 7h6z"/></svg>Casa</button>
       <button id="a-gente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0 .01 0M3 19c0-4 2.500-6 6-6s6 2 6 6M16.500 8a2.300 2.300 0 1 0 .01 0M17 13.500c2.500 0 4 1.700 4 4.500"/></svg>Gente</button>
       <button id="a-varios"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-dasharray="3.500 3.500" d="M12 4c5 0 9 3 9 8s-4 8-9 8-9-3-9-8 4-8 9-8z"/><path d="M9 12h.01M15 12h.01"/></svg>Varios</button>
     </div>
     <div id="tarjeta" hidden></div>
     <div id="gente" hidden></div>
+    <button id="noticia" hidden><b></b><span></span></button>
+    <section id="panel" hidden>
+      <header><button data-a="ver:metas">Metas</button><button data-a="ver:hacer">Hacer</button><button data-a="ver:tribus">Tribus</button><button data-a="ver:diario">Diario</button><button data-a="cerrar" class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+      <div class="cuerpo"></div>
+    </section>
     <button id="consejo" hidden><i></i><span></span><em></em></button>
     <div id="mano" aria-hidden="true"></div>
     <div id="aviso" role="status"></div>
@@ -76,6 +83,7 @@
   <section id="mapa" hidden>
     <canvas id="plano"></canvas>
     <div id="marcas"></div>
+    <p id="pide-mapa"></p>
     <button id="b-cerrar-mapa" aria-label="Cerrar el mapa"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </section>
 
@@ -124,7 +132,7 @@
             <button id="b-exportar">Exportar</button>
             <button id="b-importar">Importar</button>
             <button id="b-nueva2">Mundo nuevo</button>
-            <button id="b-antes" hidden>Copia de antes de la tribu</button>
+            <button id="b-antes" hidden>Copias anteriores</button>
           </div>
           <p id="guardado"></p>
         </div>
@@ -137,6 +145,7 @@
     </div>
   </section>
 
+  <section id="encuentro" hidden><div class="hoja"></div></section>
   <section id="dialogo" hidden><div class="hoja"></div></section>
   <section id="girar"><div><svg viewBox="0 0 48 48"><rect x="6" y="15" width="36" height="20" rx="4"/><path d="M14 10c5-5 15-5 20 0M34 5v5h-5"/></svg><p>Gira el móvil: se juega en horizontal.</p><button id="b-girar" class="principal">Pantalla completa</button><br>
       <button id="b-vertical">Seguir así</button></div></section>

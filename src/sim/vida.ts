@@ -265,12 +265,13 @@ export class Vida {
     } });
   }
 
+  private cli = { tarde: 0, noche: 0 };
   private sentir(dt: number): void {
     const e = this.p.e;
     this.mochila.aMano = this.lugares.guardar(e.x, e.z, e.y).map((l) => (l.guarda ??= []));
     const techado = this.solido.techo(e.x, e.z, e.y) < e.y + 12;
     const ropa = this.mochila.puesto;
-    this.aire = temperatura(this.epoca.info.tiempo, this.reloj.dias, e.y);
+    this.aire = temperatura(this.epoca.info.tiempo, this.reloj.dias, e.y, this.solido.clima(e.x, e.z, this.epoca.info.tiempo.climas, this.cli));
     this.abrigo = this.lugares.calor(e.x, e.z, techado) + (ropa ? this.mochila.cat.objetos.get(ropa.def)!.abrigo ?? 0 : 0);
     const antes = { ...this.cuerpo.e };
     this.cuerpo.paso(dt, {

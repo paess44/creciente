@@ -1,5 +1,18 @@
 {
-  "lado": 4096,
+  "lado": 12288,
+  "nucleo": 2048,
+  "regiones": [
+    { "bioma": "desierto", "hacia": [0.55, 0.835], "tramo": [2300, 3300] },
+    { "bioma": "costa", "hacia": [-1, 0], "tramo": [2600, 3400] },
+    { "bioma": "cedros", "hacia": [-0.6, -0.8], "tramo": [2700, 3600], "oeste": [-300, -1500] },
+    { "bioma": "meseta", "hacia": [0.7071, -0.7071], "tramo": [3500, 4300] }
+  ],
+  "lagos": [
+    { "x": 4300, "z": -4100, "radio": 640, "nivel": 196 },
+    { "x": 2700, "z": 3900, "radio": 75, "nivel": 13 },
+    { "x": 4700, "z": 2600, "radio": 480, "nivel": 9, "seco": true }
+  ],
+  "mar": 4480,
   "haciaMontana": [0.7071, -0.7071],
   "colinas": [-250, 650],
   "montana": [800, 1900],
@@ -18,6 +31,10 @@
       "nombre": "Arroyo de Levante",
       "desemboca": [0, 5],
       "puntos": [[2900, 60, 110, 4], [2150, 330, 78, 5], [1560, 380, 55, 5], [1000, 260, 40, 6], [480, 330, 30, 7], [40, 160, 24, 8]]
+    },
+    {
+      "nombre": "Río de los Cedros",
+      "puntos": [[-2650, -4000, 92, 4], [-3150, -3650, 58, 5], [-3650, -3300, 30, 6], [-4100, -3050, 9, 8], [-4500, -2950, 0, 10], [-5300, -2850, 0, 13]]
     }
   ],
   "hitos": [
@@ -28,8 +45,16 @@
     { "id": "arbol", "nombre": "El Pistacho Viejo", "tipo": "arbol", "x": -760, "z": 60, "elemento": "pistacho-viejo" },
     { "id": "cueva-rio", "nombre": "Abrigo de la Garganta", "tipo": "cueva", "x": 480, "z": -980, "elemento": "abrigo-caliza" },
     { "id": "cueva-norte", "nombre": "Abrigo del Norte", "tipo": "cueva", "x": 150, "z": -1560, "elemento": "abrigo-caliza" },
-    { "id": "cueva-este", "nombre": "Abrigo del Este", "tipo": "cueva", "x": 1500, "z": -420, "elemento": "abrigo-caliza" }
+    { "id": "cueva-este", "nombre": "Abrigo del Este", "tipo": "cueva", "x": 1500, "z": -420, "elemento": "abrigo-caliza" },
+    { "id": "mar", "nombre": "La Orilla del Agua Grande", "tipo": "paraje", "x": -4300, "z": 1100, "radio": 420 },
+    { "id": "dunas", "nombre": "Las Dunas", "tipo": "paraje", "x": 1200, "z": 4700, "radio": 420 },
+    { "id": "oasis", "nombre": "El Agua Escondida", "tipo": "paraje", "x": 2700, "z": 3900, "radio": 170 },
+    { "id": "salar", "nombre": "El Salar Blanco", "tipo": "paraje", "x": 4700, "z": 2600, "radio": 540 },
+    { "id": "manantial-negro", "nombre": "El Manantial Negro", "tipo": "paraje", "x": 1150, "z": 3050, "radio": 170 },
+    { "id": "cedros", "nombre": "Los Cedros Viejos", "tipo": "paraje", "x": -3000, "z": -3500, "radio": 380 },
+    { "id": "paso", "nombre": "El Paso Nevado", "tipo": "paraje", "x": 2700, "z": -2500, "radio": 330 },
+    { "id": "lago", "nombre": "El Lago Alto", "tipo": "paraje", "x": 4300, "z": -4100, "radio": 780 }
   ],
   "inicio": { "x": -130, "z": 330, "rumbo": 0.75 },
-  "colores": { "roca": "#c4b694", "rocaOscura": "#8d8577", "orilla": "#a98658", "nieve": "#f1f3f2", "volcan": "#5b5250" }
+  "colores": { "roca": "#c4b694", "rocaOscura": "#8d8577", "orilla": "#a98658", "nieve": "#f1f3f2", "volcan": "#5b5250", "arena": "#e2bd80", "sal": "#efeae0" }
 }

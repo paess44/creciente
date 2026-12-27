@@ -15,6 +15,24 @@
       "estacion": 9,
       "dia": 7,
       "porMetro": -0.02
+    },
+    "climas": {
+      "desierto": {
+        "tarde": 9,
+        "noche": -4
+      },
+      "costa": {
+        "tarde": 0,
+        "noche": 4
+      },
+      "cedros": {
+        "tarde": -3,
+        "noche": -1
+      },
+      "meseta": {
+        "tarde": -3,
+        "noche": -7
+      }
     }
   },
   "edades": [

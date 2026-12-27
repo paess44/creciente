@@ -145,8 +145,9 @@ describe('animales', () => {
   test('hay animales en todos los biomas y nunca aparecen encima', () => {
     const w = montar(77);
     const vistos = new Set<string>();
-    for (const dias of [0.5, 0.05]) for (let i = 0; i < 60; i++) {
-      const x = -1700 + (i % 10) * 370, z = -1600 + Math.floor(i / 10) * 620;
+    for (const dias of [0.5, 0.05]) for (let i = 0; i < 260; i++) {
+      // Primero el centro y después las afueras.
+      const x = i < 60 ? -1700 + (i % 10) * 370 : -5600 + (i % 20) * 590, z = i < 60 ? -1600 + Math.floor(i / 10) * 620 : -5500 + Math.floor((i - 60) / 20) * 1200;
       const f = new Fauna(epoca.animales, 77, { apoyo: (a, _b, y) => w.solido.apoyo(a, _b, y), agua: (a, b, s) => w.solido.agua(a, b, s), separar: () => {}, bioma: (a, b) => w.gen.biomaDominante(a, b) }, {}, () => dias, LIMITE, crearAzar(1));
       f.paso(0.05, quieto(x, z));
       for (const a of f.vivos) {

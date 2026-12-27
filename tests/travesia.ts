@@ -1,13 +1,13 @@
 import { expect } from 'vitest';
 import { Camara } from '../src/camara/camara';
 import { SIN_ORDENES } from '../src/sim/personaje/personaje';
-import { LIMITE, montar } from './ayuda';
+import { epoca, montar } from './ayuda';
 
 /**
  * Un jugador automático cruza el mundo hacia un punto. Empuja el joystick
  * hacia la meta y, si se atasca, rodea como haría una persona.
  */
-export function cruzar(semilla: number, ax: number, az: number, bx: number, bz: number) {
+export function cruzar(semilla: number, ax: number, az: number, bx: number, bz: number, salto = 0.9) {
   const m = montar(semilla);
   const p = m.nacer(ax, az);
   const cam = new Camara();
@@ -44,8 +44,9 @@ export function cruzar(semilla: number, ax: number, az: number, bx: number, bz: 
   const r = { semilla, llego, minutos: +(pasos / 3600).toFixed(1), rodeos, saltoCam: +saltoCam.toFixed(2), donde: [p.e.x | 0, p.e.y | 0, p.e.z | 0], segundos: Object.fromEntries(Object.entries(modos).map(([k, v]) => [k, Math.round(v)])) };
   console.log(JSON.stringify(r));
   // Peor desplazamiento de cámara en un fotograma a 30 fps: sin saltos bruscos.
-  expect(r.saltoCam).toBeLessThan(0.9);
+  expect(r.saltoCam).toBeLessThan(salto);
   expect(r.llego, JSON.stringify(r)).toBe(true);
   return r;
 }
-export const L = LIMITE - 4;
+/** Borde de los 4 km del centro. */
+export const L = epoca.mundo.nucleo - 12;
