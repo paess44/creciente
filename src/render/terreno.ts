@@ -31,12 +31,13 @@ export class Terreno {
       const m = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
       m.onBeforeCompile = (s) => {
         s.uniforms.uOjo = U.uOjo;
+        s.uniforms.uCentro = U.uCentro;
         s.uniforms.uRango = rango;
         s.vertexShader = s.vertexShader
-          .replace('#include <common>', '#include <common>\nattribute float fundido;\nuniform vec3 uOjo;\nuniform vec2 uRango;')
+          .replace('#include <common>', '#include <common>\nattribute float fundido;\nuniform vec3 uOjo;\nuniform vec3 uCentro;\nuniform vec2 uRango;')
           .replace('#include <begin_vertex>', `
             vec3 transformed = position;
-            float dOjo = distance( ( modelMatrix * vec4( position, 1.0 ) ).xz, uOjo.xz );
+            float dOjo = distance( ( modelMatrix * vec4( position, 1.0 ) ).xz, uCentro.xz );
             transformed.y += fundido * smoothstep( uRango.x, uRango.y, dOjo );`)
           .replace('#include <project_vertex>', `
             // Restar la cámara antes de girar: dos parcelas vecinas dan exactamente el mismo punto.

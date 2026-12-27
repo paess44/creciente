@@ -1,0 +1,62 @@
+# Visión
+
+Manda el tercer documento del usuario («Mejoras del juego tras la primera prueba»). Si algo de aquí choca con lo anterior, gana lo de aquí. Fechas y progresión: `CRONOLOGIA.md`. Orden de trabajo: `PLAN.md`.
+
+## Qué es
+
+Llevas **una tribu desde fuera**, en un mundo 3D, desde hacia el 10.000 a. C. en el Alto Éufrates, y avanzas despacio hasta la cerámica, el riego, el cobre, la rueda y el bronce. Se empieza con una tribu pequeña, un campamento y un perro. Más lento y más vivo que un juego de estrategia, y sin girar en torno a la guerra. Nombres, interfaz y arte propios: no se imita ningún juego.
+
+- Ocho etapas; ninguna se alcanza deprisa. **De la 1 a la 3 (10.000-7000 a. C.) tienen que quedar muy completas antes de desarrollar las demás.**
+- Formas de vida igual de válidas, y mezclables: nómada, pescador, agricultor, pastor, artesano, comerciante, explorador. Sin final obligatorio: prosperar, aprender y dejar huella.
+- **Educativo sin parecer una clase.** Primero ocurre algo; luego el cuaderno dice por qué con palabras claras y, si se quiere, amplía con época, lugar, certeza y fuente. Un texto largo nunca bloquea la partida.
+
+| En la estrategia clásica | Aquí |
+|---|---|
+| Unidades iguales que obedecen | Personas con nombre, carácter, familia y recuerdos |
+| Fabricar aldeanos con comida | Nacimientos, uniones y gente que llega |
+| Un botón para cambiar de edad | La vida cambia poco a poco, cuando se extienden nuevas costumbres |
+| Comprar tecnologías | Observar, probar, practicar y enseñar |
+| Recursos genéricos | Materiales con propiedades, calidad y estado |
+
+## Tres formas de intervenir
+
+1. **Orientar:** prioridades del grupo y zonas de trabajo. Se organizan solos.
+2. **Encargar:** tocar a una persona o a varias y luego un lugar u objeto. Pueden decir que no si están agotados, enfermos o en peligro, y explican por qué.
+3. **Entrar en alguien:** llevarlo directamente. Al salir, sigue con su vida.
+
+La tribu sobrevive razonablemente sin estar encima. Nada de clics constantes.
+
+## Conocimiento
+
+- **De cada persona:** mejora practicando y aprendiendo de otros. Se nota en calidad, rapidez y menos fallos.
+- **De la tribu:** descubierto, dominado o extendido. Se ve quién lo sabe y si puede perderse.
+- Sale de observar, experimentar, equivocarse, enseñar, explorar y tratar con otros. Sin puntos: se elige en qué se prueba o qué se enseña, y el resultado depende de materiales, condiciones y personas.
+- El juego no bloquea por fecha. Se puede adelantar a la historia, nunca saltarse la física, la química o la biología.
+
+## Expansión
+
+- Explorar, campamentos de temporada, senderos, segunda aldea, trato con otros. Crecer cuesta: bocas, leña, desacuerdos, distancia. Ser pocos y nómadas vale igual.
+- Un grupo demasiado grande puede dividirse; el nuevo sigue vivo y conserva la relación.
+- Solo se ve con detalle lo que ve tu gente. Lo explorado queda como recuerdo y puede haber cambiado.
+
+## Mundo y materia (de la visión anterior, sigue en pie)
+
+**Mundo.** Unos 4 × 4 km desde una semilla: valle con río, robles y pistachos, estepa, marisma, colinas y montaña. Los recursos dependen del lugar. Día y noche, clima y estaciones. El mapa se dibuja según se explora.
+
+**Materiales y experimentación.** Cada material tiene propiedades (dureza, fragilidad, humedad, plasticidad, ignición, fusión, toxicidad, valor nutritivo…). Acciones: golpear, tallar, moler, calentar, mojar, secar, mezclar, atar, fermentar, enterrar. El resultado sale de reglas, **no de una lista de recetas**. El fuego tiene temperatura real. Los fallos también enseñan.
+
+**Cosas.** Límite por peso y volumen. Calidad, desgaste, filo, humedad, temperatura y frescura. Herramientas por piezas, reparables y desmontables. La conservación depende del sitio.
+
+**Técnicas de vida.** Varios caminos para cada necesidad: comida (recolección, caza, trampas, pesca, molienda, asado, secado, ahumado, salazón, fermentación), agua y salud, abrigo, materiales y producción.
+
+**Seres vivos.** Cadena alimentaria con población, hambre, cría y migración. Cazar o recoger de más se nota. Seleccionar semillas o crías lleva poco a poco a la domesticación. Se envejece; al morir alguien, queda lo que enseñó.
+
+**Tiempo.** Un día son 20 minutos y un año, 12 días, configurables. Pausa, normal y rápido. Con la app cerrada, el juego está en pausa.
+
+**Técnica.** PWA en horizontal, sin conexión, sin cuentas ni modelos de IA externos. Guardado local con exportar e importar. 60 fps donde se pueda y nunca menos de 30.
+
+## Mandos
+
+- **Desde fuera:** un dedo desplaza, pellizcar acerca o aleja, dos dedos giran. Botón para volver al campamento.
+- **Dentro de alguien:** joystick a la izquierda, arrastrar a la derecha gira la cámara. Un botón grande para lo empuñado y otro de usar.
+- Botones de 48 px como mínimo, modo zurdo, nada tapado por los pulgares.

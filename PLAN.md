@@ -1,11 +1,107 @@
-# Plan por fases
+# Plan por bloques
 
-Se desarrolla una fase, se prueba en el móvil y solo entonces se empieza la siguiente.
+Manda el tercer documento del usuario. Se hace un bloque, se prueba en el móvil y solo con su visto bueno se empieza el siguiente (el 0 enlaza con el 1).
 
-## Fases y etapas no son lo mismo
+| Bloque | Qué | Estado |
+|---|---|---|
+| 0 | Revisión, sin cambiar nada | Hecho |
+| 1 | Prueba rápida de la vista desde fuera, con doce personas | Hecho, **pendiente de tu prueba en el móvil** |
+| 2 | Menús, tareas, construir donde se quiera, mapa y marcas, viajes y expediciones | |
+| 3 | Tres estilos visuales en la misma escena; el usuario elige | |
+| 4 | Gente que vive por su cuenta | |
+| 5 | Otros grupos | |
+| 6 | Agricultura y ganadería | |
+| Después | Experimentar con materiales, hornos y metales, agua y oficios, bronce | Sin orden cerrado |
 
-- **Fase:** orden en que se programa. Es este documento.
-- **Etapa:** avance dentro del juego, del 10.000 al 2.000 a. C. Son ocho y están en `CRONOLOGIA.md`, que manda en fechas y progresión.
+**Bloque no es etapa.** Bloque: orden en que se programa. Etapa: avance dentro del juego (`CRONOLOGIA.md`). Las etapas 1 a 3 quedan muy completas antes de tocar las demás.
+
+## Bloque 0. Lo que se encontró
+
+Medido en un navegador a tamaño de móvil, con el procesador frenado cuatro veces. No es un móvil: sirve para comparar antes y después.
+
+| | Antes de la vista nueva |
+|---|---|
+| Quieto en el campamento, calidad media | 9,3 ms por fotograma (p95 14,2) |
+| Esprintando por el bosque | 9,7 ms (p95 15,5) |
+| Dibujado | 113 llamadas, 311.000 triángulos |
+| Memoria de JavaScript | 21 MB, 134 geometrías |
+
+**Hecho:** mundo, física, cámara en tercera persona, recoger, fabricar, cazar, pescar, fuego, almacén, animales y peces, guía del principio, guardado con copia doble, exportar e importar.
+
+**A medias:** conocimiento (hay técnicas sueltas, sin niveles), estaciones (solo cambian la temperatura), animales (solo existen cerca del personaje), mapa (marcas sin nombre).
+
+**Fallos:**
+
+- Menús: 14 botones a la vez en pantalla; las cosas, fabricar y la guía están en el mismo panel.
+- Construcción: sale siempre a 1,7 m delante del personaje, sin elegir sitio ni giro; no se desmonta. **La séptima choza borraba la primera sin avisar** (también camas y hogueras).
+- Mapa: abrirlo para el juego; las marcas no tienen nombre ni nota, y un segundo toque las borra sin preguntar.
+- Desplazamiento: solo a pie y mirando; no hay ir a una marca, saltar a un sitio ni senderos.
+
+**Se aprovecha:** mundo, física (cada persona usa la misma que el personaje), vegetación por distancias, figura (admite otros aspectos), fuego, almacenes, objetos, animales, minimapa y guardado. **Entrar en alguien es la vista de antes, con otra persona dentro.**
+
+**Hay que cambiar:** la cámara, los dedos, cargar mundo alrededor de cada persona y no solo de una, que los animales noten a cualquiera, y que el centro de la partida sea la tribu.
+
+## Bloque 1. Prueba rápida de la nueva vista
+
+- **Cámara:** un dedo desplaza, pellizco, dos dedos giran, límites y botón de campamento. Cerca, caras y gestos; a media distancia, el campamento; lejos, el territorio con iconos.
+- **Selección:** tocar a alguien y después el destino. «Varios» rodea a un grupo con el dedo.
+- **Seguir y entrar**, con un botón siempre visible para salir.
+- **Tiempo:** pausa, normal y rápido. Se manda también en pausa.
+- **Doce personas** con tareas sencillas: buscar leña, fibra, piedra y comida, cuidar el fuego, beber, trabajar junto al fuego, descansar y dormir.
+- La vista de antes sigue en el menú.
+
+**No entra, a propósito:** prioridades de la tribu, carácter, relaciones, hambre de cada persona (bloque 4), construir con silueta y tareas (bloque 2), otro aspecto (bloque 3). El perro del comienzo no tiene bloque asignado: se propone el 4.
+
+**Medido después** (mismas condiciones que en el bloque 0, por fotograma):
+
+| | Mediana | p95 |
+|---|---|---|
+| Desde fuera, campamento con las doce personas | 10,0 ms | 14,0 |
+| Lo mismo en rápido (×4) | 13,3 ms | 21,0 |
+| Recorriendo a media distancia | 8,7 ms | 15,5 |
+| Recorriendo de lejos | 8,4 ms | 12,9 |
+| Vista de antes, ahora con doce personas alrededor | 12,5 ms | 22,4 |
+
+30 fps son 33 ms. Memoria: 34 MB. Abrir tarda unos dos segundos más en ese mismo navegador (de 8,5 a 10,6). **Falta medirlo en un móvil de verdad.**
+
+**Guardado:** formato 6, con las doce personas. Una partida anterior conserva posición, cosas, sitios y marcas, y el campamento sale junto a su refugio. Antes de pasarla se guarda una copia intacta: Menú → Copia de antes de la tribu.
+
+**Se nota y queda para después:** los cestos y hoyos a menos de 15 m del campamento los usa toda la tribu, también los que ya tenías puestos.
+
+**Terminado cuando:** recorres el territorio, encuentras a cualquiera, le mandas algo y te metes en su piel sin leer instrucciones.
+
+## Bloque 2. Lo que ahora molesta
+
+- **Menús:** cuatro accesos (Tribu, Construir, Tareas, Cuaderno); el inventario se abre desde una persona o un almacén, el mapa desde el minimapa. Todo a dos toques. Cerrar, volver y confirmar, siempre en el mismo sitio. Lo que no se puede usar se ve apagado y dice qué falta. Ayudas breves, repetibles y desactivables.
+- **Tareas:** prioridades de la tribu, encargos y mis objetivos. Cada una con qué, por qué, qué falta, quién y progreso. Una fijada como máximo. Encargos sin elegir persona.
+- **Construir donde quiera:** silueta que se arrastra y se gira; verde o rojo con el motivo escrito; nada se gasta hasta confirmar. Marcar, llevar materiales, levantar; ayudan otros. Mover antes de empezar, desmontar después. El sitio importa.
+- **Mapa y marcas:** nombres propios; marcas con icono, color, nombre y nota; filtros; brújula con la activa; fecha de lo que cambia.
+- **Viajes:** saltar a cualquier marca, persona o campamento; expediciones con gente, provisiones y objetivo; senderos que salen con el uso; vados, balsas y canoas; ir hasta una marca con el tiempo acelerado. Animales de carga y carros, solo cuando toque y con la fecha comprobada.
+
+**Terminado cuando:** colocas una cabaña donde quieres, la giras, encargas la obra, marcas un sitio con nombre y mandas allí una expedición, sin explicaciones.
+
+## Bloque 3. Nuevo aspecto
+
+La misma escena (campamento, río, árboles, tres personas y una gacela) en tres estilos: **naturalista estilizado**, **pintado a mano** y **maqueta artesanal**. Capturas de día, al atardecer y de noche, con sus fps. **Se espera a que elija.** En los tres, personas de verdad y no muñecos: edades, cuerpos, peinados y ropa distintos, manos y herramientas visibles y animaciones propias. Sin tópicos de cavernícola.
+
+## Bloque 4. Gente que vive por su cuenta
+
+- Necesidades, salud, edad, habilidades, carácter, gustos, relaciones, recuerdos y objetivos. Nadie es bueno en todo. Solo saben lo que han visto, vivido o les han contado. Al tocarlos, qué hacen y **por qué**, en una frase.
+- Familia, amistad, rivalidad, reparto, cuidados, música, duelo. El conocimiento pasa por imitación y enseñanza, y puede perderse. Las creencias, con respeto y como hipótesis.
+- Mi tribu, siempre persona a persona; los demás, simplificados a lo lejos y sin saltos.
+- **Test de un año** que detecte gente atascada, sin comer teniendo comida o repitiendo sin fin.
+
+## Bloque 5. Otros grupos
+
+Cuatro grupos de 10 a 25 personas contando el mío (cantidad pensada para jugar, no un dato). Cada uno con territorio, costumbres, conocimientos y problemas; las diferencias salen del entorno y la experiencia, nunca de ser más listos. Viven aunque yo no haga nada. Relación con memoria, señas al principio, trueque por necesidad, conflictos raros y casi siempre hablados. **Sin sistema de guerra.** Lo descubierto se extiende por contacto. El humo del segundo día pasa a ser uno de ellos.
+
+## Bloque 6. Agricultura y ganadería
+
+Un cereal, una legumbre y la cabra. Cultivo completo, con plagas, sequía y suelo agotado; ganado observado, acercado, cercado y criado. Se puede probar desde el principio; lo que tarda son los resultados. Fechas de partida del usuario (Zeder, 2011): cultivo desde hacia el 9550 a. C., oveja manejada hacia el 8550 y cabra hacia el 7950. **Se cotejan con `CRONOLOGIA.md` y con la fuente al empezar el bloque.**
+
+## Etapas del juego
+
+Los números de fase de esta tabla son del plan antiguo; se reordenan al acabar el bloque 6.
 
 | Etapa del juego | Se programa en | Qué falta para jugarla entera |
 |---|---|---|
@@ -18,15 +114,12 @@ Se desarrolla una fase, se prueba en el móvil y solo entonces se empieza la sig
 | 7. Rueda, arado y ciudades | Fase 7 (nueva) | Transporte, almacenes y cuentas |
 | 8. Bronce | Fase 8 (nueva) | Rutas largas y aleaciones |
 
-Reglas comunes a todas las etapas y dónde entran:
 
-- **Tres niveles por técnica** (descubierta, dominada, extendida): los dos primeros en la fase 3; el tercero necesita gente, fase 5.
-- **Hitos con varias condiciones y dos relojes** (año de la partida y época real): fase 3.
-- **Salto de generación** opcional, eligiendo qué se enseña: fase 5.
-- **Cada avance trae un coste** (bosque, plagas, enfermedades): desde la fase 4.
-- **Ritmo:** 10-20 horas por etapa, configurable. No está probado: se ajusta jugando.
+## Lo que ya estaba hecho y lo aplazado (plan antiguo por fases)
 
-## Fase 1. Moverse por el mundo — hecha y probada por ti
+Las fases 1 a 2C están hechas. De la 2D en adelante, lo que sigue vale como lista de ideas: lo sustituyen los bloques 4 a 6 y, si chocan, ganan los bloques.
+
+### Fase 1. Moverse por el mundo — hecha y probada por ti
 
 **Terminada cuando:** cruzas el mundo de punta a punta corriendo, nadando y trepando, sin tirones ni huecos en el terreno, y al cerrar y volver a abrir sigues donde estabas.
 
@@ -42,11 +135,11 @@ Incluye: 6 biomas, 2 ríos, lago y marisma, volcán, mesa, picos, agujas y 3 abr
 
 **Qué mirar al probarla:** ¿el pulgar llega bien a todo?, ¿marea la cámara?, ¿son buenas las velocidades?, ¿el mundo se hace grande o vacío?, ¿qué fps marca el panel en el bosque y en el valle?
 
-## Fase 2. Hacer cosas y sobrevivir
+### Fase 2. Hacer cosas y sobrevivir
 
 A petición tuya va en tres entregas, y los animales y la gente se adelantan desde las fases 4 y 5.
 
-### 2A. Que el muñeco haga cosas — hecha, pendiente de tu prueba en el móvil
+#### 2A. Que el muñeco haga cosas — hecha, pendiente de tu prueba en el móvil
 
 - Personaje de dibujos animados: cabezón, barrigón, con barba y gestos exagerados.
 - Controles en abanico alrededor del pulgar: golpear, usar, saltar y agacharse; correr va en el joystick. Además, barra rápida de 5 huecos y mochila.
@@ -57,7 +150,7 @@ A petición tuya va en tres entregas, y los animales y la gente se adelantan des
 
 **Qué mirar al probarla:** ¿llegas a todo sin recolocar la mano?, ¿aciertan Golpear y Usar con lo que querías hacer?, ¿se entiende cómo fabricar sin que nadie lo explique?, ¿cuántos fps marca el panel?
 
-### 2B. Que el mundo responda — hecha, pendiente de tu prueba en el móvil
+#### 2B. Que el mundo responda — hecha, pendiente de tu prueba en el móvil
 
 - Ocho animales de la época y la zona: gacela, oveja y cabra salvajes, jabalí, uro, liebre, zorro y lobo. Cada uno ve, oye y reacciona a su manera.
 - Caza agachado o con lanza, cuerpo a cuerpo o lanzándola. Despiece en carne, piel, hueso y cuerno.
@@ -71,7 +164,7 @@ A petición tuya va en tres entregas, y los animales y la gente se adelantan des
 
 **Qué mirar al probarla:** ¿se entiende el inventario sin explicación?, ¿el hambre y la sed agobian o se olvidan?, ¿cazar es difícil pero posible?, ¿cuántos fps con animales y fuego?
 
-### 2C. Guía del principio — hecha, pendiente de tu prueba en el móvil
+#### 2C. Guía del principio — hecha, pendiente de tu prueba en el móvil
 
 - Un solo aviso con lo que más falta hace: peligro, salud, frío, sed, hambre, sueño y, si nada corre prisa, el siguiente objetivo. Se entiende por icono y color, dice la distancia y sale en el minimapa y en el mapa.
 - Solo señala sitios que ya has visto. Si no conoces ninguno, da una pista.
@@ -84,7 +177,7 @@ A petición tuya va en tres entregas, y los animales y la gente se adelantan des
 
 **Qué mirar al probarla:** ¿se entiende el aviso sin leer?, ¿molesta?, ¿hay ratos sin saber qué hacer?
 
-### 2C bis. Lo que pediste al probarla — hecho, pendiente de tu prueba en el móvil
+#### 2C bis. Lo que pediste al probarla — hecho, pendiente de tu prueba en el móvil
 
 - **Se ve trabajar.** Al fabricar, comer o beber desde el panel, este se recoge; la cámara enseña las manos y vuelve al acabar con el resultado. Cada cosa tiene su gesto, su sonido y su duración (de 2 a 6,5 segundos). Lo que se monta crece del suelo. Si echas a andar, se deja y no se gasta nada. Se puede fabricar varias veces seguidas.
 - **El fuego quema.** Pisar la llama quita salud y te echa atrás; las brasas queman menos.
@@ -95,7 +188,7 @@ A petición tuya va en tres entregas, y los animales y la gente se adelantan des
 
 **Qué mirar al probarla:** ¿cansa esperar al fabricar?, ¿marea la vuelta de la cámara?, ¿es justa la pesca?, ¿se pasa la comida demasiado deprisa?
 
-### 2D. La primera gente
+#### 2D. La primera gente
 
 La idea: **el poblado no se construye, se convence.** Solo puedes tener un campamento; lo que viene después (cabañas grandes, granero, campos) pide más manos de las que tienes. El humo de la primera noche es la puerta.
 
@@ -116,26 +209,26 @@ Reglas para que no sea un estorbo: nadie necesita que lo cuides a cada rato, nad
 
 **Terminada cuando:** puedes caerles bien o mal y se nota al volver; y alguien vive contigo, trabaja y se nota si falta.
 
-### 2E. Territorios y más tribus
+#### 2E. Territorios y más tribus
 
 De cuatro a seis grupos, uno por paisaje, cada uno con algo que le sobra y algo que le falta. El territorio se nota primero en el mundo (humo, sendas, marcas) y luego en el mapa. Pasar no molesta; cazar, talar o acampar sin permiso, sí. Tu campamento crea el tuyo.
 
 **Terminada cuando:** cada zona se siente distinta y hay al menos dos maneras de conseguir algo que solo tiene otra tribu.
 
-### 2F. Quién decide
+#### 2F. Quién decide
 
 Papeles dentro de tu grupo según lo que sabe hacer cada uno, y relaciones entre tribus: de desconocidos a aliados o enfrentados. El conflicto siempre cuesta y siempre hay salida sin pelear. En la etapa 1 no hay jefes fijos: jefes, almacenes comunes y herencia llegan con sus etapas (fases 5 a 8).
 
 **Terminada cuando:** organizas un trabajo entre dos tribus y una mala decisión trae consecuencias.
 
-## Fase 3. Experimentar
+### Fase 3. Experimentar
 
 Unos 25 materiales, motor de propiedades, cuaderno y árbol de conocimientos.
 
 - Antes de empezar: cerrar las propiedades de materiales marcadas como pendientes en `REALISMO.md`.
 - **Terminada cuando:** una mezcla que nadie ha escrito a mano da un resultado lógico y una observación útil.
 
-## Fase 4. Mundo vivo
+### Fase 4. Mundo vivo
 
 Cadena alimentaria completa, estaciones, semillas y domesticación.
 
@@ -143,31 +236,31 @@ Cadena alimentaria completa, estaciones, semillas y domesticación.
 
 - **Terminada cuando:** las poblaciones se mantienen solas durante años de juego y cazar de más se nota.
 
-## Fase 5. Grupo
+### Fase 5. Grupo
 
 Enseñanza a fondo, construcción y relevo generacional. La gente, las tribus y los papeles sencillos ya están desde la 2D, 2E y 2F: aquí no se repiten, se les añade aprender, envejecer y heredar lo enseñado.
 
 - **Terminada cuando:** al morir sigues con otra persona que sabe lo que se le enseñó, y nada más.
 
-## Fase 6. Hornos y metales
+### Fase 6. Hornos y metales
 
 Cerámica, cal, cobre y comercio con otros grupos.
 
 - **Terminada cuando:** se llega al cobre desde el mineral por temperatura y atmósfera del horno, sin receta.
 
-## Fase 7. Agua, oficios y ciudades (propuesta)
+### Fase 7. Agua, oficios y ciudades (propuesta)
 
 Riego, oficios, barco, tiro animal, rueda, almacenes y escritura: etapas 5 y 7.
 
 - **Terminada cuando:** una población grande come todo el año gracias a canales, transporte y registros.
 
-## Fase 8. Bronce y rutas (propuesta)
+### Fase 8. Bronce y rutas (propuesta)
 
 Estaño traído de lejos, aleaciones y moldes de dos piezas: etapa 8.
 
 - **Terminada cuando:** se corta la ruta del estaño y se nota en las herramientas.
 
-## Lo que pide la visión completa y aún no está
+### Lo que pide la visión completa y aún no está
 
 Revisado contra el código. Lo marcado con (*) tocaba en la fase 2 según ese documento y se ha quedado atrás.
 
@@ -188,10 +281,10 @@ Revisado contra el código. Lo marcado con (*) tocaba en la fase 2 según ese do
 
 Al revés, esa visión no habla de la guía, las tribus, los territorios ni la jerarquía, y pide un solo botón de acción (hay dos, a petición tuya). Tampoco dice qué pasa si mueres sin nadie en el grupo: por ahora despiertas débil y con tus cosas.
 
-## Asignado por mí, cámbialo si quieres
+### Asignado por mí, cámbialo si quieres
 
 El clima, el mapa y el dormir salen en la visión, pero no en ninguna fase concreta. Los he puesto en la 2.
 
-## Las edades
+### Las edades
 
 El progreso va por edades y todas se suman en el mismo mundo: **piedra** (ahora), **barro** (fuego, arcilla, adobe, cultivos) y **metal** (hornos, cobre, comercio). Están en `epoca.json` y se ven en la hoja de fabricar. Cada una reúne varias etapas: piedra, la 1; barro, de la 2 a la 5; metal, de la 6 a la 8. Cuando se programe la progresión, la interfaz pasará a mostrar etapas. No se cambia de edad por fecha ni por puntos, sino al dominar lo que hace falta.

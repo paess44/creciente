@@ -1,12 +1,13 @@
 import {
   Box3, BufferGeometry, DynamicDrawUsage, Frustum, Group, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh,
-  MeshDepthMaterial, MeshLambertMaterial, PerspectiveCamera, RGBADepthPacking, Vector3,
+  MeshDepthMaterial, MeshLambertMaterial, PerspectiveCamera, RGBADepthPacking, Vector2, Vector3,
 } from 'three';
 import type { ElementoMundo } from '../sim/datos/tipos';
 import { CAPAS, type Capa, type CeldaPlantas } from '../sim/mundo/plantas';
 import type { MundoSolido } from '../sim/mundo/obstaculos';
 import type { Recursos } from '../sim/mundo/recursos';
 import type { Cuadrilla } from '../trabajador/cuadrilla';
+import { limitar } from '../sim/nucleo/mates';
 import type { Calidad } from './calidad';
 import { U } from './comunes';
 import { crearModelo } from './modelos';
@@ -20,6 +21,7 @@ const SOMBREADOR_COMUN = `
   uniform float uTiempo;
   uniform float uAlcance;
   uniform float uVaiven;
+  uniform float uMengua;
   uniform vec2 uViento;
   vec2 girar( vec2 p ) {
     float g = fract( ejemplar.w ) * 6.2831853;
@@ -29,6 +31,7 @@ const SOMBREADOR_COMUN = `
   vec3 plantar( vec3 p ) {
     // Al borde del alcance encoge en vez de aparecer de golpe.
     float k = 1.0 - smoothstep( uAlcance * 0.8, uAlcance, distance( ejemplar.xz, uJugador.xz ) );
+    k *= uMengua;
     vec3 q = p * floor( ejemplar.w ) * 0.01 * k;
     q.xz = girar( q.xz );
     float fase = uTiempo * 1.7 + ejemplar.x * 0.21 + ejemplar.z * 0.17;
@@ -45,6 +48,10 @@ export class Vegetacion {
   private firma = 0;
   private alcance = { alta: { value: 600 }, baja: { value: 50 } };
   private uDistancia = { value: 6 };
+  /** Entre qué partes de esa distancia se desvanecen. Desde fuera, casi de golpe: a medias ensucia. */
+  private uTramo = { value: new Vector2(0.45, 0.95) };
+  /** La hierba se recoge al alejarse hacia arriba: a esa altura no se distingue y pesa mucho. */
+  private mengua = { value: 1 };
   private frustum = new Frustum();
   private m = new Matrix4();
   private lente = new PerspectiveCamera();
@@ -107,6 +114,7 @@ export class Vegetacion {
     const quieto = def.modelo === 'penasco' || def.modelo === 'aguja' || def.modelo === 'abrigo' || def.modelo === 'canto' || def.modelo === 'rama';
     return {
       uJugador: U.uJugador, uTiempo: U.uTiempo, uViento: U.uViento, uAlcance: this.alcance[def.capa],
+      uMengua: def.capa === 'baja' ? this.mengua : { value: 1 },
       uVaiven: { value: quieto ? 0 : def.capa === 'baja' ? 0.13 : def.modelo === 'carrizo' ? 0.05 : 0.012 },
     };
   }
@@ -117,7 +125,7 @@ export class Vegetacion {
     const trama = nivel === 0 && def.capa === 'alta' && def.modelo !== 'abrigo';
     const uni = this.uniformes(def);
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, uni, { uDistancia: this.uDistancia });
+      Object.assign(s.uniforms, uni, { uDistancia: this.uDistancia, uTramo: this.uTramo });
       s.vertexShader = s.vertexShader
         .replace('#include <common>', `#include <common>\n${SOMBREADOR_COMUN}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal;\nobjectNormal.xz = girar( objectNormal.xz );')
@@ -127,10 +135,10 @@ export class Vegetacion {
           vColor.rgb *= 0.86 + 0.28 * tinte;`);
       if (trama) {
         s.fragmentShader = s.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform float uDistancia;')
+          .replace('#include <common>', '#include <common>\nuniform float uDistancia;\nuniform vec2 uTramo;')
           .replace('#include <logdepthbuf_fragment>', `#include <logdepthbuf_fragment>
             {
-              float a = smoothstep( 0.45, 0.95, vViewPosition.z / uDistancia ) * 1.02;
+              float a = smoothstep( uTramo.x, uTramo.y, vViewPosition.z / uDistancia ) * 1.02;
               vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 );
               float umbral = fract( ( q.x * 5.0 + q.y * 7.0 + q.x * q.y * 3.0 ) / 16.0 + 0.03 );
               if ( a <= umbral ) discard;
@@ -155,7 +163,7 @@ export class Vegetacion {
   }
 
   /** Pide las celdas que faltan y suelta las lejanas. Unas pocas veces por segundo. */
-  actualizar(x: number, z: number): void {
+  actualizar(x: number, z: number, focos: { x: number; z: number; r: number }[] = []): void {
     this.faltan = 0;
     for (const capa of ['baja', 'alta'] as Capa[]) {
       const { lado } = CAPAS[capa];
@@ -172,24 +180,40 @@ export class Vegetacion {
       }
       this.faltan += quiero.length;
       quiero.sort((a, b) => a.d - b.d);
-      for (const q of quiero) {
-        if (this.cuadrilla.huecos <= 0) break;
-        const id = `${capa}${q.cx},${q.cz}`;
-        if (this.pedidas.has(id)) continue;
-        this.pedidas.add(id);
-        this.cuadrilla.encargar({ tipo: 'plantas', capa, cx: q.cx, cz: q.cz }, (e) => {
-          this.pedidas.delete(id);
-          if (e.tipo === 'plantas') this.recibir(e.celda);
-        });
-      }
+      this.pedir(capa, quiero);
       for (const [k, c] of mapa) {
-        if (distanciaCelda(x, z, c.cx, c.cz, lado) > R + lado * 1.5) {
+        if (distanciaCelda(x, z, c.cx, c.cz, lado) > R + lado * 1.5 && !focos.some((f) => distanciaCelda(f.x, f.z, c.cx, c.cz, lado) < f.r + lado)) {
           mapa.delete(k);
           this.recursos.quitar(capa, c.cx, c.cz);
           if (capa === 'alta') this.solido.quitar(c.cx, c.cz);
           this.sucio = true;
         }
       }
+    }
+    // Donde hay gente hace falta el mundo aunque no se mire: obstáculos y cosas que coger. Va detrás de lo que se ve.
+    if (this.faltan > 6) return;
+    for (const capa of ['alta', 'baja'] as Capa[]) for (const f of focos) {
+      const { lado } = CAPAS[capa];
+      const m = Math.ceil(f.r / lado);
+      const quiero: { cx: number; cz: number }[] = [];
+      for (let i = -m; i <= m; i++) for (let j = -m; j <= m; j++) {
+        const cx = Math.floor(f.x / lado) + i, cz = Math.floor(f.z / lado) + j;
+        if (!this.celdas[capa].has(clave(cx, cz)) && distanciaCelda(f.x, f.z, cx, cz, lado) < f.r) quiero.push({ cx, cz });
+      }
+      this.pedir(capa, quiero);
+    }
+  }
+
+  private pedir(capa: Capa, quiero: { cx: number; cz: number }[]): void {
+    for (const q of quiero) {
+      if (this.cuadrilla.huecos <= 0) break;
+      const id = `${capa}${q.cx},${q.cz}`;
+      if (this.pedidas.has(id)) continue;
+      this.pedidas.add(id);
+      this.cuadrilla.encargar({ tipo: 'plantas', capa, cx: q.cx, cz: q.cz }, (e) => {
+        this.pedidas.delete(id);
+        if (e.tipo === 'plantas') this.recibir(e.celda);
+      });
     }
   }
 
@@ -210,7 +234,9 @@ export class Vegetacion {
   }
 
   /** Reúne lo visible. Solo reescribe los datos de la GPU cuando cambia el conjunto. */
-  dibujar(camara: PerspectiveCamera, distancia: number): void {
+  dibujar(camara: PerspectiveCamera, distancia: number, alto = 0, radioSombra = this.calidad.radioSombra): void {
+    if (alto) this.uTramo.value.set(0.74, 0.84); else this.uTramo.value.set(0.45, 0.95);
+    this.mengua.value = 1 - limitar((alto - 34) / 26, 0, 1);
     this.uDistancia.value = distancia;
     // Lente algo más ancha que la real: así girar un poco no obliga a rehacer nada.
     this.lente.copy(camara);
@@ -228,10 +254,12 @@ export class Vegetacion {
       for (const [k, celda] of this.celdas[capa]) {
         if (!celda.datos.tipos.length) continue;
         const d = distanciaCelda(jx, jz, celda.cx, celda.cz, lado);
+        if (capa === 'baja' && this.mengua.value <= 0) break;
         if (d > (capa === 'alta' ? c.arboles : c.hierba)) continue;
-        const sombra = capa === 'alta' && c.sombras > 0 && d < c.radioSombra;
+        const sombra = capa === 'alta' && c.sombras > 0 && d < radioSombra && alto < 60;
         if (!sombra && !this.frustum.intersectsBox(celda.caja)) continue;
-        const nivel = capa === 'baja' || d < c.cerca ? 0 : d < c.medio ? 1 : 2;
+        const lejos = Math.hypot(d, alto * 0.8);
+        const nivel = capa === 'baja' || lejos < c.cerca ? 0 : lejos < c.medio ? 1 : 2;
         elegidas.push({ celda, nivel });
         firma = (Math.imul(firma, 31) + k * 4 + nivel) | 0;
       }

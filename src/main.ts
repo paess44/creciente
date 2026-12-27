@@ -10,6 +10,7 @@ import type { Opcion, Suceso } from './sim/faena';
 import { claveDe } from './sim/objetos/mochila';
 import { hashTexto } from './sim/nucleo/azar';
 import { colorDe, GUIA, iconoObjeto, MARCAS, TRAZOS, trazo, VITALES } from './ui/iconos';
+import { AltaUI } from './ui/alta';
 import { MapaUI } from './ui/mapa';
 import { MochilaUI, type Hoja } from './ui/mochila';
 import { Sonido } from './ui/sonido';
@@ -49,11 +50,21 @@ let ultimaIdea = '';
 let empezado = false;
 const entrada = new Entrada($('zona'), { zurdo: op.zurdo, radio: 62 * op.tamano }, () => juego.agacharse(), () => accionPrincipal());
 
+const alta = new AltaUI({
+  avisar: (t, ms) => avisar(t, ms),
+  suena: (q) => { if (q === 'toca') sonido.coge(); else if (q === 'va') sonido.apunta(); else if (q === 'no') sonido.falla(); else if (q === 'peligro') { sonido.duele(); navigator.vibrate?.(60); } else sonido.apunta(); },
+  encargo: () => { op.encargos++; if (op.encargos < 5) guardarOpciones(op); return op.encargos; },
+  encargos: () => op.encargos,
+});
+alta.alSalir = () => { entrada.soltarTodo(); cerrarOpcionesAccion(); cerrarPaneles(); };
+alta.alEntrar = () => { entrada.soltarTodo(); alta.entrada.soltarTodo(); };
+
 function arrancar(semilla: number, partida?: Partida): void {
   juego?.liberar();
   juego = new Juego(gl, op, partida?.epoca ?? EPOCA_INICIAL, semilla, partida);
   if (new URLSearchParams(location.search).has('depurar')) (window as unknown as { juego: Juego }).juego = juego;
   juego.alSuceso = contar;
+  alta.poner(juego);
   mapa = new MapaUI(juego, $<HTMLCanvasElement>('mini'), $<HTMLCanvasElement>('plano'));
   bolsa = new MochilaUI(juego, $('bolsa'), avisar, (r) => {
     if (!r.bien) sonido.falla();
@@ -88,6 +99,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     guardar();
     entrada.soltarTodo();
+    alta.entrada.soltarTodo();
     if (empezado && !juego.pausado) abrirMenu();
   } else if (empezado) void mantenerDespierto();
 });
@@ -135,6 +147,7 @@ $('b-empezar').onclick = () => {
   empezado = true;
   juego.pausado = false;
   entrada.soltarTodo();
+  alta.entrada.soltarTodo();
 };
 function abrirMenu(): void {
   juego.pausado = true;
@@ -144,6 +157,7 @@ function abrirMenu(): void {
   guardar();
   $<HTMLInputElement>('d-hora').value = String(juego.reloj.fraccion);
   pintarGuia();
+  $('b-antes').hidden = !almacen.anterior;
   $('menu').hidden = false;
 }
 /** Los mandos de la guía van con la partida, no con el dispositivo. */
@@ -181,6 +195,9 @@ function aplicar(): void {
   sonido.activo = op.sonido;
   $('depuracion').hidden = !op.depuracion;
   $('taller').hidden = !op.depuracion;
+  $('o-vista').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.vista));
+  alta.enAlta = op.vista === 'alta';
+  document.body.classList.toggle('sin-guia', op.vista === 'alta');
   $('o-calidad').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.calidad));
 }
 for (const k of ['sensibilidad', 'tamano'] as const) {
@@ -195,6 +212,13 @@ $('o-calidad').onclick = (e) => {
   op.calidad = v;
   juego.ritmo.escala = 1;
   juego.aplicarOpciones(op);
+  aplicar();
+};
+$('o-vista').onclick = (e) => {
+  const v = (e.target as HTMLElement).dataset.v as typeof op.vista | undefined;
+  if (!v || v === op.vista) return;
+  op.vista = v;
+  juego.cambiarVista(v);
   aplicar();
 };
 function pintarOpciones(): void {
@@ -299,6 +323,10 @@ function importar(texto: string): boolean {
     return false;
   }
 }
+$('b-antes').onclick = () => dialogo('Copia de antes de la tribu', ['Es tu partida tal como estaba la última vez que la abriste con la versión anterior. Si la recuperas, sustituye a la actual: expórtala primero si quieres conservar las dos.'], [
+  { texto: 'Dejarlo como está', principal: true },
+  { texto: 'Recuperar la copia', hacer: () => { const t = almacen.anterior; if (t) importar(t); return false; } },
+]);
 $('b-importar').onclick = () => {
   const area = document.createElement('textarea');
   area.placeholder = 'Pega aquí el texto de la partida…';
@@ -463,7 +491,7 @@ function usarHueco(i: number): void {
   juego.faena.revisar();
 }
 addEventListener('keydown', (e) => {
-  if (!empezado || e.repeat) return;
+  if (!empezado || e.repeat || (!juego.dentro && e.code !== 'KeyM')) return;
   if (e.code === 'KeyF') juego.golpear();
   const n = Number(e.key);
   if (n >= 1 && n <= 5) usarHueco(n - 1);
@@ -701,8 +729,15 @@ function pintarUI(t: number): void {
       d.classList.toggle('mal', v < 25);
     });
   }
-  const fuego = juego.vida.lugares.protege(e.x, e.z, 11);
-  if (fuego && Math.random() < 0.12) sonido.crepita(1 - Math.hypot(fuego.x - e.x, fuego.z - e.z) / 12);
+  const oye = juego.centro;
+  const fuego = (juego.dentro || juego.alta.dist < 40) && juego.vida.lugares.protege(oye.x, oye.z, 11);
+  if (fuego && Math.random() < 0.12) sonido.crepita(1 - Math.hypot(fuego.x - oye.x, fuego.z - oye.z) / 12);
+  alta.pintar(t);
+  if (t - estadoUI.mini > 90) {
+    estadoUI.mini = t;
+    mapa.pintarMini();
+  }
+  if (!juego.dentro) return;
   $('b-agachar').classList.toggle('fijo', e.agachado);
   disponibles = juego.opciones;
   const o = disponibles[0];
@@ -744,10 +779,6 @@ function pintarUI(t: number): void {
   if (av !== estadoUI.avance) $('b-golpear').style.setProperty('--av', (estadoUI.avance = av));
   pintarBarra();
   pintarTrabajo(t);
-  if (t - estadoUI.mini > 90) {
-    estadoUI.mini = t;
-    mapa.pintarMini();
-  }
   if (t - estadoUI.pista > 250) {
     estadoUI.pista = t;
     pintarConsejo(t);
@@ -773,6 +804,7 @@ function bucle(t: number): void {
   saltado = false;
   antes = t;
   if (gl.getContext().isContextLost()) return;
+  if (!juego.dentro && empezado && !juego.pausado) alta.entrada.leerTeclado(intervalo / 1000);
   juego.fotograma(Math.max(0, intervalo), entrada);
   if (!empezado) {
     barra.style.transform = `scaleX(${juego.carga})`;

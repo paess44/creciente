@@ -4,6 +4,8 @@ import { Color, Vector2, Vector3 } from 'three';
 export const U = {
   uTiempo: { value: 0 },
   uOjo: { value: new Vector3() },
+  /** Centro del detalle del terreno. */
+  uCentro: { value: new Vector3() },
   uJugador: { value: new Vector3() },
   uViento: { value: new Vector2(0.8, 0.6) },
   uCielo: { value: new Color() },

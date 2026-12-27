@@ -345,7 +345,23 @@ export interface GuiaDef {
   encuentro: string;
 }
 
+/** Cómo es alguien por fuera. */
+export interface Aspecto {
+  piel: string; pelo: string; ropa: string; ribete: string;
+  peinado: 'corto' | 'moño' | 'largo';
+  barba: boolean;
+  /** De 0 (delgado) a 1 (barrigón). */
+  panza: number;
+  /** 1 = adulto. */
+  talla: number;
+}
+/** Lo que alguien recoge más a gusto. */
+export type Afan = 'rama' | 'comida' | 'fibra' | 'piedra';
+export interface PersonaDef { id: string; nombre: string; anios: number; aspecto: Aspecto; suele: Afan; /** La persona de las partidas anteriores a la tribu. */ tu?: boolean }
+export interface TribuDef { nota: string; /** Técnicas que ya se practican en el campamento sin que nadie lo pida. */ oficios: string[]; personas: PersonaDef[] }
+
 export interface Epoca {
+  tribu: TribuDef;
   guia: GuiaDef;
   info: EpocaDef;
   mundo: MundoDef;

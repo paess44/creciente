@@ -58,6 +58,16 @@ Cada vez que subas cambios se publica solo. Con cuenta gratuita el repositorio t
 3. Ábrelo desde el icono: sale en horizontal y a pantalla completa.
 4. Ponlo en modo avión y vuelve a abrirlo: tiene que funcionar igual.
 
+## Qué probar en la vista nueva
+
+1. Mueve el territorio con un dedo, acerca con dos y gira con dos.
+2. Toca a alguien y luego un árbol, una piedra, el fuego o el suelo.
+3. «Varios», rodea a unos cuantos y toca adónde van. Prueba también en pausa.
+4. «Gente» para encontrar a cualquiera; «Seguir»; «Ser…» para llevarlo; «Salir» para volver.
+5. Aléjate del todo y vuelve con «Casa».
+
+La vista de antes está en Menú → Vista.
+
 ## Tu partida
 
 Se guarda sola cada pocos segundos y al salir. Está en el navegador del móvil: si borras los datos de Chrome o cambias de dirección, se pierde. Para pasarla de la wifi a la versión instalada: Menú → Exportar, y en la otra, Importar.

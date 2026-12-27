@@ -42,6 +42,12 @@ export class Vida {
   caido = false;
   /** Hasta este día las heridas, el hambre y el frío no matan: la primera noche es para aprender. */
   suaveHasta = 0;
+  /** Alguien se maneja directamente. Si no, `foco` dice alrededor de qué punto hay vida. */
+  manda = true;
+  foco = { x: 0, y: 0, z: 0 };
+  /** El resto de la gente, tal como la notan los animales. */
+  gente: () => Intruso[] = () => [];
+  alHerirGente: (a: Animal, quien: Intruso) => void = () => {};
   /** No avisa de hambre, sed y frío, porque ya lo hace la guía. */
   callado = false;
   aire = 16;
@@ -64,7 +70,7 @@ export class Vida {
       apoyo: (x, z, y) => solido.apoyo(x, z, y), agua: (x, z, s) => solido.agua(x, z, s), separar: (q, r) => solido.separar(q, r), bioma,
     }, d.cazados, () => reloj.dias, limite, azar);
     this.peces = new Peces(epoca.peces, semilla, { agua: (x, z, s) => solido.agua(x, z, s), fondo: (x, z, n) => solido.apoyo(x, z, n) }, d.cazados, () => reloj.dias, azar);
-    this.fauna.alHerir = (a) => this.recibir(a);
+    this.fauna.alHerir = (a, q) => { if (q === this.yo) this.recibir(a); else this.alHerirGente(a, q); };
     this.fauna.alAvisar = (a) => emitir({ tipo: 'animal', animal: a, que: 'avisa' });
   }
 
@@ -79,6 +85,8 @@ export class Vida {
     return this.reloj.hora > 18.5 || this.reloj.hora < 5.5;
   }
 
+  /** Cómo notan los animales a la persona que se maneja. */
+  yo: Intruso | null = null;
   private intruso(): Intruso {
     const e = this.p.e;
     const f = this.lugares.protege(e.x, e.z);
@@ -94,14 +102,23 @@ export class Vida {
     this.acumulado += dt;
     if (this.acumulado >= PASO_ANIMAL) {
       this.acumulado -= PASO_ANIMAL;
-      const q = this.intruso();
-      this.fauna.paso(PASO_ANIMAL, q);
-      this.esperarPez(PASO_ANIMAL);
-      this.peces.paso(PASO_ANIMAL, q, this.sedal);
-      this.quemar(PASO_ANIMAL);
-      this.sentir(PASO_ANIMAL);
+      if (this.manda) {
+        const q = (this.yo = this.intruso());
+        this.fauna.paso(PASO_ANIMAL, q, [q, ...this.gente()]);
+        this.esperarPez(PASO_ANIMAL);
+        this.peces.paso(PASO_ANIMAL, q, this.sedal);
+        this.quemar(PASO_ANIMAL);
+        this.sentir(PASO_ANIMAL);
+      } else {
+        this.yo = null;
+        this.sedal = null;
+        const q: Intruso = { ...this.foco, velocidad: 0, agachado: true, aSalvo: true };
+        this.fauna.paso(PASO_ANIMAL, q, this.gente());
+        this.peces.paso(PASO_ANIMAL, q, null);
+      }
     }
     this.volar(dt);
+    if (!this.manda) return;
     if (e.energia > this.cuerpo.tope) e.energia = this.cuerpo.tope;
   }
 

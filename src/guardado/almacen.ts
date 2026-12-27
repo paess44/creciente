@@ -1,4 +1,4 @@
-import { aTexto, deTexto, type Partida } from './partida';
+import { aTexto, deTexto, VERSION, type Partida } from './partida';
 
 /** Lo mínimo que hace falta de localStorage; en los tests se sustituye por un Map. */
 export interface Cajon {
@@ -8,6 +8,8 @@ export interface Cajon {
 }
 
 const CLAVES = ['creciente.partida.a', 'creciente.partida.b'];
+/** Copia tal cual de la última partida de una versión anterior. */
+const ANTES = 'creciente.partida.antes';
 
 /**
  * Guarda en dos huecos alternos: si la app se cierra a mitad de una escritura,
@@ -30,6 +32,7 @@ export class Almacen {
 
   cargar(): Partida | null {
     let mejor: Partida | null = null;
+    let texto = '';
     CLAVES.forEach((k, i) => {
       try {
         const t = this.cajon.getItem(k);
@@ -37,13 +40,26 @@ export class Almacen {
         const p = deTexto(t);
         if (!mejor || p.guardada > mejor.guardada) {
           mejor = p;
+          texto = t;
           this.turno = 1 - i;
         }
       } catch {
         /* hueco dañado: se usa el otro */
       }
     });
+    this.copiar(texto);
     return mejor;
+  }
+
+  /** Antes de abrir una partida con un formato nuevo se guarda aparte como estaba. */
+  private copiar(texto: string): void {
+    try {
+      const v = texto ? JSON.parse(texto).version : VERSION;
+      if (v < VERSION) this.cajon.setItem(ANTES, texto);
+    } catch { /* sin sitio para la copia: la partida sigue en sus dos huecos hasta el primer guardado */ }
+  }
+  get anterior(): string | null {
+    return this.cajon.getItem(ANTES);
   }
 
   borrar(): void {

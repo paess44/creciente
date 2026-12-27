@@ -9,9 +9,9 @@ import { mapaVacio } from '../src/sim/mapa';
 import { saberVacio } from '../src/sim/objetos/taller';
 
 const partida = (x: number, guardada: string): Partida => ({
-  juego: 'creciente', version: 5, epoca: 'creciente-fertil', semilla: 42, dias: 3.4,
+  juego: 'creciente', version: 6, epoca: 'creciente-fertil', semilla: 42, dias: 3.4,
   personaje: { ...estadoInicial(x, 12.5, -300.25, 1.1), modo: 'suelo', energia: 61 },
-  camara: { yaw: 0.4, pitch: 0.2, zoom: 5 }, inventario: inventarioVacio(), saber: saberVacio(), mapa: mapaVacio(), cambios: { '12,30': { talar: [4.5, 1] } }, sueltos: [], cuerpo: { ...cuerpoSano(), agua: 33 }, lugares: [], cazados: { '3,4': [1, 2.5] }, refugio: { x: 5, z: 6 }, guia: { ...guiaNueva(), cuenta: { 'recoger.0': 1 }, hechos: ['mover'], elegidos: ['cama'], humo: { x: 1, z: 2, visto: false } }, segundosJugados: 900, guardada,
+  camara: { yaw: 0.4, pitch: 0.2, zoom: 5 }, inventario: inventarioVacio(), saber: saberVacio(), mapa: mapaVacio(), cambios: { '12,30': { talar: [4.5, 1] } }, sueltos: [], cuerpo: { ...cuerpoSano(), agua: 33 }, lugares: [], cazados: { '3,4': [1, 2.5] }, refugio: { x: 5, z: 6 }, guia: { ...guiaNueva(), cuenta: { 'recoger.0': 1 }, hechos: ['mover'], elegidos: ['cama'], humo: { x: 1, z: 2, visto: false } }, tribu: null, segundosJugados: 900, guardada,
 });
 const cajon = (): Cajon & { m: Map<string, string> } => {
   const m = new Map<string, string>();
@@ -26,7 +26,7 @@ describe('guardado', () => {
   test('una partida de la primera versión se abre, con la mochila vacía', () => {
     const v1 = { ...partida(7, 'x'), version: 1, inventario: { manos: [null, null], barra: [null, null, null, null, null], carga: [] }, saber: undefined, mapa: undefined, cambios: undefined, sueltos: undefined };
     const p = deTexto(JSON.stringify(v1));
-    expect(p.version).toBe(5);
+    expect(p.version).toBe(6);
     expect(p.personaje.x).toBe(7);
     expect(p.inventario).toEqual(inventarioVacio());
     expect(p.saber).toEqual(saberVacio());
@@ -37,7 +37,7 @@ describe('guardado', () => {
     const carga = [{ def: 'piedra', piezas: [{ rol: 'cuerpo' as const, material: 'silex', masaKg: 0.5 }], desgaste: 0 }];
     const { puesto: _p, ...inv } = { ...inventarioVacio(), carga };
     const p = deTexto(JSON.stringify({ ...v2, version: 2, inventario: inv }));
-    expect(p.version).toBe(5);
+    expect(p.version).toBe(6);
     expect(p.inventario.carga).toEqual(carga);
     expect(p.inventario.puesto).toBeNull();
     expect(p.cuerpo).toEqual(cuerpoSano());
@@ -46,13 +46,35 @@ describe('guardado', () => {
   test('una partida anterior a la guía no repite lo básico, pero sí recibe avisos', () => {
     const { guia: _g, ...v3 } = partida(7, 'x');
     const p = deTexto(JSON.stringify({ ...v3, version: 3 }));
-    expect(p.version).toBe(5);
+    expect(p.version).toBe(6);
     expect(p.guia).toEqual(guiaVeterana());
     expect([p.guia.activa, p.guia.primerDia]).toEqual([true, false]);
   });
   test('una guía dañada no impide abrir la partida', () => {
     const p = deTexto(JSON.stringify({ ...partida(7, 'x'), guia: { activa: 1, primerDia: 'sí', cuenta: { a: 'x', b: 2 }, elegidos: [3, 'a', 'b', 'c', 'd'], humo: { x: 'no' } } }));
     expect(p.guia).toEqual({ activa: true, primerDia: false, cuenta: { b: 2 }, hechos: [], elegidos: ['a'], humo: null });
+  });
+  test('una partida anterior a la tribu se abre igual y se guarda copia de cómo estaba', () => {
+    const { tribu: _t, ...v5 } = { ...partida(7, '2026-01-01T10:00:00Z'), version: 5 };
+    const c = cajon();
+    const texto = JSON.stringify(v5);
+    c.m.set('creciente.partida.a', texto);
+    const a = new Almacen(c);
+    const p = a.cargar()!;
+    expect(p).toEqual({ ...partida(7, '2026-01-01T10:00:00Z'), version: 6 });
+    expect(a.anterior).toBe(texto);
+    // Las partidas nuevas no pisan esa copia.
+    a.guardar(p);
+    a.guardar({ ...p, guardada: '2026-01-01T10:00:09Z' });
+    new Almacen(c).cargar();
+    expect(a.anterior).toBe(texto);
+  });
+  test('la gente se guarda entera, y quien tenga datos dañados no estropea a los demás', () => {
+    const uno = { id: 'a', e: { ...estadoInicial(1, 2, 3, 0) }, inv: inventarioVacio(), cuerpo: cuerpoSano(), cansancio: 12, brazos: [], encargo: null };
+    const tribu = { campamento: { x: 4, z: 5 }, personas: [uno, { ...uno, id: 'b', e: { x: 'mal' } }] };
+    const p = deTexto(JSON.stringify({ ...partida(7, 'x'), tribu }));
+    expect(p.tribu).toEqual({ campamento: { x: 4, z: 5 }, personas: [uno] });
+    expect(deTexto(JSON.stringify({ ...partida(7, 'x'), tribu: { campamento: {} } })).tribu).toBeNull();
   });
   test('al reabrir se carga la última', () => {
     const c = cajon();

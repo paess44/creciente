@@ -9,11 +9,15 @@ export interface Opciones {
   calidad: NivelCalidad;
   depuracion: boolean;
   sonido: boolean;
+  /** Desde fuera, o como antes, detrás de una persona y con su guía. */
+  vista: 'alta' | 'persona';
+  /** Encargos dados: los primeros se acompañan con una pista. */
+  encargos: number;
 }
 
 const CLAVE = 'creciente.opciones';
 export const POR_DEFECTO: Opciones = {
-  sensibilidad: 1, tamano: 1, zurdo: false, invertirY: false, seguir: true, calidad: 'media', depuracion: false, sonido: true,
+  sensibilidad: 1, tamano: 1, zurdo: false, invertirY: false, seguir: true, calidad: 'media', depuracion: false, sonido: true, vista: 'alta', encargos: 0,
 };
 
 export function leerOpciones(): Opciones {

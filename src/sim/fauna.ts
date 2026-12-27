@@ -37,6 +37,8 @@ export interface Intruso {
   fuego?: { x: number; z: number };
 }
 
+const NADIE: Intruso = { x: 1e6, y: 0, z: 1e6, velocidad: 0, agachado: false, aSalvo: true };
+
 export interface MundoAnimal {
   apoyo(x: number, z: number, y: number): number;
   agua(x: number, z: number, salida: Agua): Agua;
@@ -62,7 +64,7 @@ export class Fauna {
   private revisa = 0;
   private ag: Agua = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   /** Ha mordido o embestido a alguien. */
-  alHerir: (a: Animal) => void = () => {};
+  alHerir: (a: Animal, quien: Intruso) => void = () => {};
   alAvisar: (a: Animal) => void = () => {};
 
   constructor(
@@ -151,16 +153,22 @@ export class Fauna {
     return a.def.ve * k * (this.noche ? 0.8 : 1);
   }
 
-  paso(dt: number, q: Intruso): void {
+  /** `centro`: alrededor de qué punto existen los animales. Cada uno reacciona a quien tenga más cerca. */
+  paso(dt: number, centro: Intruso, gente: Intruso[] = [centro]): void {
     this.revisa -= dt;
     if (this.revisa <= 0) {
       this.revisa = 0.8;
-      this.poblar(q);
+      this.poblar(centro);
     }
     for (const a of this.vivos) {
       a.ax = a.x; a.ay = a.y; a.az = a.z; a.ar = a.rumbo;
       a.golpe = Math.max(0, a.golpe - dt * 3);
       if (a.estado === 'muerto') { a.t += dt; a.vel = 0; continue; }
+      let q = NADIE, d0 = Infinity;
+      for (const g of gente) {
+        const d = (g.x - a.x) ** 2 + (g.z - a.z) ** 2;
+        if (d < d0) { d0 = d; q = g; }
+      }
       this.pensar(a, dt, q);
       this.mover(a, dt);
     }
@@ -232,7 +240,7 @@ export class Fauna {
       if (a.t > 1.2) a.meta = hacia;
       const toca = 0.75 + a.def.forma.largo * 0.45 * a.escala;
       if (d < toca && Math.abs(q.y - a.y) < 1.6 && !q.aSalvo) {
-        this.alHerir(a);
+        this.alHerir(a, q);
         this.cambiar(a, c === 'caza' ? 'acecha' : 'huye', c === 'caza' ? 3 + this.azar() * 3 : 2.5);
         if (c !== 'caza') a.meta = a.rumbo;
       } else if (a.t <= 0 || q.aSalvo) this.cambiar(a, c === 'caza' ? 'acecha' : d < a.def.enfado! * 1.6 ? 'avisa' : 'pasta', c === 'caza' ? 2 + this.azar() * 3 : 1.4);

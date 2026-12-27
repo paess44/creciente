@@ -1,4 +1,5 @@
 import { BasicShadowMap, CircleGeometry, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
+import { CamaraAlta } from './camara/alta';
 import { Camara } from './camara/camara';
 import { EPOCAS } from './epocas';
 import type { Entrada } from './entrada/entrada';
@@ -21,16 +22,19 @@ import { duraDe, laborDe, Taller, saberVacio, type Eleccion, type Resultado } fr
 import { Generador } from './sim/mundo/generador';
 import { SueloVisible } from './sim/mundo/malla';
 import { MundoSolido } from './sim/mundo/obstaculos';
-import { CAPAS, listaElementos } from './sim/mundo/plantas';
-import { limitar, mezclar, normalizarAngulo } from './sim/nucleo/mates';
-import { Personaje, estadoInicial } from './sim/personaje/personaje';
+import { CAPAS, listaElementos, Sembrador } from './sim/mundo/plantas';
+import { limitar, mezclar, normalizarAngulo, suave } from './sim/nucleo/mates';
+import { Personaje, SIN_ORDENES, estadoInicial, type Ordenes } from './sim/personaje/personaje';
 import { Reloj, direccionSol } from './sim/tiempo';
+import type { Persona } from './sim/tribu/persona';
+import { Tribu, type SucesoTribu } from './sim/tribu/tribu';
 import { AguaRender } from './render/agua';
 import { CALIDADES } from './render/calidad';
 import { Cielo } from './render/cielo';
 import { U } from './render/comunes';
 import { FaunaRender } from './render/fauna';
-import { Figura } from './render/figura';
+import type { Figura } from './render/figura';
+import { Gente } from './render/gente';
 import { Humo } from './render/humo';
 import { PecesRender } from './render/peces';
 import { LugaresRender } from './render/lugares';
@@ -43,6 +47,10 @@ import { Cuadrilla } from './trabajador/cuadrilla';
 import type { Opciones } from './ui/opciones';
 
 const PASO = 1 / 60;
+/** La gente que va por su cuenta se calcula la mitad de veces: no se nota y son muchos. */
+const PASO_GENTE = 1 / 30;
+/** Segundos que tarda la vista en entrar en alguien o salir. */
+const TRANSITO = 0.75;
 
 /** Lo que se está fabricando ahora mismo. */
 export interface Obra { t: TecnicaDef; veces: number; hechas: number; rumbo: number; lugar?: Lugar; izquierda: Objeto | null; derecha: Objeto | null }
@@ -54,7 +62,16 @@ export class Juego {
   readonly solido: MundoSolido;
   readonly personaje: Personaje;
   readonly reloj: Reloj;
+  /** Detrás de la persona a la que se maneja. */
   readonly camara = new Camara();
+  /** Desde fuera. */
+  readonly alta: CamaraAlta;
+  readonly tribu: Tribu;
+  alTribu: (s: SucesoTribu) => void = () => {};
+  elegidas: Persona[] = [];
+  siguiendo: Persona | null = null;
+  /** 0 en pausa, 1 normal, 4 rápido. En pausa se puede mirar y encargar. */
+  marcha = 1;
   readonly ritmo = new Ritmo();
   readonly catalogo: Catalogo;
   readonly mochila: Mochila;
@@ -85,7 +102,13 @@ export class Juego {
   private agua = new AguaRender();
   private cielo: Cielo;
   private nubes = new Nubes();
-  private figura = new Figura();
+  private gente: Gente;
+  private acumGente = 0;
+  /** De 0 (dentro de alguien) a 1 (fuera). */
+  private fuera = 1;
+  private turnoMira = 0;
+  private qa = new Quaternion();
+  private qb = new Quaternion();
   private vitrina: Vitrina;
   private sueltosR: SueltosRender;
   private efectos = new Efectos();
@@ -108,6 +131,7 @@ export class Juego {
   private punta = new Vector3();
   private faltaInicial = 0;
   private hayAgua = false;
+  private ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   private limite: number;
 
   constructor(private gl: WebGLRenderer, private op: Opciones, epocaId: string, semilla: number, partida?: Partida) {
@@ -151,7 +175,38 @@ export class Juego {
       personaje: this.personaje, vida: this.vida, mochila: this.mochila, taller: this.taller, reloj: this.reloj, recursos: this.recursos,
       mapa: this.mapa, gen: this.gen, limite: this.limite,
     }, (s) => this.suceso(s));
-    this.taller.alHacer = (t) => this.consejero.hizo(t);
+    this.taller.alHacer = (t) => { if (this.op.vista === 'persona') this.consejero.hizo(t); };
+    for (const g of partida?.tribu?.personas ?? []) {
+      g.inv.carga = g.inv.carga.filter(conocido);
+      g.brazos = g.brazos.filter(conocido);
+    }
+    const fuego = lugares.filter((l) => l.tipo === 'hoguera').pop();
+    const centro = this.vida.refugio ?? fuego ?? i;
+    const plantas: [number, number][] = [];
+    if (!partida?.tribu) {
+      // Para plantar el campamento hay que saber dónde hay troncos, y los trabajadores aún no han llegado.
+      const s = new Sembrador(this.gen, this.suelo, this.epoca), L = CAPAS.alta.lado;
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+        const q = s.generar('alta', Math.floor(centro.x / L) + a, Math.floor(centro.z / L) + b);
+        this.solido.poner(q);
+        for (let k = 0; k < q.datos.length; k += 4) plantas.push([q.datos[k], q.datos[k + 2]]);
+      }
+    }
+    this.tribu = new Tribu({
+      epoca: this.epoca, entorno: this.solido, reloj: this.reloj, lugares: this.vida.lugares, recursos: this.recursos, catalogo: this.catalogo,
+      limite: this.limite, animales: () => this.vida.fauna.vivos, azar: Math.random,
+      libre: (x, z, r) => !plantas.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < r * r),
+    }, { yo: { e: this.personaje.e, inv, cuerpo: this.vida.cuerpo.e }, guardada: partida?.tribu, centro });
+    this.tribu.alSuceso = (s) => this.alTribu(s);
+    this.gente = new Gente(this.tribu.personas, this.vitrina);
+    this.vida.gente = () => this.tribu.intrusos();
+    this.vida.alHerirGente = (a, q) => {
+      const p = (q as { quien?: Persona }).quien;
+      if (!p) return;
+      this.tribu.herir(p, a);
+      this.gente.de(p).doler();
+    };
+    this.alta = new CamaraAlta(this.limite, (x, z) => Math.max(this.suelo.en(x, z), this.gen.agua(x, z, this.ag).nivel));
     this.faunaR = new FaunaRender(this.epoca.animales);
     this.lugaresR = new LugaresRender(this.vitrina);
     this.pecesR = new PecesRender(this.epoca.peces);
@@ -160,6 +215,10 @@ export class Juego {
     else this.camara.yaw = i.rumbo;
     this.camara.colocar(estado.x, estado.y, estado.z);
     this.recordar();
+    this.alCampamento(true);
+    this.alta.yaw = partida ? this.alta.yaw : i.rumbo;
+    this.cambiarVista(op.vista);
+    this.fuera = this.dentro ? 0 : 1;
 
     this.cuadrilla = new Cuadrilla(epocaId, semilla);
     const c = CALIDADES[op.calidad];
@@ -168,7 +227,7 @@ export class Juego {
     this.cielo = new Cielo(this.escena, this.epoca.info.tiempo.latitud);
     this.mancha = new Mesh(new CircleGeometry(0.42, 14), new MeshBasicMaterial({ color: '#1a1408', transparent: true, opacity: 0.34, depthWrite: false }));
     this.mancha.renderOrder = 1;
-    this.escena.add(this.terreno.grupo, this.agua.grupo, this.vegetacion.grupo, this.nubes.malla, this.figura.raiz, this.mancha, this.sueltosR.malla, this.efectos.grupo, this.faunaR.grupo, this.lugaresR.grupo, this.pecesR.grupo, this.humo.grupo);
+    this.escena.add(this.terreno.grupo, this.agua.grupo, this.vegetacion.grupo, this.nubes.malla, this.gente.grupo, this.mancha, this.sueltosR.malla, this.efectos.grupo, this.faunaR.grupo, this.lugaresR.grupo, this.pecesR.grupo, this.humo.grupo);
     this.cuadrilla.encargar({ tipo: 'agua' }, (e) => {
       if (e.tipo === 'agua') this.agua.poner(e.laminas);
       this.hayAgua = true;
@@ -185,8 +244,92 @@ export class Juego {
     this.terreno.detalle = c.detalle;
     this.vegetacion.cambiarCalidad(c);
     this.cielo.cambiarCalidad(c);
-    this.mancha.visible = c.sombras === 0;
     this.redimensionar();
+  }
+
+  // ── Fuera y dentro ──
+  /** A quien se maneja ahora, si se está dentro de alguien. */
+  get dentro(): Persona | null {
+    return this.tribu.dentro;
+  }
+  private get figura(): Figura {
+    return this.gente.de(this.dentro ?? this.tribu.tu);
+  }
+  /** El punto alrededor del cual hay que tener listo el mundo. */
+  get centro(): { x: number; y: number; z: number } {
+    return this.dentro ? this.personaje.e : { x: this.alta.fx, y: this.alta.fy, z: this.alta.fz };
+  }
+  /** Fracción entre dos pasos de la gente. */
+  get entreGente(): number {
+    return limitar((this.acumGente + this.acumulado) / PASO_GENTE, 0, 1);
+  }
+  /** Desde fuera del todo, sin transición a medias. */
+  get mirandoDesdeFuera(): boolean {
+    return !this.dentro && this.fuera >= 1;
+  }
+  alCampamento(yaMismo = false): void {
+    const c = this.tribu.campamento;
+    this.siguiendo = null;
+    if (yaMismo) this.alta.colocar(c.x, c.z, 20);
+    else this.alta.volar(c.x, c.z, 20);
+  }
+  verA(p: Persona, dist = 13): void {
+    this.siguiendo = p;
+    this.alta.volar(p.e.x, p.e.z, Math.min(this.alta.dist, dist));
+  }
+
+  private soltarManos(): void {
+    this.faena.parar();
+    this.obra = null;
+    this.vida.sedal = null;
+    this.camara.obra = null;
+    this.camara.oteando = false;
+    this.figura.empunar(null);
+    this.figura.sostener(null);
+    this.enMano = undefined;
+  }
+  /** Pasa a manejar a alguien: su cuerpo, sus cosas y sus necesidades son las que mandan. */
+  entrar(p: Persona): void {
+    if (this.dentro === p) return;
+    if (this.dentro) this.salir();
+    const brazos = this.tribu.entrar(p);
+    this.personaje.e = p.e;
+    this.mochila.inv = p.inv;
+    this.vida.cuerpo.e = p.cuerpo;
+    this.vida.manda = true;
+    this.marcha = 1;
+    this.siguiendo = null;
+    this.elegidas = [p];
+    this.camara.yaw = this.alta.yaw;
+    this.camara.pitch = 0.24;
+    this.camara.colocar(p.e.x, p.e.y, p.e.z);
+    this.enMano = undefined;
+    this.recordar();
+    if (brazos.length) this.faena.recibir(brazos);
+    this.faena.revisar();
+  }
+  salir(): void {
+    const p = this.dentro;
+    if (!p) return;
+    this.soltarManos();
+    p.e.agachado = false;
+    this.tribu.salir();
+    this.vida.manda = false;
+    this.vida.foco = { x: p.e.x, y: p.e.y, z: p.e.z };
+    this.elegidas = [p];
+    this.alta.colocar(p.e.x, p.e.z, 15, this.camara.yaw);
+  }
+  /** La vista de antes sigue siendo la persona de siempre, con su guía. */
+  cambiarVista(v: Opciones['vista']): void {
+    if (v === 'persona') this.entrar(this.tribu.tu);
+    else {
+      this.vida.manda = false;
+      this.consejero.consejo = null;
+      this.salir();
+    }
+  }
+  private get guiada(): boolean {
+    return this.op.vista === 'persona';
   }
 
   redimensionar(): void {
@@ -196,6 +339,8 @@ export class Juego {
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, c.resolucion) * this.ritmo.escala);
     this.gl.setSize(w, h, false);
     this.lente.aspect = w / h;
+    this.alta.ancho = w;
+    this.alta.alto = h;
     this.lente.updateProjectionMatrix();
   }
 
@@ -229,7 +374,7 @@ export class Juego {
       else if (s.que !== 'avisa') this.efectos.golpe(s.x!, s.y!, s.z!, a.def.forma.lomo, 9, 0.3);
     }
     else if (s.tipo === 'gana') for (const o of s.objetos) for (const p of o.piezas) this.taller.visto(`material:${p.material}`);
-    this.consejero.anotar(s);
+    if (this.guiada) this.consejero.anotar(s);
     this.alSuceso(s);
   }
 
@@ -317,6 +462,7 @@ export class Juego {
     const { inv } = this.mochila;
     const fuera = envejecer(inv.carga, dias, 1, this.catalogo);
     for (const o of fuera) this.mochila.sacar(claveDe(o), 0);
+    for (const p of this.tribu.personas) if (p.inv !== inv) envejecer(p.inv.carga, dias, 1, this.catalogo);
     for (const l of this.vida.lugares.lista) if (l.guarda) fuera.push(...envejecer(l.guarda, dias, LUGARES[l.tipo].guarda!.ritmo, this.catalogo));
     for (let i = this.faena.sueltos.length - 1; i >= 0; i--) if (envejecer([this.faena.sueltos[i].o], dias, 1.3, this.catalogo).length) this.faena.sueltos.splice(i, 1);
     if (fuera.length) this.alSuceso({ tipo: 'pasada', objetos: fuera });
@@ -325,25 +471,36 @@ export class Juego {
   /** Duerme hasta el amanecer. La interfaz pone el fundido. */
   dormir(): void {
     this.vida.dormir();
-    this.consejero.durmio();
+    if (this.guiada) this.consejero.durmio();
+    this.tribu.amanecer();
     this.faena.parar();
     this.recordar();
   }
 
   /** Se despierta en el refugio después de caer. */
   recuperar(): void {
-    const r = this.vida.recuperar();
+    const q = this.vida.recuperar();
+    const r = this.guiada ? q : this.tribu.campamento;
     this.faena.parar();
     this.viajar(r.x, r.z);
   }
 
   /** Mira alrededor: descubre mapa y lugares, y deja que vuelva a crecer lo recogido. */
   private mirar(): void {
-    const e = this.personaje.e;
-    this.mapa.ver(e.x, e.z, 150 + limitar(e.y * 1.1, 0, 380));
-    this.recursos.refrescar(e.x, e.z);
+    const c = this.centro;
+    this.recursos.refrescar(c.x, c.z);
     this.vida.lugares.limpiar();
     this.pasarComida();
+    // Lo que descubre cualquiera lo sabe toda la tribu. Se pregunta a una persona cada vez.
+    const otra = this.tribu.personas[this.turnoMira++ % this.tribu.personas.length];
+    if (otra !== this.dentro) {
+      this.mapa.ver(otra.e.x, otra.e.z, 130 + limitar(otra.e.y, 0, 300));
+      const h = this.llegaA(otra.e.x, otra.e.z);
+      if (h) this.alSuceso({ tipo: 'aviso', texto: `${otra.def.nombre} ha encontrado un lugar: ${h}.` });
+    }
+    if (!this.dentro) return;
+    const e = this.personaje.e;
+    this.mapa.ver(e.x, e.z, 150 + limitar(e.y * 1.1, 0, 380));
     // Lo que se ha tenido cerca pasa al cuaderno.
     const apuntes: string[] = [];
     const nuevo = (clave: string, nombre: string) => { if (this.taller.visto(clave)) apuntes.push(nombre); };
@@ -351,12 +508,15 @@ export class Juego {
     for (const p of this.vida.peces.vivos) if (Math.hypot(p.x - e.x, p.z - e.z) < 6) nuevo(`pez:${p.def.id}`, p.def.nombre);
     for (const b of this.recursos.alAlcance(e.x, e.y, e.z, 2.5)) if ('cientifico' in b.elemento) nuevo(`planta:${b.elemento.id}`, b.elemento.nombre);
     if (apuntes.length) this.alSuceso({ tipo: 'apunta', nombre: apuntes[0] + (apuntes.length > 1 ? ` y ${apuntes.length - 1} más` : '') });
-    for (const h of this.epoca.mundo.hitos) {
+    const h = this.llegaA(e.x, e.z);
+    if (h) this.alSuceso({ tipo: 'aviso', texto: `Has llegado a ${h}.` });
+  }
+  /** Nombre del lugar que se acaba de descubrir, si es nuevo. */
+  private llegaA(x: number, z: number): string | undefined {
+    return this.epoca.mundo.hitos.find((h) => {
       const c = this.gen.colocados.find((q) => q.hito === h.id) ?? h;
-      if (Math.hypot(c.x - e.x, c.z - e.z) < ('radio' in h ? h.radio : 45) && this.taller.visto(`hito:${h.id}`)) {
-        this.alSuceso({ tipo: 'aviso', texto: `Has llegado a ${h.nombre}.` });
-      }
-    }
+      return Math.hypot(c.x - x, c.z - z) < ('radio' in h ? h.radio : 45) && this.taller.visto(`hito:${h.id}`);
+    })?.nombre;
   }
 
   /** Listo cuando lo cercano está a pleno detalle y con obstáculos. */
@@ -370,61 +530,76 @@ export class Juego {
     const e = this.personaje.e;
     if (this.ritmo.medir(ms) && this.listo) this.redimensionar();
 
+    const dentro = this.dentro;
     if (!this.pausado && this.listo) {
-      entrada.leerTeclado();
-      const yaw = this.camara.yaw;
-      if (entrada.giroX || entrada.giroY) this.camara.girar(entrada.giroX, entrada.giroY, this.op);
-      const giro = Math.abs(normalizarAngulo(this.camara.yaw - yaw));
-      if (entrada.zoom !== 1) this.camara.acercarse(entrada.zoom);
-      const s = Math.sin(this.camara.yaw);
-      const c = Math.cos(this.camara.yaw);
-      const orden = {
-        x: s * entrada.y - c * entrada.x,
-        z: c * entrada.y + s * entrada.x,
-        fuerza: entrada.fuerza,
-        esprintar: entrada.aTope,
-        saltar: entrada.tomarSalto(),
-      };
-      if (entrada.fuerza > 0.05) this.camara.oteando = false;
-      // Al trabajar se le ve de cara; se queda así mientras siga abierto el panel y vuelve en cuanto se mueve.
-      const cam = this.camara;
-      if (this.obra) { if (!this.quieta) cam.obra = this.obra.rumbo; this.finObra = 1.4; }
-      else if (cam.obra !== null) {
-        this.finObra -= dt;
-        if (entrada.fuerza > 0.05 || giro > 0.002 || (!this.aparte && this.finObra < 0)) cam.obra = null;
-      }
-      this.acumulado = Math.min(this.acumulado + dt, PASO * 6);
+      const marcha = dentro ? 1 : this.marcha;
+      let giro = 0;
+      let orden: Ordenes = SIN_ORDENES;
+      if (dentro) {
+        entrada.leerTeclado();
+        const yaw = this.camara.yaw;
+        if (entrada.giroX || entrada.giroY) this.camara.girar(entrada.giroX, entrada.giroY, this.op);
+        giro = Math.abs(normalizarAngulo(this.camara.yaw - yaw));
+        if (entrada.zoom !== 1) this.camara.acercarse(entrada.zoom);
+        const s = Math.sin(this.camara.yaw);
+        const c = Math.cos(this.camara.yaw);
+        orden = {
+          x: s * entrada.y - c * entrada.x,
+          z: c * entrada.y + s * entrada.x,
+          fuerza: entrada.fuerza,
+          esprintar: entrada.aTope,
+          saltar: entrada.tomarSalto(),
+        };
+        if (entrada.fuerza > 0.05) this.camara.oteando = false;
+        // Al trabajar se le ve de cara; se queda así mientras siga abierto el panel y vuelve en cuanto se mueve.
+        const cam = this.camara;
+        if (this.obra) { if (!this.quieta) cam.obra = this.obra.rumbo; this.finObra = 1.4; }
+        else if (cam.obra !== null) {
+          this.finObra -= dt;
+          if (entrada.fuerza > 0.05 || giro > 0.002 || (!this.aparte && this.finObra < 0)) cam.obra = null;
+        }
+      } else this.vida.foco = this.centro;
+      this.acumulado = Math.min(this.acumulado + dt * marcha, PASO * 6 * Math.max(1, marcha));
       while (this.acumulado >= PASO) {
-        this.recordar();
-        this.personaje.paso(orden, PASO);
-        this.faena.paso(PASO, entrada.fuerza > 0.05 || orden.saltar);
+        this.acumulado -= PASO;
+        if (dentro) {
+          this.recordar();
+          this.personaje.paso(orden, PASO);
+          this.faena.paso(PASO, entrada.fuerza > 0.05 || orden.saltar);
+        }
         this.vida.paso(PASO);
+        this.acumGente += PASO;
+        if (this.acumGente >= PASO_GENTE - 1e-6) {
+          this.acumGente = Math.max(0, this.acumGente - PASO_GENTE);
+          this.tribu.paso(PASO_GENTE);
+        }
         if (this.obra && !this.faena.ocupado) {
           this.obra = null;
           this.alSuceso({ tipo: 'aviso', texto: 'Lo dejas a medias. No se ha gastado nada.' });
         }
-        orden.saltar = false;
-        this.acumulado -= PASO;
+        if (dentro) orden.saltar = false;
       }
       // Un salto pulsado en un fotograma sin paso de simulación no se pierde.
       if (orden.saltar) entrada.saltar();
-      this.reloj.avanzar(dt, this.velocidadTiempo);
-      this.consejero.paso(dt, giro);
+      this.reloj.avanzar(dt * marcha, this.velocidadTiempo);
+      if (this.guiada) this.consejero.paso(dt, giro);
       this.segundosJugados += dt;
       if (this.segundosJugados > this.proximaMirada) {
         this.proximaMirada = this.segundosJugados + 0.6;
         this.mirar();
       }
+      this.alta.actualizar(dt, this.siguiendo && Gente.sitio(this.siguiendo, this.entreGente));
+      this.fuera = limitar(this.fuera + (dentro ? -dt : dt) / (this.quieta ? 0.01 : TRANSITO), 0, 1);
     }
     entrada.giroX = entrada.giroY = 0;
     entrada.zoom = 1;
 
     const t = this.acumulado / PASO;
-    const x = mezclar(this.previa.x, e.x, t);
-    const y = mezclar(this.previa.y, e.y, t);
-    const z = mezclar(this.previa.z, e.z, t);
+    const x = dentro ? mezclar(this.previa.x, e.x, t) : this.alta.fx;
+    const y = dentro ? mezclar(this.previa.y, e.y, t) : this.alta.fy;
+    const z = dentro ? mezclar(this.previa.z, e.z, t) : this.alta.fz;
     const v = Math.hypot(e.vx, e.vz);
-    if (!this.pausado || !this.listo) {
+    if (dentro && (!this.pausado || !this.listo)) {
       this.camara.actualizar(dt, this.solido, x, y, z, {
         rumbo: e.rumbo, velocidad: v, alturaOjos: this.figura.alturaOjos(this.personaje), pendiente: this.personaje.pendiente,
       }, this.op);
@@ -432,9 +607,16 @@ export class Juego {
 
     const k = this.camara;
     // Al esprintar el campo de visión se abre un poco; al otear se cierra como un catalejo.
-    const fov = mezclar(60 + limitar((v - 5) / 3, 0, 1) * 6, 26, k.oteo);
+    const paso = suave(0, 1, this.fuera);
+    const fov = mezclar(mezclar(60 + limitar((v - 5) / 3, 0, 1) * 6, 26, k.oteo), this.alta.fov, paso);
     if (Math.abs(fov - this.lente.fov) > 0.05) {
-      this.lente.fov += (fov - this.lente.fov) * Math.min(1, dt * 7);
+      // Desde fuera la lente tiene que coincidir con lo que calcula la cámara para acertar con el dedo.
+      this.lente.fov = paso === 1 ? fov : this.lente.fov + (fov - this.lente.fov) * Math.min(1, dt * 7);
+      this.lente.updateProjectionMatrix();
+    }
+    const cerca = Math.max(0.25, this.alta.dist * 0.03 * paso);
+    if (Math.abs(cerca / this.lente.near - 1) > 0.1) {
+      this.lente.near = cerca;
       this.lente.updateProjectionMatrix();
     }
     if (Math.abs(this.aparte - this.aparta) > 0.002) {
@@ -448,51 +630,73 @@ export class Juego {
     this.lente.up.set(0, 1, 0);
     // Se mira en la dirección de la cámara, no al personaje: así el recorte de distancia no la inclina.
     this.lente.lookAt(k.ox + Math.sin(k.miraYaw) * cp, k.oy - Math.sin(k.miraPitch), k.oz + Math.cos(k.miraYaw) * cp);
+    if (paso > 0) {
+      const q = this.alta, p = q.pitch;
+      this.qa.copy(this.lente.quaternion);
+      const px = this.lente.position.x, py = this.lente.position.y, pz = this.lente.position.z;
+      this.lente.position.set(q.ox, q.oy, q.oz);
+      this.lente.lookAt(q.ox + Math.sin(q.yaw) * Math.cos(p), q.oy - Math.sin(p), q.oz + Math.cos(q.yaw) * Math.cos(p));
+      this.qb.copy(this.lente.quaternion);
+      this.lente.position.set(mezclar(px, q.ox, paso), mezclar(py, q.oy, paso), mezclar(pz, q.oz, paso));
+      this.lente.quaternion.copy(this.qa).slerp(this.qb, paso);
+    }
     this.lente.updateMatrixWorld();
 
     U.uTiempo.value = (U.uTiempo.value + dt) % 3600;
     U.uOjo.value.copy(this.lente.position);
     U.uJugador.value.set(x, y, z);
+    if (dentro) U.uCentro.value.copy(this.lente.position); else U.uCentro.value.set(x, y, z);
 
     this.cuadrilla.trabajar(5);
     const montado = this.terreno.montar(this.listo ? 2 : 24);
     if (montado || performance.now() - this.ultimaRevision > 180 || !this.listo) {
       this.ultimaRevision = performance.now();
       this.terreno.actualizar(x, z);
-      this.vegetacion.actualizar(x, z);
+      const c = this.tribu.campamento;
+      this.vegetacion.actualizar(x, z, [{ x: c.x, z: c.z, r: 112 }, ...this.tribu.personas.filter((p) => Math.hypot(p.e.x - c.x, p.e.z - c.z) > 75).map((p) => ({ x: p.e.x, z: p.e.z, r: 40 }))]);
       if (!this.listo) this.medirCarga(x, z);
     }
 
+    this.cielo.cubrir(dentro ? 0 : this.alta.dist * 1.15);
     this.cielo.actualizar(this.reloj, x, y, z);
     if (this.cuadro % 20 === 1) this.nubes.actualizar(this.reloj.dias);
-    const mano = this.mochila.inv.mano;
-    const der = this.obra ? this.obra.derecha : this.mochila.enMano;
-    const izq = this.obra?.izquierda ?? null;
-    const firma = this.obra ? `obra ${der && claveDe(der)} ${izq && claveDe(izq)}` : mano;
-    if (firma !== this.enMano) {
-      this.enMano = firma;
-      const o = der;
-      this.figura.sostener(izq && this.vitrina.de(izq));
-      this.figura.empunar(o && this.vitrina.de(o), !!o && this.catalogo.objetos.get(o.def)!.forma === 'lanza');
-    }
-    this.figura.actualizar(this.personaje, x, y, z, e.rumbo, this.pausado ? 0 : dt, this.faena.gesto);
-    this.figura.vestir(!!this.mochila.inv.puesto);
-    this.faunaR.actualizar(this.vida.fauna.vivos, this.vida.entrePasos, U.uTiempo.value, this.pausado ? 0 : dt);
-    this.lugaresR.actualizar(this.vida.lugares, x, z, U.uTiempo.value, limitar(0.5 - direccionSol(this.reloj)[1] * 2, 0, 1));
+    if (dentro) this.pintarManejada(x, y, z, this.pausado ? 0 : dt);
+    const pasa = this.pausado ? 0 : dt * (dentro ? 1 : this.marcha);
+    this.gente.actualizar(dentro, this.entreGente, this.lente, pasa);
+    this.gente.marcar(dentro ? [] : this.elegidas, this.entreGente, performance.now() / 1000, this.alta.dist, (a, b) => this.suelo.en(a, b));
+    this.faunaR.actualizar(this.vida.fauna.vivos, this.vida.entrePasos, U.uTiempo.value, pasa);
+    this.lugaresR.actualizar(this.vida.lugares, x, z, U.uTiempo.value, limitar(0.5 - direccionSol(this.reloj)[1] * 2, 0, 1), dentro && this.lente.position);
     this.humo.actualizar(this.consejero.g.humo, (a, b) => this.gen.altura(a, b), U.uTiempo.value, limitar(direccionSol(this.reloj)[1] * 2 + 0.5, 0.25, 1), x, z);
     this.lugaresR.volar(this.vida.proyectiles);
     this.lugaresR.levantar(this.obra?.lugar ?? null, this.avanceObra);
     this.pecesR.actualizar(this.vida.peces.vivos, this.vida.sedal, this.vida.entrePasos, U.uTiempo.value, this.figura.posicionMano(this.punta));
     this.sueltosR.actualizar(this.faena.sueltos);
     this.efectos.actualizar(this.pausado ? 0 : dt);
-    this.efectos.senalar(this.pausado || k.oteando || this.aparte ? null : this.dondeSenalar(), U.uTiempo.value);
+    this.efectos.senalar(!dentro || this.pausado || k.oteando || this.aparte ? null : this.dondeSenalar(), U.uTiempo.value);
     // En primera línea de cueva o pared, mejor sin cuerpo que con la cámara dentro de la cabeza.
-    this.figura.raiz.visible = Math.hypot(k.ox - x, k.oy - y - 1.1, k.oz - z) > 0.75;
+    if (dentro) this.figura.raiz.visible = Math.hypot(this.lente.position.x - x, this.lente.position.y - y - 1.1, this.lente.position.z - z) > 0.75;
+    this.mancha.visible = !!dentro && CALIDADES[this.op.calidad].sombras === 0;
     if (this.mancha.visible) this.ponerMancha(x, y, z);
-    this.vegetacion.dibujar(this.lente, Math.hypot(k.ox - k.px, k.oy - k.py, k.oz - k.pz));
+    if (dentro) this.vegetacion.dibujar(this.lente, Math.hypot(k.ox - k.px, k.oy - k.py, k.oz - k.pz));
+    else this.vegetacion.dibujar(this.lente, this.alta.dist, Math.sin(this.alta.pitch) * this.alta.dist, this.cielo.radio);
     // La sombra se renueva un fotograma sí y otro no: media factura y no se nota.
     this.gl.shadowMap.needsUpdate = this.cuadro % 2 === 0 || !this.listo;
     this.gl.render(this.escena, this.lente);
+  }
+
+  /** La persona a la que se maneja, con lo que tiene en las manos. */
+  private pintarManejada(x: number, y: number, z: number, dt: number): void {
+    const mano = this.mochila.inv.mano;
+    const der = this.obra ? this.obra.derecha : this.mochila.enMano;
+    const izq = this.obra?.izquierda ?? null;
+    const firma = this.obra ? `obra ${der && claveDe(der)} ${izq && claveDe(izq)}` : mano;
+    if (firma !== this.enMano) {
+      this.enMano = firma;
+      this.figura.sostener(izq && this.vitrina.de(izq));
+      this.figura.empunar(der && this.vitrina.de(der), !!der && this.catalogo.objetos.get(der.def)!.forma === 'lanza');
+    }
+    this.figura.actualizar(this.personaje, x, y, z, this.personaje.e.rumbo, dt, this.faena.gesto);
+    this.figura.vestir(!!this.mochila.inv.puesto);
   }
 
   private dondeSenalar(): { x: number; y: number; z: number } | null {
@@ -541,7 +745,8 @@ export class Juego {
     // Se puede empezar en cuanto el terreno está completo; los árboles lejanos llegan andando.
     if (this.terreno.faltan === 0 && this.hayAgua && cerca && this.vegetacion.faltan < 60) {
       this.carga = 1;
-      this.camara.colocar(x, this.personaje.e.y, z);
+      this.camara.colocar(this.personaje.e.x, this.personaje.e.y, this.personaje.e.z);
+      this.alta.colocar(this.alta.fx, this.alta.fz);
     } else this.carga = Math.min(0.99, Math.max(this.carga, p));
   }
 
@@ -552,6 +757,7 @@ export class Juego {
 
   /** Solo para depurar: aparece en otro lugar. */
   viajar(x: number, z: number): void {
+    if (!this.dentro) { this.siguiendo = null; this.alta.colocar(x, z); return; }
     const e = this.personaje.e;
     Object.assign(e, { x, z, y: this.suelo.en(x, z), vx: 0, vy: 0, vz: 0, modo: 'aire', energia: 100 });
     this.recordar();
@@ -562,12 +768,12 @@ export class Juego {
   }
 
   partida(): Partida {
-    const k = this.camara;
+    const k = this.camara, yo = this.tribu.tu;
     return {
       juego: 'creciente', version: VERSION, epoca: this.epoca.info.id, semilla: this.gen.semilla, dias: this.reloj.dias,
-      personaje: { ...this.personaje.e }, camara: { yaw: k.yaw, pitch: k.pitch, zoom: k.zoom },
-      inventario: this.mochila.inv, saber: this.taller.saber, mapa: this.mapa.guardar(), cambios: this.recursos.cambios, sueltos: this.faena.sueltos,
-      cuerpo: this.vida.cuerpo.e, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g,
+      personaje: { ...yo.e }, camara: { yaw: k.yaw, pitch: k.pitch, zoom: k.zoom },
+      inventario: yo.inv, saber: this.taller.saber, mapa: this.mapa.guardar(), cambios: this.recursos.cambios, sueltos: this.faena.sueltos,
+      cuerpo: yo.cuerpo, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g, tribu: this.tribu.guardar(),
       segundosJugados: Math.round(this.segundosJugados), guardada: new Date().toISOString(),
     };
   }
@@ -602,5 +808,6 @@ export class Juego {
     this.lugaresR.liberar();
     this.pecesR.liberar();
     this.humo.liberar();
+    this.gente.liberar();
   }
 }

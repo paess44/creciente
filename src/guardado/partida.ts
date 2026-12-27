@@ -9,8 +9,9 @@ import { cuerpoSano, type EstadoCuerpo } from '../sim/cuerpo';
 import type { Cazados } from '../sim/fauna';
 import { guiaVeterana, MAX_ELEGIDOS, type GuiaGuardada } from '../sim/consejero';
 import { LUGARES, type Lugar } from '../sim/lugares';
+import type { TribuGuardada } from '../sim/tribu/persona';
 
-export const VERSION = 5;
+export const VERSION = 6;
 
 export interface Partida {
   juego: 'creciente';
@@ -33,6 +34,8 @@ export interface Partida {
   cazados: Cazados;
   refugio: { x: number; z: number } | null;
   guia: GuiaGuardada;
+  /** Las demás personas y su campamento. Quien juega desde el principio sigue en `personaje`, `inventario` y `cuerpo`. */
+  tribu: TribuGuardada | null;
   segundosJugados: number;
   guardada: string;
 }
@@ -74,6 +77,36 @@ function guia(v: any): GuiaGuardada {
   };
 }
 
+const estado = (p: any): EstadoPersonaje => ({
+  x: num(p.x, 'x'), y: num(p.y, 'y'), z: num(p.z, 'z'),
+  vx: num(p.vx ?? 0, 'vx'), vy: num(p.vy ?? 0, 'vy'), vz: num(p.vz ?? 0, 'vz'),
+  rumbo: num(p.rumbo, 'rumbo'),
+  modo: MODOS.includes(p.modo) ? p.modo : 'aire',
+  agachado: !!p.agachado,
+  energia: Math.max(0, Math.min(100, num(p.energia, 'energía'))),
+  agotado: !!p.agotado,
+});
+const cuerpo = (v: any): EstadoCuerpo => Object.fromEntries(Object.entries(cuerpoSano())
+  .map(([k, n]) => [k, Number.isFinite(v?.[k]) ? Math.max(k === 'salud' ? 5 : 0, Math.min(100, v[k])) : n])) as unknown as EstadoCuerpo;
+
+/** Una persona con datos dañados se rehace; las demás no se tocan. */
+function tribu(v: any): TribuGuardada | null {
+  const c = v?.campamento;
+  if (!Number.isFinite(c?.x) || !Number.isFinite(c?.z)) return null;
+  const t = (q: any) => (q && typeof q.que === 'string' && ['va', 'hace', 'vuelve'].includes(q.fase) && [q.x, q.z, q.t, q.dura, q.cerca].every(Number.isFinite) ? q : null);
+  return {
+    campamento: { x: c.x, z: c.z },
+    personas: lista(v.personas).flatMap((p) => {
+      try {
+        return [{
+          id: String(p.id), e: estado(p.e), inv: inventario(p.inv), cuerpo: cuerpo(p.cuerpo), cansancio: Math.max(0, Math.min(100, num(p.cansancio, 'cansancio'))),
+          brazos: lista(p.brazos).filter(esObjeto), encargo: t(p.encargo),
+        }];
+      } catch { return []; }
+    }),
+  };
+}
+
 /** Lee y comprueba una partida. Lanza un error legible si el archivo no sirve. */
 export function deTexto(texto: string): Partida {
   let d: Record<string, any>;
@@ -91,8 +124,7 @@ export function deTexto(texto: string): Partida {
   // La versión 2 no tenía cuerpo, animales ni fuego: lo que falta toma su valor inicial.
   // La versión 3 no tenía guía: a quien ya jugaba no se le vuelve a enseñar lo básico.
   // La versión 4 no tenía sitios de guardar, y la comida no se pasaba: sigue fresca.
-  const sano = cuerpoSano();
-  const p = d.personaje ?? {};
+  // La versión 5 no tenía más gente: el campamento se funda al abrirla, junto a su refugio.
   const c = d.camara ?? {};
   return {
     juego: 'creciente',
@@ -100,27 +132,20 @@ export function deTexto(texto: string): Partida {
     epoca: String(d.epoca),
     semilla: num(d.semilla, 'semilla') >>> 0,
     dias: num(d.dias, 'tiempo'),
-    personaje: {
-      x: num(p.x, 'x'), y: num(p.y, 'y'), z: num(p.z, 'z'),
-      vx: num(p.vx ?? 0, 'vx'), vy: num(p.vy ?? 0, 'vy'), vz: num(p.vz ?? 0, 'vz'),
-      rumbo: num(p.rumbo, 'rumbo'),
-      modo: MODOS.includes(p.modo) ? p.modo : 'aire',
-      agachado: !!p.agachado,
-      energia: Math.max(0, Math.min(100, num(p.energia, 'energía'))),
-      agotado: !!p.agotado,
-    },
+    personaje: estado(d.personaje ?? {}),
     camara: { yaw: num(c.yaw ?? 0, 'cámara'), pitch: num(c.pitch ?? 0.24, 'cámara'), zoom: num(c.zoom ?? 6, 'cámara') },
     inventario: inventario(d.inventario),
     saber: { ...saberVacio(), ...textos(d.saber) },
     mapa: { visto: typeof d.mapa?.visto === 'string' ? d.mapa.visto : mapaVacio().visto, marcas: lista(d.mapa?.marcas).filter((m) => Number.isFinite(m?.x) && Number.isFinite(m?.z)) },
     cambios: d.cambios && typeof d.cambios === 'object' ? d.cambios : {},
     sueltos: lista(d.sueltos).filter((q) => Number.isFinite(q?.x) && Number.isFinite(q?.y) && Number.isFinite(q?.z) && esObjeto(q?.o)),
-    cuerpo: Object.fromEntries(Object.entries(sano).map(([k, v]) => [k, Number.isFinite(d.cuerpo?.[k]) ? Math.max(k === 'salud' ? 5 : 0, Math.min(100, d.cuerpo[k])) : v])) as unknown as EstadoCuerpo,
+    cuerpo: cuerpo(d.cuerpo),
     lugares: lista(d.lugares).filter((l) => l?.tipo in LUGARES && [l.x, l.y, l.z, l.giro, l.hasta].every(Number.isFinite))
       .map((l) => (LUGARES[l.tipo as Lugar['tipo']].guarda ? { ...l, guarda: lista(l.guarda).filter(esObjeto) } : l)),
     cazados: d.cazados && typeof d.cazados === 'object' ? Object.fromEntries(Object.entries(d.cazados).filter(([, c]) => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite))) as Cazados : {},
     refugio: Number.isFinite(d.refugio?.x) && Number.isFinite(d.refugio?.z) ? { x: d.refugio.x, z: d.refugio.z } : null,
     guia: guia(d.guia),
+    tribu: tribu(d.tribu),
     segundosJugados: num(d.segundosJugados ?? 0, 'tiempo jugado'),
     guardada: String(d.guardada ?? ''),
   };

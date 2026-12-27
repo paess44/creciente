@@ -29,7 +29,7 @@ export function temperatura(t: TiempoDef, dias: number, altura: number): number 
 
 /** Hambre, sed, frío y heridas. Avisa con tiempo y nunca mata de golpe. */
 export class Cuerpo {
-  constructor(readonly e: EstadoCuerpo) {}
+  constructor(public e: EstadoCuerpo) {}
 
   /** Grados que siente, y a qué calor tiende el cuerpo con ellos. */
   sensacion(a: Ambiente): number {

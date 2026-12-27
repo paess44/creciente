@@ -336,3 +336,92 @@ textarea { height: 76px; font: 12px/1.35 ui-monospace, monospace; resize: none; 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 #sin-pantalla { margin: 8px 0; font-size: 14px; color: #fffb; }
+
+/* ── La tribu desde fuera ── */
+#zona-alta, #rotulos, #lazo { position: absolute; inset: 0; width: 100%; height: 100%; }
+#zona-alta { touch-action: none; }
+#rotulos, #lazo { overflow: hidden; pointer-events: none; isolation: isolate; }
+.sin-guia [data-hoja=guia] { display: none; }
+#lazo path { fill: #ffe9b026; stroke: #ffe9b0; stroke-width: 3; stroke-dasharray: 9 7; }
+#mandos:not(.alta) :is(#zona-alta, #rotulos, #lazo, #ordenes, #tarjeta, #gente, #tiempo, #pista) { display: none; }
+#mandos.alta > :is(#zona, #abajo, #botones, #cerca, #opciones-accion, #consejo, #mano, #trabajo), #mandos.alta :is(#vitales, #b-mochila) { display: none !important; }
+#mandos:not(.metido) #b-salir { display: none; }
+#estado #b-salir { display: flex; align-items: center; gap: 7px; height: 48px; padding: 0 18px 0 12px; border-radius: 24px; background: var(--arcilla); border-color: var(--hueso); font-weight: 700; visibility: visible; }
+#b-salir svg { width: 24px; }
+/* Con la mochila abierta se arrima a la esquina: siempre hay por dónde salir. */
+#mandos.tapado #b-salir { position: absolute; left: 0; top: 0; }
+.zurdo #mandos.tapado #b-salir { left: auto; right: 0; }
+
+#tiempo { display: flex; height: 48px; padding: 3px; gap: 2px; border-radius: 24px; background: #1c130ea8; border: 2px solid #fff4; }
+#estado #tiempo button { width: 48px; height: 38px; padding: 7px; border: 0; border-radius: 19px; background: none; }
+#tiempo svg { display: block; width: 100%; height: 100%; }
+#estado #tiempo .activo { background: var(--arcilla); }
+#mandos.parado #tiempo { border-color: #ffc65a; }
+
+#ordenes { position: absolute; left: var(--izq); bottom: var(--inf); display: flex; gap: 7px; }
+#ordenes button { display: grid; justify-items: center; align-content: center; gap: 1px; width: 60px; height: 60px; padding: 0; border-radius: 18px; background: #1c130ec0; border: 2px solid #fff5; font-size: 12px; font-weight: 650; line-height: 1.1; }
+#ordenes svg { width: 27px; height: 27px; }
+#ordenes .activo { background: #ffc65a; color: #2b1f18; border-color: #fff; }
+.zurdo #ordenes { left: auto; right: var(--der); }
+
+#tarjeta { position: absolute; right: var(--der); bottom: var(--inf); max-width: calc(100% - var(--izq) - var(--der) - 210px); display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 5px 6px 5px 10px; border-radius: 20px; background: #1c130ee6; border: 2px solid #ffe9b080; }
+.zurdo #tarjeta { right: auto; left: var(--izq); }
+#tarjeta > i { flex: none; width: 40px; height: 40px; }
+#tarjeta > div { flex: 1; min-width: 0; line-height: 1.18; font-size: 14px; }
+#tarjeta > div b { font: 600 17px/1.1 Georgia, 'Noto Serif', serif; }
+#tarjeta p { margin: 1px 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tarjeta small { font-size: 12.5px; color: #fffc; }
+#tarjeta button { flex: none; display: grid; justify-items: center; align-content: center; min-width: 58px; height: 50px; padding: 0 9px; border-radius: 15px; background: #ffffff1f; font-size: 12px; font-weight: 650; line-height: 1.1; white-space: nowrap; }
+#tarjeta button svg { width: 23px; height: 23px; }
+#tarjeta button.principal { background: var(--arcilla); }
+#tarjeta button.activo { background: #ffc65a; color: #2b1f18; }
+#tarjeta button.cerrar { min-width: 46px; padding: 0; background: none; }
+
+#gente { position: absolute; left: var(--izq); bottom: calc(var(--inf) + 68px); width: min(640px, 80vw); max-height: calc(100% - var(--sup) - var(--inf) - 122px); overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 8px; border-radius: 20px; background: #2b1f18f0; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; }
+.zurdo #gente { left: auto; right: var(--der); }
+#gente button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 2px 9px 2px 6px; border-radius: 13px; background: #ffffff14; border: 2px solid #0000; text-align: left; touch-action: pan-y; }
+#gente button.activo { border-color: #ffc65a; }
+#gente i { flex: none; width: 34px; height: 34px; }
+:is(#gente, #tarjeta) > i, #gente i { padding: 2px; border-radius: 50%; background: #f4ead6; }
+#gente span { min-width: 0; line-height: 1.15; }
+#gente b { display: block; font-size: 15px; }
+#gente small { display: block; font-size: 12px; color: #fffc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#pista { position: absolute; left: 50%; bottom: calc(var(--inf) + 10px); transform: translateX(-50%); padding: 8px 18px; border-radius: 20px; background: #ffc65aee; color: #2b1f18; font-weight: 700; font-size: 15px; white-space: nowrap; pointer-events: none; }
+#pista.arriba { bottom: calc(var(--inf) + 72px); }
+
+#rotulos > div { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.quien, .sena { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.quien.si { z-index: 2; }
+.quien > *, .sena > * { flex: none; }
+.quien b, .sena b { padding: 1px 9px; border-radius: 11px; background: #1c130ed0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.quien.si b { background: #ffe9b0; color: #2b1f18; }
+.quien span { width: max-content; max-width: 210px; margin-bottom: 4px; padding: 6px 12px; border-radius: 14px; background: #fff6e2; color: #2b1f18; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; }
+.quien.icono { flex-direction: column-reverse; justify-content: flex-start; }
+.quien.icono span { order: 3; }
+.quien.icono b { order: 1; margin-top: 1px; position: absolute; top: 2px; }
+.quien i { position: relative; width: 36px; height: 36px; padding: 2px; border-radius: 50%; background: #f4ead6; border: 2px solid #2b1f18; }
+.quien.si i { border: 3px solid #ffc65a; background: #fff; }
+.quien em { position: absolute; right: -8px; bottom: -5px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #2b1f18; color: var(--hueso); font: 700 12px/1 system-ui; }
+.quien em svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.sena b { background: #ff9a4a; color: #2b1f18; font-size: 14px; }
+.sitio { display: grid; justify-items: center; place-content: center; }
+.sitio i { width: 38px; height: 38px; padding: 7px; border-radius: 50%; background: #2b1f18e0; border: 2px solid currentColor; }
+.sitio svg { display: block; width: 100%; height: 100%; }
+.sitio b { font: 600 14px/1.2 Georgia, 'Noto Serif', serif; white-space: nowrap; text-shadow: 0 0 4px #000, 0 1px 3px #000, 0 0 8px #000; }
+.sitio.casa i { color: #ffb27a; background: #7a3a1ee8; }
+#mandos.alta #aviso { top: calc(var(--sup) + 104px); }
+@media (max-height: 330px) {
+  #estado #b-salir, #tiempo { height: 44px; }
+  #estado #tiempo button { height: 34px; padding: 5px; }
+  #ordenes button { width: 56px; height: 52px; }
+  #ordenes svg { width: 23px; height: 23px; }
+  #tarjeta { min-height: 52px; }
+  #tarjeta button { height: 46px; }
+  #gente { bottom: calc(var(--inf) + 56px); max-height: calc(100% - var(--sup) - var(--inf) - 58px); gap: 4px; padding: 6px; }
+  #gente button { min-height: 44px; }
+  #pista { padding: 5px 15px; font-size: 14px; }
+  #pista.arriba { bottom: calc(var(--inf) + 67px); }
+  #mandos.alta #aviso { top: calc(var(--sup) + 88px); }
+}
+@media (max-width: 700px) { #tiempo button { width: 42px !important; } #tarjeta { max-width: calc(100% - var(--izq) - var(--der)); bottom: calc(var(--inf) + 68px); } }

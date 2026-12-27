@@ -79,6 +79,12 @@ function crearLugar(tipo: TipoLugar): BufferGeometry {
   return t.terminar();
 }
 
+function estorba(q: Lugar, ojo: Vector3, x: number, z: number): boolean {
+  const dx = x - ojo.x, dz = z - ojo.z;
+  const k = Math.max(0, Math.min(1, ((q.x - ojo.x) * dx + (q.z - ojo.z) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(ojo.x + dx * k - q.x, ojo.z + dz * k - q.z) < 1.75;
+}
+
 /** Hogueras, camas y chozas, con sus llamas, y una sola luz para el fuego más cercano. */
 export class LugaresRender {
   readonly grupo = new Group();
@@ -96,7 +102,8 @@ export class LugaresRender {
     this.grupo.add(this.luz);
   }
 
-  actualizar(l: Lugares, x: number, z: number, t: number, oscuro: number): void {
+  /** `ojo`: dónde está la cámara de quien se maneja; una choza que se ponga en medio no se dibuja. */
+  actualizar(l: Lugares, x: number, z: number, t: number, oscuro: number, ojo: Vector3 | null = null): void {
     for (const [q, p] of this.puestos) if (!l.lista.includes(q)) {
       this.grupo.remove(p.m);
       this.puestos.delete(q);
@@ -121,7 +128,7 @@ export class LugaresRender {
         this.grupo.add(m);
       }
       const d = Math.hypot(q.x - x, q.z - z);
-      p.m.visible = d < 260;
+      p.m.visible = d < 600 && !(ojo && q.tipo === 'choza' && ojo.y < q.y + 3.4 && estorba(q, ojo, x, z));
       if (!p.llamas) continue;
       const k = l.llama(q);
       p.llamas.forEach((f, i) => {

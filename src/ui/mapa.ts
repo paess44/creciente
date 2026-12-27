@@ -59,8 +59,32 @@ export class MapaUI {
     this.vista.escala = limitar(this.vista.escala * k, 0.06, 1.2);
   }
 
+  /** Quien se maneja o, desde fuera, el sitio al que se mira. */
+  private get punto(): { x: number; z: number; rumbo: number } {
+    const j = this.juego;
+    return j.dentro ? j.personaje.e : { x: j.alta.fx, z: j.alta.fz, rumbo: j.alta.yaw };
+  }
+  private get rumbo(): number {
+    return this.juego.dentro ? this.juego.camara.yaw : this.juego.alta.yaw;
+  }
+  /** La gente, como puntos; quien está elegido, más claro. */
+  private gente(c: CanvasRenderingContext2D, X: (x: number, z: number) => [number, number], r: number): void {
+    for (const p of this.juego.tribu.personas) {
+      if (p === this.juego.dentro) continue;
+      const [x, y] = X(p.e.x, p.e.z);
+      const si = this.juego.elegidas.includes(p);
+      c.beginPath();
+      c.arc(x, y, si ? r * 1.5 : r, 0, 7);
+      c.fillStyle = si ? '#fff6e2' : '#e8792f';
+      c.strokeStyle = '#2b1f18';
+      c.lineWidth = 1.6;
+      c.fill();
+      c.stroke();
+    }
+  }
+
   abrir(): void {
-    const e = this.juego.personaje.e;
+    const e = this.punto;
     this.vista = { x: e.x, z: e.z, escala: Math.max(0.24, this.grande.clientHeight / 950) };
     this.pintar();
   }
@@ -184,10 +208,11 @@ export class MapaUI {
   pintarMini(): void {
     this.componer();
     const [c, w, h] = this.preparar(this.mini);
-    const e = this.juego.personaje.e;
+    const e = this.punto;
     const lado = this.juego.epoca.mundo.lado;
-    const k = w / 420; // píxeles por metro
-    const gira = this.juego.camara.yaw - Math.PI;
+    // Píxeles por metro: al alejarse, el minimapa abarca más.
+    const k = w / (this.juego.dentro ? 420 : limitar(this.juego.alta.dist * 3, 420, 1100));
+    const gira = this.rumbo - Math.PI;
     c.save();
     c.translate(w / 2, h / 2);
     c.rotate(gira);
@@ -196,7 +221,8 @@ export class MapaUI {
     c.translate(-e.x, -e.z);
     c.drawImage(this.listo, -lado / 2, -lado / 2, lado, lado);
     c.restore();
-    for (const m of this.juego.mapa.marcas) {
+    this.gente(c, (x, z) => [(x - e.x) * k, (z - e.z) * k], 2.8);
+    for (const m of [{ ...this.juego.tribu.campamento, tipo: 'campamento' as TipoMarca }, ...this.juego.mapa.marcas]) {
       const dx = (m.x - e.x) * k, dz = (m.z - e.z) * k;
       const d = Math.hypot(dx, dz);
       // Lejos se quedan en el borde, como una brújula.
@@ -263,8 +289,9 @@ export class MapaUI {
       c.strokeText(q.nombre, X(s.x), Z(s.z));
       c.fillText(q.nombre, X(s.x), Z(s.z));
     }
-    for (const m of this.juego.mapa.marcas) this.simbolo(c, m.tipo, X(m.x), Z(m.z), 14);
-    const e = this.juego.personaje.e;
+    for (const m of [{ ...this.juego.tribu.campamento, tipo: 'campamento' as TipoMarca }, ...this.juego.mapa.marcas]) this.simbolo(c, m.tipo, X(m.x), Z(m.z), 14);
+    this.gente(c, (a, b) => [X(a), Z(b)], 5);
+    const e = this.punto;
     const meta = this.juego.consejero.consejo;
     if (meta?.destino) {
       c.save();

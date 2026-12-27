@@ -91,5 +91,12 @@ export function validarEpoca(e: Epoca): string[] {
     if (t.objeto && !objetos.has(t.objeto)) errores.push(`guía: objeto desconocido ${t.objeto}`);
     if ((t.tipo === 'tecnica' || t.tipo === 'sabe') && !t.tecnica) errores.push('guía: tarea sin técnica');
   }
+  const gente = e.tribu.personas;
+  if (new Set(gente.map((p) => p.id)).size < gente.length) errores.push('tribu: persona repetida');
+  if (gente.filter((p) => p.tu).length !== 1) errores.push('tribu: tiene que haber una sola persona de partida');
+  for (const id of e.tribu.oficios) {
+    const t = e.tecnicas.find((q) => q.id === id);
+    if (!t?.resultado.objeto || t.cerca) errores.push(`tribu: ${id} no se puede hacer sentado en el campamento`);
+  }
   return errores;
 }

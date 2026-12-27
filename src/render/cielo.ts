@@ -34,6 +34,7 @@ export class Cielo {
   private luna = { value: new Vector3(0, -1, 0) };
   private estrellado = { value: 0 };
   private radioSombra = 40;
+  private radioBase = 40;
 
   constructor(private escena: Scene, private latitud: number) {
     escena.fog = this.niebla;
@@ -90,6 +91,24 @@ export class Cielo {
     escena.add(this.grupo);
   }
 
+  /** Radio que cubre la sombra: desde arriba se ve más terreno. Va a saltos para que no bailen los bordes. */
+  get radio(): number {
+    return this.radioSombra;
+  }
+  cubrir(r: number): void {
+    const n = r <= this.radioBase ? this.radioBase : r <= 72 ? 72 : 115;
+    // De muy lejos la sombra solo cubriría un trozo y se notaría el borde: se va borrando.
+    this.luz.shadow.intensity = 1 - limitar((r - 70) / 50, 0, 1);
+    if (n === this.radioSombra || !this.luz.castShadow) return;
+    this.radioSombra = n;
+    const k = this.luz.shadow.camera;
+    k.left = k.bottom = -n;
+    k.right = k.top = n;
+    k.far = 2 * (90 + n);
+    k.updateProjectionMatrix();
+    this.luz.shadow.normalBias = n > 60 ? 0.12 : 0.05;
+  }
+
   cambiarCalidad(c: Calidad): void {
     this.niebla.density = c.niebla;
     this.luz.castShadow = c.sombras > 0;
@@ -100,7 +119,7 @@ export class Cielo {
         s.map?.dispose();
         s.map = null;
       }
-      this.radioSombra = c.radioSombra;
+      this.radioSombra = this.radioBase = c.radioSombra;
       const k = s.camera;
       k.left = k.bottom = -c.radioSombra;
       k.right = k.top = c.radioSombra;
@@ -144,7 +163,8 @@ export class Cielo {
     const cz = Math.round(z / q) * q;
     const cy = Math.round(y / q) * q;
     this.luz.target.position.set(cx, cy, cz);
-    this.luz.position.set(cx + dir.x * 130, cy + alto * 130, cz + dir.z * 130);
+    const lejos = 90 + this.radioSombra;
+    this.luz.position.set(cx + dir.x * lejos, cy + alto * lejos, cz + dir.z * lejos);
 
     this.estrellado.value = 1 - suave(-0.22, 0.0, sy);
     (this.estrellas.material as PointsMaterial).opacity = this.estrellado.value;

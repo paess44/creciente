@@ -228,7 +228,8 @@ describe('caza y fuego en el mundo', () => {
     const s = escena(...LLANO, { ...cuerpoSano(), salud: 5 });
     s.dar('piedra', 'silex', 2);
     s.v.refugio = { x: 1, z: 2 };
-    s.v.fauna.alHerir(s.v.fauna.nacer(animal('uro'), s.p.e.x + 1, s.p.e.z));
+    s.v.paso(0.06);
+    s.v.fauna.alHerir(s.v.fauna.nacer(animal('uro'), s.p.e.x + 1, s.p.e.z), s.v.yo!);
     expect(s.sucesos.some((q) => q.tipo === 'cae-personaje')).toBe(true);
     expect(s.v.recuperar()).toEqual({ x: 1, z: 2 });
     expect(s.v.cuerpo.e.salud).toBeGreaterThan(40);

@@ -24,6 +24,8 @@ export class Nubes {
 
   actualizar(dias: number): void {
     const ojo = U.uOjo.value;
+    // Desde muy arriba se pondrían delante.
+    this.malla.visible = ojo.y < 330;
     const deriva = dias * 9000;
     const q = new Quaternion();
     const eje = new Vector3(0, 1, 0);

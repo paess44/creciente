@@ -68,7 +68,7 @@ export class Catalogo {
 export class Mochila {
   /** Lo guardado al alcance de la mano. También vale para fabricar. */
   aMano: Objeto[][] = [];
-  constructor(readonly inv: Inventario, readonly cat: Catalogo) {}
+  constructor(public inv: Inventario, readonly cat: Catalogo) {}
 
   capacidad(): { kg: number; litros: number } {
     let { kg, litros } = SIN_CESTAS;

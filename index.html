@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Creciente</title>
-  <meta name="claude:search" content="Juego 3D de mundo abierto en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 4 x 4 km corriendo, nadando y trepando, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se pesca, se guarda comida, se enciende fuego y el mapa se dibuja al andar.">
+  <meta name="claude:search" content="Juego 3D de mundo abierto desde fuera y en tercera persona, low poly, ambientado en el Creciente Fértil hacia el 10.000 a. C. Se explora un territorio de 4 x 4 km corriendo, nadando y trepando, se recogen materiales, se fabrican herramientas de piedra por piezas, se caza, se pesca, se guarda comida, se enciende fuego y el mapa se dibuja al andar.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
   <meta name="theme-color" content="#2b2018">
   <meta name="mobile-web-app-capable" content="yes">
@@ -17,15 +17,32 @@
 
   <div id="mandos" hidden>
     <div id="zona"><div class="aro"></div><div class="pomo"></div></div>
+    <div id="zona-alta"></div>
+    <div id="rotulos" aria-hidden="true"></div>
+    <svg id="lazo" aria-hidden="true"><path id="trazo"/></svg>
     <div id="estado">
       <button id="b-mapa" aria-label="Abrir el mapa"><canvas id="mini"></canvas></button>
       <div id="reloj"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="astro"/></svg><span></span></div>
+      <div id="tiempo" role="group" aria-label="Paso del tiempo">
+        <button data-v="0" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+        <button data-v="1" aria-label="Normal"><svg viewBox="0 0 24 24"><path d="M9 6l8 6-8 6z"/></svg></button>
+        <button data-v="4" aria-label="Rápido"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+      </div>
+      <button id="b-salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h13"/></svg><span>Salir</span></button>
       <button id="vitales" aria-label="Cómo estás"></button>
       <i class="separador"></i>
       <button id="b-completa" aria-label="Pantalla completa" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button id="b-mochila" aria-label="Mochila"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19zM9.500 4.500V3.500h5v1M9 14h6v3H9z"/></svg></button>
       <button id="b-menu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     </div>
+    <div id="pista" role="status" hidden></div>
+    <div id="ordenes">
+      <button id="a-campamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5L4 19h16zM12 12l-3 7h6z"/></svg>Casa</button>
+      <button id="a-gente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0 .01 0M3 19c0-4 2.500-6 6-6s6 2 6 6M16.500 8a2.300 2.300 0 1 0 .01 0M17 13.500c2.500 0 4 1.700 4 4.500"/></svg>Gente</button>
+      <button id="a-varios"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-dasharray="3.500 3.500" d="M12 4c5 0 9 3 9 8s-4 8-9 8-9-3-9-8 4-8 9-8z"/><path d="M9 12h.01M15 12h.01"/></svg>Varios</button>
+    </div>
+    <div id="tarjeta" hidden></div>
+    <div id="gente" hidden></div>
     <button id="consejo" hidden><i></i><span></span><em></em></button>
     <div id="mano" aria-hidden="true"></div>
     <div id="aviso" role="status"></div>
@@ -79,6 +96,10 @@
       <header><h2>Pausa</h2><button id="b-seguir" class="principal">Seguir</button></header>
       <div class="columnas">
         <div>
+          <h3>Vista</h3>
+          <div class="grupo" id="o-vista" role="group" aria-label="Vista">
+            <button data-v="alta">La tribu desde fuera</button><button data-v="persona">La de antes</button>
+          </div>
           <h3>Controles</h3>
           <label>Sensibilidad de la cámara<input id="o-sensibilidad" type="range" min="0.4" max="2.2" step="0.1"></label>
           <label>Tamaño de los botones<input id="o-tamano" type="range" min="0.8" max="1.4" step="0.05"></label>
@@ -103,6 +124,7 @@
             <button id="b-exportar">Exportar</button>
             <button id="b-importar">Importar</button>
             <button id="b-nueva2">Mundo nuevo</button>
+            <button id="b-antes" hidden>Copia de antes de la tribu</button>
           </div>
           <p id="guardado"></p>
         </div>

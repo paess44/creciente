@@ -2,6 +2,7 @@ import {
   Bone, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, DoubleSide, IcosahedronGeometry, LatheGeometry, Matrix4,
   Mesh, MeshLambertMaterial, Object3D, Skeleton, SkinnedMesh, SphereGeometry, Vector2, Vector3,
 } from 'three';
+import type { Aspecto } from '../sim/datos/tipos';
 import { COMPAS, type Gesto } from '../sim/faena';
 import type { Personaje } from '../sim/personaje/personaje';
 import { acercar, limitar, mezclar } from '../sim/nucleo/mates';
@@ -27,17 +28,6 @@ const HUESOS: Record<Hueso, [Hueso | null, number, number, number]> = {
 const NOMBRES = Object.keys(HUESOS) as Hueso[];
 const PIVOTE = 0.5;
 
-/** Cómo es alguien. Sirve igual para el personaje y para la gente que vendrá. */
-export interface Aspecto {
-  piel: string; pelo: string; ropa: string; ribete: string;
-  peinado: 'corto' | 'moño';
-  barba: boolean;
-  /** De 0 (delgado) a 1 (barrigón). */
-  panza: number;
-  /** 1 = adulto. */
-  talla: number;
-}
-export const ASPECTO: Aspecto = { piel: '#c58a5f', pelo: '#33231b', ropa: '#a66a3c', ribete: '#ecd6a6', peinado: 'moño', barba: true, panza: 1, talla: 1 };
 
 /** Persona de dibujos animados en una sola malla, movida por código según lo que hace. */
 export class Figura {
@@ -62,8 +52,12 @@ export class Figura {
   private tripaV = 0;
   /** Ángulos actuales, que persiguen a los de la pose. */
   private a: number[] = new Array(NOMBRES.length * 2 + 3).fill(0);
+  /** Para que doce personas no respiren ni parpadeen a la vez. */
+  desfase = 0;
+  /** Tumbada, durmiendo. */
+  tumbada = false;
 
-  constructor(readonly aspecto: Aspecto = ASPECTO) {
+  constructor(readonly aspecto: Aspecto) {
     const partes: { hueso: number; g: BufferGeometry; c: Color }[] = [];
     const C = (h: string, k = 1) => new Color(h).multiplyScalar(k);
     const piel = C(aspecto.piel), pelo = C(aspecto.pelo), ropa = C(aspecto.ropa), ribete = C(aspecto.ribete);
@@ -116,6 +110,10 @@ export class Figura {
       poner('melena', bola(), 0, 1.4, -0.09, [0.095, 0.085, 0.095], pelo);
       poner('melena', bola(), 0, 1.345, -0.085, [0.07, 0.025, 0.07], ribete);
       poner('melena', barra(0.011, 0.24), 0, 1.4, -0.09, [1, 1, 1], C('#fff3d8'), 0, 1.25);
+    }
+    if (aspecto.peinado === 'largo') {
+      for (const [y, z, a, h] of [[1.0, -0.2, 0.2, 0.17], [0.84, -0.225, 0.13, 0.15], [0.71, -0.215, 0.07, 0.1]]) poner('cabeza', bola(), 0, y, z, [a, h, 0.09], pelo);
+      poner('cabeza', bola(), 0, 0.765, -0.22, [0.085, 0.025, 0.085], ribete);
     }
     if (aspecto.barba) {
       // Patillas, barba en pico y bigotazo.
@@ -237,9 +235,21 @@ export class Figura {
     let ritmo = 14;
     // Muelle vertical: el cuerpo se aplasta y se estira como en los dibujos.
     let estira = -this.aterriza * 0.3;
-    const T = performance.now() / 1000;
+    const T = performance.now() / 1000 + this.desfase;
 
-    if (e.modo === 'suelo') {
+    if (this.tumbada) {
+      f[C] = -0.24;
+      f[C + 1] = -1.5;
+      pon('brazoI', -0.25, 0.25);
+      pon('brazoD', -0.25, -0.25);
+      pon('manoI', -0.9, -0.5);
+      pon('manoD', -0.9, 0.5);
+      pon('musloI', -0.25, 0.1);
+      pon('pieI', 0.35);
+      pon('cabeza', 0.12, 0.15);
+      estira += Math.sin(T * 1.1) * 0.02;
+      ritmo = 5;
+    } else if (e.modo === 'suelo') {
       const corre = limitar((vel - 2.4) / 2.6, 0, 1);
       const anda = limitar(vel / 1.1, 0, 1);
       // Piernas cortas: pasos más seguidos.
@@ -481,7 +491,7 @@ export class Figura {
     this.tripa = limitar(this.tripa + this.tripaV * paso2, -0.2, 0.2);
     this.h.panza.position.y = HUESOS.panza[2] - HUESOS.torso[2] + this.tripa * 0.32;
     this.h.panza.scale.set(1 - this.tripa * 0.35, 1 + this.tripa * 0.7, 1 - this.tripa * 0.35);
-    const pestaneo = T % 3.7 < 0.13 || (gesto?.tipo === 'golpe' && gesto.t > 0.5 && gesto.t < 0.7) ? 0.12 : 1;
+    const pestaneo = this.tumbada || T % 3.7 < 0.13 || (gesto?.tipo === 'golpe' && gesto.t > 0.5 && gesto.t < 0.7) ? 0.12 : 1;
     this.h.ojos.scale.y = pestaneo;
 
     this.boteV += ((estira - this.bote) * 420 - this.boteV * 24) * Math.min(dt, 0.033);

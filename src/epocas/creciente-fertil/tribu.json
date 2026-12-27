@@ -1,0 +1,18 @@
+{
+  "nota": "Los nombres son inventados: no se conserva ninguna lengua de entonces. Que sean doce es una cantidad pensada para jugar, no un dato histórico.",
+  "oficios": ["torcer-cordel", "tallar-lascas"],
+  "personas": [
+    { "id": "baru", "nombre": "Baru", "anios": 31, "tu": true, "suele": "piedra", "aspecto": { "piel": "#c58a5f", "pelo": "#33231b", "ropa": "#a66a3c", "ribete": "#ecd6a6", "peinado": "moño", "barba": true, "panza": 1, "talla": 1 } },
+    { "id": "ishen", "nombre": "Ishen", "anios": 29, "suele": "comida", "aspecto": { "piel": "#b57a50", "pelo": "#2a1c16", "ropa": "#8f5a37", "ribete": "#e2c48e", "peinado": "largo", "barba": false, "panza": 0.25, "talla": 0.95 } },
+    { "id": "teko", "nombre": "Teko", "anios": 11, "suele": "rama", "aspecto": { "piel": "#c18759", "pelo": "#3a261b", "ropa": "#b98a52", "ribete": "#f0dcae", "peinado": "corto", "barba": false, "panza": 0.2, "talla": 0.74 } },
+    { "id": "liru", "nombre": "Liru", "anios": 7, "suele": "rama", "aspecto": { "piel": "#c48c61", "pelo": "#2f1f17", "ropa": "#9c6b46", "ribete": "#ead3a0", "peinado": "largo", "barba": false, "panza": 0.3, "talla": 0.6 } },
+    { "id": "orke", "nombre": "Orke", "anios": 52, "suele": "piedra", "aspecto": { "piel": "#a96f49", "pelo": "#a79c90", "ropa": "#6f4c34", "ribete": "#cdb388", "peinado": "moño", "barba": true, "panza": 0.35, "talla": 0.96 } },
+    { "id": "sefa", "nombre": "Sefa", "anios": 49, "suele": "fibra", "aspecto": { "piel": "#b27b54", "pelo": "#8f857b", "ropa": "#7d573c", "ribete": "#d8bd8c", "peinado": "largo", "barba": false, "panza": 0.55, "talla": 0.9 } },
+    { "id": "dunu", "nombre": "Dunu", "anios": 24, "suele": "rama", "aspecto": { "piel": "#a56c45", "pelo": "#20150f", "ropa": "#94512f", "ribete": "#e6c795", "peinado": "corto", "barba": true, "panza": 0.05, "talla": 1.05 } },
+    { "id": "amat", "nombre": "Amat", "anios": 22, "suele": "comida", "aspecto": { "piel": "#bd8258", "pelo": "#4a2d1c", "ropa": "#a97b4a", "ribete": "#f2e0b8", "peinado": "moño", "barba": false, "panza": 0.1, "talla": 0.94 } },
+    { "id": "pajo", "nombre": "Pajo", "anios": 38, "suele": "rama", "aspecto": { "piel": "#9c6440", "pelo": "#291b14", "ropa": "#7a4a2e", "ribete": "#d9b980", "peinado": "corto", "barba": true, "panza": 0.7, "talla": 1.02 } },
+    { "id": "nela", "nombre": "Nela", "anios": 35, "suele": "fibra", "aspecto": { "piel": "#ad744c", "pelo": "#352218", "ropa": "#b06f3f", "ribete": "#ecd09c", "peinado": "largo", "barba": false, "panza": 0.4, "talla": 0.97 } },
+    { "id": "hano", "nombre": "Hano", "anios": 17, "suele": "piedra", "aspecto": { "piel": "#b8805a", "pelo": "#2c1d15", "ropa": "#8a6240", "ribete": "#dcc08c", "peinado": "corto", "barba": false, "panza": 0, "talla": 0.97 } },
+    { "id": "mirea", "nombre": "Mirea", "anios": 15, "suele": "comida", "aspecto": { "piel": "#c08a62", "pelo": "#5a3823", "ropa": "#a5633a", "ribete": "#f0d8a8", "peinado": "moño", "barba": false, "panza": 0.1, "talla": 0.9 } }
+  ]
+}
