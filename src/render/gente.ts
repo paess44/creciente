@@ -1,5 +1,5 @@
 import { Frustum, Group, Matrix4, Mesh, MeshBasicMaterial, RingGeometry, Sphere, Vector3, type PerspectiveCamera } from 'three';
-import { mezclar, normalizarAngulo } from '../sim/nucleo/mates';
+import { limitar, mezclar, normalizarAngulo } from '../sim/nucleo/mates';
 import type { Persona } from '../sim/tribu/persona';
 import { Figura } from './figura';
 import type { Vitrina } from './objetos';
@@ -24,9 +24,10 @@ export class Gente {
   constructor(private personas: Persona[], private vitrina: Vitrina) {
     this.repasar();
   }
+  revestir(): void { this.repasar(true); }
   /** Quien llega tiene su figura y a quien se va se le quita. */
-  private repasar(): void {
-    for (const [p, { f }] of this.figuras) if (!this.personas.includes(p)) {
+  private repasar(todas = false): void {
+    for (const [p, { f }] of this.figuras) if (todas || !this.personas.includes(p)) {
       this.grupo.remove(f.raiz);
       f.malla.geometry.dispose();
       f.malla.skeleton.dispose();
@@ -45,6 +46,9 @@ export class Gente {
     return this.figuras.get(p)!.f;
   }
 
+  /** De cerca, su tamaño; a la distancia normal de juego, un tercio más. */
+  static aumento(d: number): number { return 1 + 0.36 * limitar((d - 9) / 11, 0, 1); }
+
   /** Dónde está ahora mismo, entre un paso de la simulación y el siguiente. */
   static sitio(p: Persona, t: number): { x: number; y: number; z: number; rumbo: number } {
     const a = p.previa, b = p.e;
@@ -55,7 +59,7 @@ export class Gente {
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(lente.projectionMatrix, lente.matrixWorldInverse));
     if (this.figuras.size !== this.personas.length || !this.figuras.has(this.personas[this.personas.length - 1])) this.repasar();
     for (const [p, q] of this.figuras) {
-      if (p === dentro) { q.lleva = '-'; q.f.tumbada = false; continue; }
+      if (p === dentro) { q.lleva = '-'; q.f.tumbada = false; q.f.aumento = 1; continue; }
       const s = Gente.sitio(p, t);
       const { f } = q;
       this.bola.center.set(s.x, s.y + 0.8, s.z);
@@ -69,6 +73,9 @@ export class Gente {
         f.sostener(o ? this.vitrina.de(o) : null);
         f.empunar(null);
       }
+      const lejos = this.bola.center.distanceTo(lente.position);
+      f.aumento = Gente.aumento(lejos);
+      if (f.contorno) f.contorno.visible = lejos < 30;
       f.vestir(!!p.inv.puesto);
       f.tumbada = p.dormida;
       f.actualizar(p.mov, s.x, s.y, s.z, s.rumbo, dt, p.gesto);

@@ -1,3 +1,4 @@
+import { completar } from '../render/vestuario';
 import { EntradaAlta } from '../entrada/alta';
 import type { Juego } from '../juego';
 import { Gente } from '../render/gente';
@@ -19,11 +20,22 @@ const ICONO: Record<Que, string> = {
 /** Una cara sencilla con los colores de cada cual, para reconocerla de lejos y en las listas. */
 export const cara = (p: Persona): string => caraDe(p.def);
 export function caraDe(def: PersonaDef): string {
-  const a = def.aspecto;
-  const largo = a.peinado === 'largo' ? `<path fill="${a.pelo}" d="M4.500 11h15l-1 10h-13z"/>` : '';
-  const mono = a.peinado === 'moño' ? `<circle cx="12" cy="3" r="2.600" fill="${a.pelo}"/>` : '';
-  const barba = a.barba ? `<path fill="${a.pelo}" d="M5.500 14c2 2 4 1.500 6.500.500 2.500 1 4.500 1.500 6.500-.500-.500 5-3 7.500-6.500 7.500S6 19 5.500 14z"/>` : '<path stroke="#7c3f2e" stroke-width="1.200" d="M10 17.500q2 1.300 4 0"/>';
-  return `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true">${largo}<circle cx="12" cy="13" r="7.500" fill="${a.piel}"/>${mono}<path fill="${a.pelo}" d="M4 12.500C3.500 7 7 4 12 4s8.500 3 8 8.500c-2-3.500-5-4.500-8-4.500s-6 1-8 4.500z"/><g fill="#241712"><circle cx="9.200" cy="13" r="1.200"/><circle cx="14.800" cy="13" r="1.200"/></g>${barba}</svg>`;
+  const a = completar(def.aspecto), p = (c: string, d: string) => `<path fill="${c}" d="${d}"/>`, l = (c: string, d: string, w = 1.2) => `<path stroke="${c}" stroke-width="${w}" d="${d}"/>`;
+  const largo = a.peinado === 'largo' ? p(a.pelo, 'M4 11h16l-.5 10h-4l-1-3h-5l-1 3h-4z') : '';
+  const mono = a.peinado === 'moño' && a.tocado !== 'gorro' && a.tocado !== 'capucha' ? `<circle cx="12" cy="3" r="2.600" fill="${a.pelo}"/>` : '';
+  const barba = a.barba ? p(a.pelo, 'M5 14c2 2 4.500 1.500 7 .500 2.500 1 5 1.500 7-.500-.500 5.500-3 8.500-7 8.500S5.500 19.500 5 14z') + l('#7c3f2e', 'M10.500 17.700q1.500.800 3 0') : l('#7c3f2e', 'M10 17.500q2 1.300 4 0');
+  const pinta = { nada: '', mejillas: l('#b8371f', 'M5.800 15.200l3 .500M6 16.900l2.800.200M18.200 15.200l-3 .500M18 16.900l-2.800.200', 1), antifaz: p('#3a2620', 'M5 11.700h14v3H5z'), puntos: '<g fill="#fff3d8"><circle cx="9" cy="10.300" r=".800"/><circle cx="12" cy="10" r=".800"/><circle cx="15" cy="10.300" r=".800"/></g>' }[a.pintura];
+  const flequillo = p(a.pelo, 'M4 12.500C3.500 7 7 4 12 4s8.500 3 8 8.500c-2-3.500-5-4.500-8-4.500s-6 1-8 4.500z');
+  const cinta = (c: string) => l(c, 'M4.600 8.800Q12 5.600 19.400 8.800', 2);
+  const tocado = {
+    nada: flequillo, cinta: flequillo + cinta(a.ribete),
+    plumas: p('#fff3d8', 'M16 7l3.500-7 1 1.500-2 6z') + p('#c9682f', 'M14 6l1-6 1.800.500L16 7z') + flequillo + cinta('#b8371f'),
+    cuernos: l('#e6d6b0', 'M6.500 7C4.500 4.500 4 2.500 2.500 1M17.500 7c2-2.500 2.500-4.500 4-6', 2.6) + flequillo + cinta('#33261f'),
+    capucha: p('#8f8a84', 'M4 15C1.500 7 4 5 5 0l4 3.500h6L19 0c1 5 3.500 7 1 15-1-5-4-6.500-8-6.500S5 10 4 15z') + p('#4b3f3a', 'M10.500 5.500h3L12 7.500z'),
+    gorro: p('#c9682f', 'M4 9.500C4 3.500 8 1.500 12 1.500s8 2 8 8z') + l('#f0dcb8', 'M4 9.500Q12 6.500 20 9.500', 2.6),
+    flores: flequillo + '<circle cx="6" cy="8" r="1.700" fill="#f6d24a"/><circle cx="10" cy="6.300" r="1.700" fill="#fff6e6"/><circle cx="14" cy="6.300" r="1.700" fill="#e2583e"/><circle cx="18" cy="8" r="1.700" fill="#f6d24a"/>',
+  }[a.tocado];
+  return `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true">${largo}<circle cx="12" cy="13" r="7.500" fill="${a.piel}"/>${mono}${barba}${pinta}<g fill="${a.pintura === 'antifaz' ? '#fff' : '#2a1a14'}"><circle cx="9" cy="13.200" r="1.200"/><circle cx="15" cy="13.200" r="1.200"/></g>${tocado}</svg>`;
 }
 
 interface Avisos { avisar(t: string, ms?: number): void; suena(que: 'toca' | 'va' | 'no' | 'hecho' | 'peligro'): void; encargo(): number; encargos(): number }

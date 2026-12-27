@@ -1,3 +1,4 @@
+import { usarEstilo } from './render/figura';
 import './ui/estilo.css';
 import { NoToneMapping, WebGLRenderer } from 'three';
 import { EPOCA_INICIAL } from './epocas';
@@ -8,6 +9,7 @@ import { Almacen, type Cajon } from './guardado/almacen';
 import { aTexto, deTexto, type Partida } from './guardado/partida';
 import { Juego } from './juego';
 import type { NivelCalidad } from './render/calidad';
+import type { NombreEstilo } from './render/vestuario';
 import type { Opcion, Suceso } from './sim/faena';
 import { claveDe } from './sim/objetos/mochila';
 import { hashTexto } from './sim/nucleo/azar';
@@ -46,6 +48,7 @@ gl.toneMapping = NoToneMapping;
 gl.info.autoReset = true;
 lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); guardar(); });
 
+usarEstilo(new URLSearchParams(location.search).get('estilo') ?? op.estilo);
 let juego: Juego;
 let mapa: MapaUI;
 let bolsa: MochilaUI;
@@ -233,6 +236,7 @@ function aplicar(): void {
   alta.enAlta = op.vista === 'alta';
   document.body.classList.toggle('sin-guia', op.vista === 'alta');
   $('o-calidad').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.calidad));
+  $('o-estilo').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.estilo));
 }
 for (const k of ['sensibilidad', 'tamano'] as const) {
   $<HTMLInputElement>(`o-${k}`).oninput = (e) => { op[k] = Number((e.target as HTMLInputElement).value); aplicar(); };
@@ -246,6 +250,14 @@ $('o-calidad').onclick = (e) => {
   op.calidad = v;
   juego.ritmo.escala = 1;
   juego.aplicarOpciones(op);
+  aplicar();
+};
+$('o-estilo').onclick = (e) => {
+  const v = (e.target as HTMLElement).dataset.v as NombreEstilo | undefined;
+  if (!v || v === op.estilo) return;
+  op.estilo = v;
+  usarEstilo(v);
+  juego.revestir();
   aplicar();
 };
 $('o-vista').onclick = (e) => {

@@ -29,7 +29,7 @@ Avanza solo desde el 10.000 a. C. hasta hoy. Unas pocas tribus viven, aprenden, 
 - **Desgaste gradual,** con señales antes de la escasez, que se puede frenar y a veces no tiene vuelta.
 - **Las identidades nacen de la historia de cada grupo** y se mezclan. La etnia o el aspecto nunca dan habilidad, carácter ni ventajas.
 - **Tres ritmos:** vivir, estaciones y generaciones. El resultado se parece en cualquiera de ellos.
-- Desigualdad, esclavitud, epidemias y guerras se tratarán con seriedad cuando toque, como hechos con causas. Sin sistema de batallas.
+- Desigualdad, esclavitud, epidemias y guerras se tratarán con seriedad cuando toque, como hechos con causas. Ver «Conflictos».
 
 Hoy están hechos el mapa y el motor que mueve el mundo de lejos, todavía sin conectar a la partida. El resto va por pasos (`PLAN.md`).
 
@@ -46,12 +46,34 @@ Decidido por el usuario después del paso 1. Manda sobre lo que se contradiga m�
 - **Que se les coja cariño:** hablan con frases cortas y carácter propio, crecen a la vista, recuerdan lo que decidiste y lo cuentan junto al fuego, y se distinguen por cara, ropa, pelo y cuerpo.
 - **Mueren, con aviso:** de viejos, o de una herida o enfermedad sin tratar. La tribu se despide y los recuerda.
 - **Al empezar** se elige el nombre, el sitio y su forma de ser: caza, pesca, recolección o hacer cosas. No da inteligencia ni ventaja oculta: es a qué están acostumbrados.
+- **Una voz que se ganan.** Al principio no saben qué eres; te hacen caso según cómo les ha ido contigo.
+- **Solo desde fuera.** Deja de haber «entrar en alguien»: menos botones. La persona del principio tampoco es especial: **la tribu elige** quién habla por ella y puede cambiar, con bandos si hace falta.
+- **El tiempo lo llevas tú:** despacio cuando pasa algo, y saltos de estaciones o años cuando quieras. Si en un salto ocurre algo gordo, se para y avisa. Con una pregunta urgente abierta, el juego espera.
+- **Pedir una herramienta es decir qué y con qué:** la piedra o la madera, y quién la hace, deciden cómo sale.
+- **Ellos viven solos:** levantan el poblado, se emparejan y te consultan. Las faltas (robar, hacer daño) las decides tú en el consejo: perdonar, compensar o marcharse; la tribu recuerda si fuiste justo.
+- **Explorar se manda y se cuenta** a la vuelta. De las otras tribus solo se sabe lo que tu gente ha visto u oído, y un rumor puede ser falso.
+- **Creencias propias:** honrar a los muertos, animales sagrados, grandes fiestas y piedras en pie, costumbres de cada grupo.
+- **Perros,** ayudantes de caza y vigilancia, sin historia propia.
+- **Una sentada son 20 o 30 minutos:** un día con su consejo de noche. Al volver ha pasado un poco de tiempo, nunca nada grave, y te lo cuentan.
+- **Si quedan muy pocos,** se juntan con unos vecinos y sigues guiando al grupo nuevo. La partida no se acaba.
+- Solo texto, sin voces.
+
+## Conflictos
+
+Decidido por el usuario; sustituye a la idea anterior de no tener guerras.
+
+- **Siempre con motivo:** hambre, tierra, robos o venganza. Los puede empezar cualquiera, con señales antes. Tú decides hablar, avisar, marcharse o pelear, y los tuyos pueden negarse.
+- **La pelea se ve, es corta y duele.** Se grita una orden (aguantar, rodear o retirarse) y cada cual obedece según su miedo y su confianza. Algo de sangre, heridas que dejan marca, y heridos y muertos con nombre.
+- **Al ganar:** hacer las paces, quedarse el sitio, pedir algo, acoger a quien quiera o llevarse cautivos. Un cautivo puede escapar, ser rescatado o acabar siendo uno más. La esclavitud como institución llega con las ciudades. Todo tiene consecuencias.
+- **El rencor dura generaciones** y se cura con regalos, bodas y tiempo.
+- **Pactos:** compartir tierra, unir familias, ayudarse, y cambiar o enseñar.
+- **Clanes:** primero, familias dentro de la tribu; después, grupos hermanos que forman un clan grande.
 
 ## Tres formas de intervenir
 
 1. **Orientar:** prioridades del grupo y zonas de trabajo. Se organizan solos.
 2. **Encargar:** tocar a una persona o a varias y luego un lugar u objeto. Pueden decir que no si están agotados, enfermos o en peligro, y explican por qué.
-3. **Entrar en alguien:** llevarlo directamente. Al salir, sigue con su vida.
+3. **Entrar en alguien:** hoy todavía se puede; se quita con los mandos nuevos.
 
 La tribu sobrevive razonablemente sin estar encima. Nada de clics constantes.
 
@@ -66,7 +88,7 @@ La tribu sobrevive razonablemente sin estar encima. Nada de clics constantes.
 
 **Salir, encontrar, volver con ello, vivir mejor, ser más, necesitar más y salir más lejos.** Siempre hay una meta de la tribu a la vista, con lo que falta y lo que se gana, y nunca obliga. Crecer es la recompensa y a la vez el problema siguiente.
 
-Las otras tribus son vecinas, no rivales: a cada una le sobra algo y le falta algo, recuerda cómo se la trata y enseña lo suyo.
+Las otras tribus son vecinas antes que rivales: a cada una le sobra algo y le falta algo, recuerda cómo se la trata y enseña lo suyo.
 
 ## Expansión
 

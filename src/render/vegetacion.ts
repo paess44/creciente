@@ -11,6 +11,7 @@ import { limitar } from '../sim/nucleo/mates';
 import type { Calidad } from './calidad';
 import { U } from './comunes';
 import { crearModelo } from './modelos';
+import { texturaMundo } from './textura';
 
 interface Celda { datos: CeldaPlantas; caja: Box3; cx: number; cz: number; centroX: number; centroZ: number }
 interface Lote { malla: Mesh; atributo: InstancedBufferAttribute; n: number }
@@ -123,6 +124,7 @@ export class Vegetacion {
     const m = new MeshLambertMaterial({ vertexColors: true });
     // Solo los árboles cercanos se vuelven translúcidos si tapan al personaje.
     const trama = nivel === 0 && def.capa === 'alta' && def.modelo !== 'abrigo';
+    const grano = nivel < 2 && def.capa === 'alta';
     const uni = this.uniformes(def);
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uni, { uDistancia: this.uDistancia, uTramo: this.uTramo });
@@ -133,6 +135,18 @@ export class Vegetacion {
         .replace('#include <color_vertex>', `#include <color_vertex>
           float tinte = fract( sin( dot( floor( ejemplar.xz * 7.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
           vColor.rgb *= 0.86 + 0.28 * tinte;`);
+      if (grano) {
+        // Copas con hojas y piedra con grano: más claras por arriba y en sombra por debajo.
+        s.uniforms.uGrano = { value: texturaMundo() };
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying highp vec2 vHoja;\nvarying float vAlto;')
+          .replace('#include <project_vertex>', 'vHoja = ( transformed.xz + vec2( transformed.y * 0.8, transformed.y * -0.7 ) ) * 0.21;\nvAlto = objectNormal.y;\n#include <project_vertex>');
+        s.fragmentShader = s.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying highp vec2 vHoja;\nvarying float vAlto;\nuniform sampler2D uGrano;')
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            vec4 hoja = texture2D( uGrano, vHoja );
+            float follaje = smoothstep( -0.01, 0.03, diffuseColor.g - diffuseColor.r );
+            diffuseColor.rgb *= ( 1.0 + ( mix( hoja.g - 0.42, hoja.a - 0.6, follaje ) ) * 0.85 ) * ( 0.94 + 0.2 * vAlto );`);
+      }
       if (trama) {
         s.fragmentShader = s.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform float uDistancia;\nuniform vec2 uTramo;')
@@ -145,7 +159,7 @@ export class Vegetacion {
             }`);
       }
     };
-    m.customProgramCacheKey = () => `planta-${trama}`;
+    m.customProgramCacheKey = () => `planta-${trama}-${grano}`;
     return m;
   }
 

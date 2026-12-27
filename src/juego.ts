@@ -267,10 +267,16 @@ export class Juego {
     this.gl.shadowMap.enabled = c.sombras > 0;
     this.gl.shadowMap.type = op.calidad === 'alta' ? PCFShadowMap : BasicShadowMap;
     this.gl.shadowMap.autoUpdate = false;
-    this.terreno.detalle = c.detalle;
+    this.terreno.cambiarDetalle(c.detalle);
     this.vegetacion.cambiarCalidad(c);
     this.cielo.cambiarCalidad(c);
     this.redimensionar();
+  }
+
+  /** Vuelve a levantar a toda la gente, si se ha cambiado su estilo. */
+  revestir(): void {
+    this.gente.revestir();
+    this.pueblos.revestir();
   }
 
   // ── Fuera y dentro ──
@@ -296,8 +302,8 @@ export class Juego {
   alCampamento(yaMismo = false): void {
     const c = this.tribu.campamento;
     this.siguiendo = null;
-    if (yaMismo) this.alta.colocar(c.x, c.z, 20);
-    else this.alta.volar(c.x, c.z, 20);
+    if (yaMismo) this.alta.colocar(c.x, c.z, 17);
+    else this.alta.volar(c.x, c.z, 17);
   }
   verA(p: Persona, dist = 13): void {
     this.siguiendo = p;

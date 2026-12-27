@@ -11,7 +11,7 @@
 
 ## Cuánto fiarse de esto ahora mismo
 
-De 76 fuentes, **18 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**
+De 77 fuentes, **18 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**
 
 Falta confirmar:
 - `gaziantep-2025` y `obsidiana-chia-sabz`: la autoría.
@@ -96,6 +96,13 @@ Casi todos sus números (cuánta comida da una zona, cuánto se tarda en aprende
 - **Las diez técnicas y lo que piden** salen de `CRONOLOGIA.md`; una prueba comprueba que no pidan menos. En veinte partidas, sembrar cereal sale hacia el 8900 a. C. y las cabras hacia el 7550, dentro de lo que consta. **El granero, guardar semilla y las legumbres salen unos siglos tarde.**
 - **Dónde hay cereal, crías o caza** sigue los paisajes del mapa, con cantidades a ojo.
 - Los nombres de grupos y personas son inventados, y lo que pasa en cada partida también.
+
+## La ropa y los conflictos: qué es cierto y qué no
+
+- **Ropa, tocados y pintura:** inventados con materiales de entonces (piel, cuerno, pluma, hueso, piedra verde, fibra y ocre). No hay prendas conservadas de esa zona y época, así que cortes, colores y quién llevaba qué son imaginación. Las cabezas de lobo, los cuernos y las plumas son licencia para distinguir a cada persona de lejos.
+- **La ropa no significa nada en la partida:** ni da ventajas ni indica rango.
+- **Violencia:** el estudio de 3.539 esqueletos de `baten-2023` encuentra poca en las épocas más antiguas y mucha más en el Calcolítico (4500–3300 a. C.). Por eso al principio los conflictos serán raros y pequeños.
+- **Cautivos y esclavitud:** los textos que los nombran son de finales de Uruk, en el cuarto milenio a. C. ([artículo de la CDLJ](https://cdli.earth/articles/cdlj/309), visto por resumen). Que hubiera cautivos en el 10.000 a. C. es una suposición y así se dirá en el juego.
 
 ## Licencias
 
@@ -393,3 +400,4 @@ Las de las etapas futuras están en `CRONOLOGIA.md`.
 | `bocquet-appel-2011` | J.-P. Bocquet-Appel (2011). [When the World's Population Took Off: The Springboard of the Neolithic Demographic Transition](https://www.wikipedia.org/wiki/Neolithic_Demographic_Transition). *Science 333 (6042), 560-561* | referencia |
 | `tanno-willcox-2006` | K. Tanno, G. Willcox (2006). [How fast was wild wheat domesticated?](https://pubmed.ncbi.nlm.nih.gov/16574859/). *Science 311* | resumen |
 | `orland-2012` | I. J. Orland et al. (2012). [Seasonal resolution of Eastern Mediterranean climate change since 34 ka from a Soreq Cave speleothem](https://digitalcommons.usf.edu/kip_articles/4761). *Geochimica et Cosmochimica Acta* | resumen |
+| `baten-2023` | J. Baten, G. Benati, A. Sołtysiak (2023). [Violence trends in the ancient Middle East between 12,000 and 400 BCE](https://pubmed.ncbi.nlm.nih.gov/37813995/). *Nature Human Behaviour* | resumen |

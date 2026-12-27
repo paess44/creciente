@@ -1,32 +1,41 @@
 import {
-  Bone, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, DoubleSide, IcosahedronGeometry, LatheGeometry, Matrix4,
-  Mesh, MeshLambertMaterial, Object3D, Skeleton, SkinnedMesh, SphereGeometry, Vector2, Vector3,
+  BackSide, Bone, BufferGeometry, DoubleSide, LatheGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, Skeleton, SkinnedMesh, Vector2, Vector3,
 } from 'three';
 import type { Aspecto } from '../sim/datos/tipos';
 import { COMPAS, type Gesto } from '../sim/faena';
 import type { Personaje } from '../sim/personaje/personaje';
 import { acercar, limitar, mezclar } from '../sim/nucleo/mates';
+import { ESTILOS, NOMBRES, vestir, type Estilo, type Hueso, type NombreEstilo } from './vestuario';
 
-type Hueso = 'cadera' | 'torso' | 'cabeza' | 'ojos' | 'melena' | 'panza' | 'brazoI' | 'manoI' | 'brazoD' | 'manoD' | 'musloI' | 'pieI' | 'musloD' | 'pieD';
-/** Hueso → [padre, posición de la articulación en el modelo de pie]. Cabeza grande, cuerpo corto y manos gordas. */
-const HUESOS: Record<Hueso, [Hueso | null, number, number, number]> = {
-  cadera: [null, 0, 0.44, 0],
-  torso: ['cadera', 0, 0.48, 0],
-  cabeza: ['torso', 0, 0.8, 0],
-  ojos: ['cabeza', 0, 1.06, 0.26],
-  melena: ['cabeza', 0, 1.32, -0.08],
-  panza: ['torso', 0, 0.56, 0],
-  brazoI: ['torso', 0.215, 0.75, 0],
-  manoI: ['brazoI', 0.3, 0.58, 0],
-  brazoD: ['torso', -0.215, 0.75, 0],
-  manoD: ['brazoD', -0.3, 0.58, 0],
-  musloI: ['cadera', 0.095, 0.42, 0],
-  pieI: ['musloI', 0.1, 0.23, 0],
-  musloD: ['cadera', -0.095, 0.42, 0],
-  pieD: ['musloD', -0.1, 0.23, 0],
+/** Estilo de toda la gente. Con `?estilo=` se puede mirar otro. */
+let estilo: Estilo = ESTILOS.redondos;
+export function usarEstilo(n: string | null): void { if (n && n in ESTILOS) estilo = ESTILOS[n as NombreEstilo]; }
+/** Todas las personas comparten material de contorno. */
+const CONTORNO = new MeshBasicMaterial({ color: '#2a1812', side: BackSide });
+CONTORNO.onBeforeCompile = (s) => {
+  // Se hincha según la distancia, para que de lejos no se coma a la figura ni desaparezca.
+  s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position;')
+    .replace('#include <project_vertex>', `
+      vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
+      vec3 fuera = normalize( transformedNormal );
+      mvPosition.xy += fuera.xy * clamp( -mvPosition.z * 0.0011, 0.009, 0.03 );
+      gl_Position = projectionMatrix * mvPosition;`);
 };
-const NOMBRES = Object.keys(HUESOS) as Hueso[];
+/** Luz de borde: despega a la gente del suelo sin ponerle más luces a la escena. */
+function conBorde(m: MeshLambertMaterial): MeshLambertMaterial {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      float borde = pow( 1.0 - saturate( dot( normalize( vViewPosition ), normal ) ), 2.5 ) * saturate( normal.y * 0.7 + 0.45 );
+      outgoingLight += outgoingLight * borde * 1.25;
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'persona';
+  return m;
+}
+
 const PIVOTE = 0.5;
+/** Lo que mide el molde de siempre. Los estilos de piernas largas quedan algo más altos, no el doble. */
+const ALTO = 1.38;
 
 
 /** Persona de dibujos animados en una sola malla, movida por código según lo que hace. */
@@ -44,6 +53,10 @@ export class Figura {
   private otra = new Mesh(new BufferGeometry(), new MeshLambertMaterial({ vertexColors: true }));
   private llevaAlgo = false;
   private capa: Mesh;
+  private reposo: number;
+  private tamano: number;
+  private patas: number;
+  contorno: SkinnedMesh | null = null;
   private dolor = 0;
   private bote = 0;
   private boteV = 0;
@@ -54,107 +67,15 @@ export class Figura {
   private a: number[] = new Array(NOMBRES.length * 2 + 3).fill(0);
   /** Para que doce personas no respiren ni parpadeen a la vez. */
   desfase = 0;
+  /** Desde lejos la gente se dibuja algo mayor, para que se la distinga. */
+  aumento = 1;
   /** Tumbada, durmiendo. */
   tumbada = false;
 
   constructor(readonly aspecto: Aspecto) {
-    const partes: { hueso: number; g: BufferGeometry; c: Color }[] = [];
-    const C = (h: string, k = 1) => new Color(h).multiplyScalar(k);
-    const piel = C(aspecto.piel), pelo = C(aspecto.pelo), ropa = C(aspecto.ropa), ribete = C(aspecto.ribete);
-    const cuero = C(aspecto.ropa, 0.55);
-    const poner = (hueso: Hueso, g: BufferGeometry, x: number, y: number, z: number, s: [number, number, number], c: Color, rx = 0, rz = 0) => {
-      const m = new Matrix4().makeRotationX(rx).multiply(new Matrix4().makeRotationZ(rz)).multiply(new Matrix4().makeScale(...s)).setPosition(x, y, z);
-      partes.push({ hueso: NOMBRES.indexOf(hueso), g: (g.index ? g.toNonIndexed() : g).applyMatrix4(m), c });
-    };
-    const bola = (d = 1) => new IcosahedronGeometry(1, d);
-    const barra = (r: number, l: number) => new CapsuleGeometry(r, l, 2, 7);
-
-    const P = aspecto.panza;
-    const torno = (pts: [number, number][]) => new LatheGeometry([...pts].reverse().map(([x, y]) => new Vector2(x, y)), 12);
-    // Torso al aire, con hombros anchos, y una barriga que va por libre.
-    poner('torso', torno([[0, 0.85], [0.09, 0.835], [0.2, 0.77], [0.205, 0.64], [0.19 + 0.03 * P, 0.48], [0, 0.44]]), 0, 0, 0, [1, 1, 0.84], piel);
-    poner('panza', bola(2), 0, 0.565, 0.035 + 0.035 * P, [0.17 + 0.105 * P, 0.15 + 0.07 * P, 0.14 + 0.115 * P], piel);
-    poner('panza', bola(0), 0, 0.54, 0.176 + 0.15 * P, [0.014, 0.018, 0.008], C(aspecto.piel, 0.55));
-    // Faldón de piel con ribete, cinturón por debajo de la barriga y una bolsita.
-    const F = 1 + 0.17 * P;
-    poner('cadera', torno([[0.19, 0.5], [0.215, 0.4], [0.25, 0.27], [0, 0.32]]), 0, 0, 0, [F, 1, 0.9 * F], ropa);
-    poner('cadera', new CylinderGeometry(0.24, 0.256, 0.05, 12, 1, true), 0, 0.285, 0, [F, 1, 0.9 * F], ribete);
-    poner('cadera', new CylinderGeometry(0.2, 0.21, 0.06, 12, 1, true), 0, 0.45, 0, [F, 1, 0.9 * F], cuero);
-    poner('cadera', bola(), 0.21 * F, 0.4, 0.07, [0.055, 0.07, 0.055], ribete);
-    // Piel gorda sobre los hombros y collar de cuentas con un colmillo.
-    for (const [x, z, e] of [[0.17, 0, 0.1], [-0.17, 0, 0.1], [0.09, -0.09, 0.105], [-0.09, -0.09, 0.105], [0.1, 0.085, 0.07], [-0.1, 0.085, 0.07]] as const) {
-      poner('torso', bola(), x, 0.795, z, [e, e * 0.62, e], x > 0 ? C(aspecto.ropa, 0.75) : C(aspecto.ropa, 0.68));
-    }
-    for (const x of [-0.055, 0.055]) poner('torso', bola(0), x, 0.728, 0.182, [0.017, 0.017, 0.014], C('#3f9a76'));
-    poner('torso', new CylinderGeometry(0.018, 0.002, 0.075, 5), 0, 0.7, 0.186, [1, 1, 0.8], C('#fff3d8'));
-
-    // Cabeza grande, con cara simpática que mira a +Z.
-    poner('cabeza', bola(2), 0, 1.07, 0, [0.285, 0.27, 0.265], piel);
-    poner('cabeza', bola(), 0.285, 1.04, 0, [0.04, 0.06, 0.045], piel);
-    poner('cabeza', bola(), -0.285, 1.04, 0, [0.04, 0.06, 0.045], piel);
-    poner('cabeza', bola(), 0, 1.015, 0.268, [0.052, 0.043, 0.046], C(aspecto.piel, 0.9));
-    for (const s of [1, -1]) {
-      poner('ojos', new SphereGeometry(1, 8, 6), 0.105 * s, 1.065, 0.235, [0.044, 0.062, 0.024], C('#fff8ec'));
-      poner('ojos', new SphereGeometry(1, 8, 6), 0.1 * s, 1.062, 0.249, [0.03, 0.047, 0.016], C('#2a1a14'));
-      poner('ojos', bola(0), 0.092 * s, 1.083, 0.263, [0.011, 0.013, 0.006], C('#ffffff'));
-      poner('cabeza', barra(0.02, 0.06), 0.108 * s, 1.17, 0.236, [1, 1, 0.8], pelo, 0, Math.PI / 2 + 0.07 * s);
-      poner('cabeza', bola(), 0.165 * s, 0.99, 0.2, [0.04, 0.024, 0.014], C('#d9785a'));
-    }
-    poner('cabeza', barra(0.013, 0.05), 0, 0.93, aspecto.barba ? 0.268 : 0.246, [1, 1, 0.8], C('#7c3f2e'), 0, Math.PI / 2);
-    // Pelo: casquete, flequillo a mechones y coleta con una cuenta de piedra.
-    poner('cabeza', new SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.52), 0, 1.1, -0.035, [0.31, 0.285, 0.285], pelo, -0.42);
-    for (const [x, y, z, e, g] of [[0.15, 1.27, 0.15, 0.1, 0.5], [0.02, 1.295, 0.175, 0.11, 0.1], [-0.13, 1.28, 0.155, 0.1, -0.4]] as const) {
-      poner('cabeza', bola(), x, y, z, [e, e * 0.62, e * 0.7], pelo, 0.3, g);
-    }
-    if (aspecto.peinado === 'moño') {
-      poner('melena', bola(), 0, 1.4, -0.09, [0.095, 0.085, 0.095], pelo);
-      poner('melena', bola(), 0, 1.345, -0.085, [0.07, 0.025, 0.07], ribete);
-      poner('melena', barra(0.011, 0.24), 0, 1.4, -0.09, [1, 1, 1], C('#fff3d8'), 0, 1.25);
-    }
-    if (aspecto.peinado === 'largo') {
-      for (const [y, z, a, h] of [[1.0, -0.2, 0.2, 0.17], [0.84, -0.225, 0.13, 0.15], [0.71, -0.215, 0.07, 0.1]]) poner('cabeza', bola(), 0, y, z, [a, h, 0.09], pelo);
-      poner('cabeza', bola(), 0, 0.765, -0.22, [0.085, 0.025, 0.085], ribete);
-    }
-    if (aspecto.barba) {
-      // Patillas, barba en pico y bigotazo.
-      for (const [x, y, z, a, h] of [[0.2, 0.965, 0.1, 0.08, 0.1], [-0.2, 0.965, 0.1, 0.08, 0.1], [0.115, 0.89, 0.165, 0.105, 0.09], [-0.115, 0.89, 0.165, 0.105, 0.09], [0, 0.85, 0.2, 0.105, 0.1]]) {
-        poner('cabeza', bola(), x, y, z, [a, h, a * 0.85], pelo);
-      }
-      for (const k of [1, -1]) poner('cabeza', bola(), 0.062 * k, 0.968, 0.262, [0.072, 0.03, 0.034], C(aspecto.pelo, 1.35), 0, -0.3 * k);
-    }
-
-    for (const [l, s] of [['I', 1], ['D', -1]] as const) {
-      poner(`brazo${l}`, barra(0.068, 0.12), 0.255 * s, 0.67, 0, [1, 1, 1], piel, 0, 0.42 * s);
-      poner(`mano${l}`, barra(0.056, 0.1), 0.312 * s, 0.525, 0, [1, 1, 1], piel);
-      poner(`mano${l}`, new CylinderGeometry(0.066, 0.062, 0.07, 8), 0.312 * s, 0.515, 0, [1, 1, 1], cuero);
-      poner(`mano${l}`, bola(), 0.315 * s, 0.425, 0.01, [0.074, 0.078, 0.077], piel);
-      poner(`mano${l}`, bola(0), 0.258 * s, 0.445, 0.045, [0.026, 0.034, 0.026], piel);
-      poner(`muslo${l}`, barra(0.072, 0.1), 0.097 * s, 0.33, 0, [1, 1, 1], piel);
-      poner(`pie${l}`, barra(0.06, 0.09), 0.1 * s, 0.17, 0, [1, 1, 1], piel);
-      poner(`pie${l}`, new CylinderGeometry(0.076, 0.07, 0.05, 8), 0.1 * s, 0.13, 0, [1, 1, 1], ribete);
-      poner(`pie${l}`, bola(), 0.1 * s, 0.06, 0.03, [0.082, 0.062, 0.125], cuero);
-    }
-
-    const total = partes.reduce((s, p) => s + p.g.getAttribute('position').count, 0);
-    const g = new BufferGeometry();
-    const datos = { position: new Float32Array(total * 3), normal: new Float32Array(total * 3), color: new Float32Array(total * 3) };
-    const idx = new Uint16Array(total * 4);
-    const peso = new Float32Array(total * 4);
-    let o = 0;
-    for (const p of partes) {
-      const n = p.g.getAttribute('position').count;
-      datos.position.set(p.g.getAttribute('position').array, o * 3);
-      datos.normal.set(p.g.getAttribute('normal').array, o * 3);
-      for (let i = 0; i < n; i++, o++) {
-        p.c.toArray(datos.color, o * 3);
-        idx[o * 4] = p.hueso;
-        peso[o * 4] = 1;
-      }
-    }
-    for (const [n, v] of Object.entries(datos)) g.setAttribute(n, new BufferAttribute(v, 3));
-    g.setAttribute('skinIndex', new BufferAttribute(idx, 4));
-    g.setAttribute('skinWeight', new BufferAttribute(peso, 4));
-
+    const { g, huesos: HUESOS, alto } = vestir(aspecto, estilo);
+    this.reposo = HUESOS.panza[2] - HUESOS.torso[2];
+    this.patas = HUESOS.cadera[2] / 0.44;
     for (const n of NOMBRES) {
       const [padre, x, y, z] = HUESOS[n];
       const b = new Bone();
@@ -163,9 +84,17 @@ export class Figura {
       this.h[n] = b;
       if (padre) this.h[padre].add(b);
     }
-    this.malla = new SkinnedMesh(g, new MeshLambertMaterial({ vertexColors: true }));
+    this.malla = new SkinnedMesh(g, conBorde(new MeshLambertMaterial({ vertexColors: true })));
     this.malla.add(this.h.cadera);
-    this.malla.bind(new Skeleton(NOMBRES.map((n) => this.h[n])));
+    const esqueleto = new Skeleton(NOMBRES.map((n) => this.h[n]));
+    this.malla.bind(esqueleto);
+    if (estilo.contorno) {
+      const c = new SkinnedMesh(g, CONTORNO);
+      c.bind(esqueleto, this.malla.bindMatrix);
+      c.frustumCulled = false;
+      this.malla.add(c);
+      this.contorno = c;
+    }
     this.malla.frustumCulled = false;
     this.malla.castShadow = true;
     this.malla.receiveShadow = true;
@@ -187,7 +116,8 @@ export class Figura {
     this.h.torso.add(this.capa);
     this.cuerpo.add(this.malla);
     this.raiz.add(this.cuerpo);
-    this.raiz.scale.setScalar(aspecto.talla);
+    this.tamano = aspecto.talla * (ALTO / alto) ** 0.62;
+    this.raiz.scale.setScalar(this.tamano);
   }
 
   vestir(si: boolean): void {
@@ -489,7 +419,7 @@ export class Figura {
     const empuje = -sube * 0.022 + (e.modo === 'suelo' ? Math.abs(Math.cos(this.fase)) * -0.075 * Math.min(1.4, vel / 3) : 0) - this.aterriza * 0.16;
     this.tripaV += ((empuje - this.tripa) * 260 - this.tripaV * 9) * paso2;
     this.tripa = limitar(this.tripa + this.tripaV * paso2, -0.2, 0.2);
-    this.h.panza.position.y = HUESOS.panza[2] - HUESOS.torso[2] + this.tripa * 0.32;
+    this.h.panza.position.y = this.reposo + this.tripa * 0.32;
     this.h.panza.scale.set(1 - this.tripa * 0.35, 1 + this.tripa * 0.7, 1 - this.tripa * 0.35);
     const pestaneo = this.tumbada || T % 3.7 < 0.13 || (gesto?.tipo === 'golpe' && gesto.t > 0.5 && gesto.t < 0.7) ? 0.12 : 1;
     this.h.ojos.scale.y = pestaneo;
@@ -500,7 +430,9 @@ export class Figura {
     // Se inclina girando alrededor de la cadera, no de los pies.
     const inc = this.a[C + 1];
     this.cuerpo.rotation.set(inc, 0, this.a[C + 2]);
-    this.cuerpo.position.set(0, this.a[C] + PIVOTE - PIVOTE * Math.cos(inc), -PIVOTE * Math.sin(inc));
+    const baja = Math.min(0, this.a[C]) * this.patas + Math.max(0, this.a[C]);
+    this.cuerpo.position.set(0, baja + PIVOTE - PIVOTE * Math.cos(inc), -PIVOTE * Math.sin(inc));
+    this.raiz.scale.setScalar(this.tamano * this.aumento);
     this.raiz.position.set(x, y, z);
     this.raiz.rotation.y = rumbo;
   }

@@ -386,6 +386,12 @@ export interface Aspecto {
   panza: number;
   /** 1 = adulto. */
   talla: number;
+  /** Lo que sigue es opcional: a quien no lo trae se le elige siempre lo mismo a partir de lo demás (`vestuario.ts`). */
+  silueta?: 'normal' | 'recia' | 'fina';
+  prenda?: 'faldon' | 'tunica' | 'pieles' | 'manto';
+  tocado?: 'nada' | 'cinta' | 'plumas' | 'cuernos' | 'capucha' | 'gorro' | 'flores';
+  pintura?: 'nada' | 'mejillas' | 'antifaz' | 'puntos';
+  lleva?: 'nada' | 'cesta' | 'lanzas' | 'rollo';
 }
 /** Lo que alguien recoge más a gusto. */
 export type Afan = 'rama' | 'comida' | 'fibra' | 'piedra';

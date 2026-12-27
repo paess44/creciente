@@ -5,11 +5,21 @@ Manda el cuarto documento del usuario: **un mundo cerrado que avanza solo**. Se 
 | Paso | Qué | Estado |
 |---|---|---|
 | 1 | **El mapa real,** guardado versión 8 y pruebas | Hecho; falta medirlo en tu móvil |
-| 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Hecho, pendiente de tu visto bueno |
-| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste. Guardado versión 9, con aviso y copia | Espera a «sigue» |
-| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Va con el 3 o justo después; se propone antes de hacerlo |
+| 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Hecho y aprobado |
+| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste | Dentro de la entrega 2 |
+| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Repartida en cinco entregas, abajo. **Espera a tu visto bueno** |
 | 4 | Tres ritmos, línea del tiempo, capas del mapa y el bloque 3 (menús, tareas, construir, marcas) | |
-| 5 | Nuevo aspecto (bloque 4): tres estilos y se elige | |
+| 5 | Nuevo aspecto (bloque 4): tres estilos y se elige | Adelantado porque lo pediste: suelo con textura y gente nueva. **Falta que elijas estilo** |
+
+## La mecánica nueva, en entregas que se juegan
+
+Propuesta. Cada una se prueba en el móvil antes de seguir.
+
+1. **Mandar y que te pregunten.** Tocar la cosa y va quien mejor lo hace; cámara nueva; tres botones (Tribu, Pedir, Mapa); se deja de entrar en la gente. Preguntas urgentes con el juego en pausa, carácter, confianza y negarse. Pedir qué herramienta y con qué. Guardado versión 9: antes de pasar tu partida, aviso y copia.
+2. **Un mundo que vive.** El motor conectado y la población cerrada; nacer, crecer y morir con aviso; saltos de tiempo que se paran si pasa algo; consejo de noche; la tribu elige quién habla por ella; al volver, un poco de tiempo ha pasado.
+3. **Familias y tratos.** Parejas, faltas y consejo, los cuatro pactos, exploraciones contadas y rumores.
+4. **Conflictos.** Agravios y señales, la pelea con tres órdenes, heridas que dejan marca, cautivos, paz, rencor y bandos.
+5. **Creencias y clanes.** Muertos, animales sagrados, fiestas y piedras; grupos hermanos; el poblado que levantan solos.
 
 ## Paso 2. El motor del mundo
 
@@ -173,6 +183,8 @@ La vuelta entera: **salir → encontrar algo o a alguien → volver con ello →
 
 ## Bloque 4. Nuevo aspecto
 
+**Hecho antes de tiempo:** suelo con hierba, tierra, piedras, arena rizada y vetas; copas con hojas; y gente con ropa, tocado, pintura y carga propios. Tres estilos en el menú, «Aspecto de la gente»: **redondos** (con contorno, como un tebeo), **tallados** (caras planas) y **curtidos** (cabeza pequeña, piernas largas y espalda ancha). Sustituyen a los tres de abajo. Cuando elijas, los otros dos se quitan.
+
 La misma escena (campamento, río, árboles, tres personas y una gacela) en tres estilos: **naturalista estilizado**, **pintado a mano** y **maqueta artesanal**. Capturas de día, al atardecer y de noche, con sus fps. **Se espera a que elija.** En los tres, personas de verdad y no muñecos: edades, cuerpos, peinados y ropa distintos, manos y herramientas visibles y animaciones propias. Sin tópicos de cavernícola.
 
 ## Bloque 5. Gente que vive por su cuenta
@@ -184,7 +196,7 @@ La misma escena (campamento, río, árboles, tres personas y una gacela) en tres
 
 ## Bloque 6. Otros grupos, a fondo
 
-El bloque 2 los pone en el mundo: se encuentran, se tratan, cambian y enseñan. Aquí pasan a vivir aunque yo no haga nada: se mudan con la estación, crecen o pasan hambre, se tratan entre ellos y vienen por su cuenta. Costumbres propias, señas al principio, conflictos raros y casi siempre hablados. **Sin sistema de guerra.** Lo descubierto se extiende por contacto. Las diferencias salen del entorno y la experiencia, nunca de ser más listos.
+El bloque 2 los pone en el mundo: se encuentran, se tratan, cambian y enseñan. Aquí pasan a vivir aunque yo no haga nada: se mudan con la estación, crecen o pasan hambre, se tratan entre ellos y vienen por su cuenta. Costumbres propias, señas al principio, conflictos con motivo, como dice `VISION.md`. Lo descubierto se extiende por contacto. Las diferencias salen del entorno y la experiencia, nunca de ser más listos.
 
 ## Bloque 7. Agricultura y ganadería
 

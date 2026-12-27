@@ -70,7 +70,9 @@ Decisiones que no hay que deshacer sin motivo:
 - Al fabricar desde el panel, este se recoge, la cámara rodea al personaje (`camara.obra`) y vuelve al acabar. Moverse cancela sin gastar nada. Lo pidió el usuario: que se vea el trabajo.
 - `Mochila.aMano` es lo guardado al alcance; `disponible` y `tomar` lo juntan con la carga. Fabricar usa siempre esas dos, no `inv.carga`.
 - No hay botón de correr (lo pidió el usuario): se esprinta empujando el joystick más allá del aro.
-- El personaje de siempre es hombre y barrigón (lo pidió el usuario) y ahora es uno más de la tribu. **El aspecto de todos cambia en el bloque 4**: no se retoca antes de que elija estilo.
+- El personaje de siempre es hombre y barrigón (lo pidió el usuario) y ahora es uno más de la tribu. Su aspecto y el de todos sale de `src/render/vestuario.ts`: piezas por hueso y tres estilos (`ESTILOS`). A quien no trae ropa apuntada se le elige siempre la misma (`completar`), así las partidas viejas no cambian. **El usuario tiene que elegir estilo**; luego se quitan los otros dos.
+- La textura del suelo y de las copas es una sola, hecha por código (`textura.ts`). En el sombreador del terreno, dentro de un `if` se lee con `textureLod` y el nivel ya calculado: con `textureGrad` se quedaba colgado al abrir.
+- De lejos la gente se dibuja hasta un tercio mayor (`Gente.aumento`) para que se la distinga; la física no cambia.
 - `Juego.dentro` es la persona que se lleva, o nadie si se mira desde fuera. Llevar a alguien usa todo lo de la vista de antes.
 - Las plantas y obstáculos se cargan alrededor de cada persona, detrás de lo que se ve: si no, atravesarían árboles lejos de la cámara.
 - La versión 6 del guardado añadió la tribu, la 7 la sociedad y el mapa de 12 km, y la 8 qué mapa usa cada partida. La que se deja al empezar otro mundo queda en `creciente.partida.apartada`. La partida anterior queda intacta en `creciente.partida.antes`; si ya había una de otra versión, pasa a `creciente.partida.antes.<versión>`.

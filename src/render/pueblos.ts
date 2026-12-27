@@ -1,3 +1,4 @@
+import { Gente } from './gente';
 import { Group, type PerspectiveCamera } from 'three';
 import type { Epoca, PersonaDef } from '../sim/datos/tipos';
 import { cuerpoSano } from '../sim/cuerpo';
@@ -48,6 +49,17 @@ export class Pueblos {
     f.desfase = this.grupo.children.length * 1.7;
     this.grupo.add(f.raiz);
     return { p, f, g: 0, r: 0, t: 0 };
+  }
+  revestir(): void {
+    for (const v of [...this.vecinos, ...this.visitas]) {
+      const f = new Figura(v.p.def.aspecto);
+      f.desfase = v.f.desfase;
+      this.grupo.remove(v.f.raiz);
+      v.f.malla.geometry.dispose();
+      v.f.malla.skeleton.dispose();
+      this.grupo.add(f.raiz);
+      v.f = f;
+    }
   }
   private quitar(l: Vecino[]): void {
     for (const { f } of l) {
@@ -134,6 +146,9 @@ export class Pueblos {
   private pintar(v: Vecino, dt: number, lente: PerspectiveCamera): void {
     const { e } = v.p;
     v.f.raiz.visible = lente.position.distanceTo(v.f.raiz.position.set(e.x, e.y, e.z)) < SE_VE;
+    const lejos = lente.position.distanceTo(v.f.raiz.position);
+    v.f.aumento = Gente.aumento(lejos);
+    if (v.f.contorno) v.f.contorno.visible = lejos < 30;
     if (v.f.raiz.visible) v.f.actualizar(v.p.mov, e.x, e.y, e.z, e.rumbo, dt, v.p.gesto);
   }
 

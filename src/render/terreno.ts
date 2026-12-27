@@ -5,6 +5,52 @@ import { N, NIVEL_RAIZ, indicesParcela, ladoNivel, type DatosParcela } from '../
 import { claveParcela, seleccionar } from '../sim/mundo/parcelas';
 import type { Cuadrilla } from '../trabajador/cuadrilla';
 import { U } from './comunes';
+import { texturaMundo } from './textura';
+
+/** Hierba, tierra o roca según el color y la cuesta que ya trae cada punto. No cambia nada del mundo: solo cómo se ve. */
+const SUELO = `
+  {
+    vec2 q = vMundo.xz;
+    float cerca = 1.0 - smoothstep( 40.0, 130.0, vViewPosition.z );
+    float medio = 1.0 - smoothstep( 110.0, 300.0, vViewPosition.z );
+    float verde = smoothstep( -0.015, 0.05, diffuseColor.g - diffuseColor.r );
+    vec4 m = texture2D( uGrano, q * 0.021 + 0.37 );
+    float lejana = texture2D( uGrano, q.yx * 0.0043 ).b;
+    float mancha = m.b * 0.6 + lejana * 0.4;
+    // Cada lectura cuesta: el grano solo se lee donde se va a notar, y el más fino si el móvil puede.
+    vec4 g = vec4( 0.42 ), t = g, t2 = g;
+    vec3 gx = dFdx( vMundo ), gy = dFdy( vMundo );
+    float nivel = 0.5 * log2( max( max( dot( gx, gx ), dot( gy, gy ) ), 1e-9 ) ) + 8.0;
+    if ( medio > 0.0 ) g = textureLod( uGrano, q.yx * 0.061 + 0.21, nivel - 4.03 );
+    #ifdef GRANO_FINO
+      if ( cerca > 0.0 ) {
+        t = textureLod( uGrano, q * 0.27, nivel - 1.89 );
+        t2 = textureLod( uGrano, q * 0.27 + uSol.xz * 0.012, nivel - 1.89 );
+      }
+    #endif
+    // Hierba más seca o más fresca por zonas, y calvas de tierra con el borde deshilachado.
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.66, 0.84, 0.7 ), vec3( 1.32, 1.1, 0.78 ), smoothstep( 0.32, 0.66, lejana * 0.6 + m.b * 0.4 ) ), verde );
+    float calva = verde * smoothstep( 0.57, 0.65, mancha + ( t.g - t.r ) * 0.16 * cerca + ( g.g - g.r ) * 0.16 * medio ) * 0.7;
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.215, 0.115 ), calva );
+    if ( medio > 0.0 ) {
+      float claro = smoothstep( 0.55, 0.8, min( diffuseColor.r, diffuseColor.b ) );
+      float hierba = verde * ( 1.0 - calva * 1.35 );
+      float h = mix( t.g, t.r, hierba ), h2 = mix( t2.g, t2.r, hierba );
+      // Las piedras asoman más claras que la tierra.
+      float piedra = smoothstep( 0.6, 0.78, t.g ) * cerca + smoothstep( 0.68, 0.86, g.g ) * 0.75 * medio * smoothstep( 0.42, 0.62, m.b );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.43, 0.38, 0.31 ) * ( 0.8 + 0.7 * diffuseColor.r ), min( piedra, 1.0 ) * ( 1.0 - hierba ) * 0.6 );
+      // Rizos del viento en la arena clara.
+      float arena = smoothstep( 0.42, 0.62, diffuseColor.r ) * ( 1.0 - verde ) * ( 1.0 - smoothstep( 0.45, 0.6, diffuseColor.b ) );
+      diffuseColor.rgb *= 1.0 + sin( dot( q, vec2( 3.1, 1.7 ) ) + m.b * 26.0 ) * 0.055 * arena * cerca;
+      diffuseColor.rgb *= 1.0 + ( ( h - 0.42 ) * 0.95 + ( h - h2 ) * mix( 0.55, 1.4, smoothstep( 5.0, 16.0, vViewPosition.z ) ) ) * cerca * ( 1.0 - 0.45 * claro );
+      diffuseColor.rgb *= 1.0 + ( mix( g.g, g.r, hierba ) - 0.42 ) * 0.62 * medio;
+    }
+    // Vetas en las cuestas de roca, también de lejos: es lo que da cuerpo a la sierra.
+    vec3 plano = cross( gx, gy );
+    float roca = smoothstep( 0.16, 0.42, 1.0 - abs( plano.y ) / max( length( plano ), 1e-9 ) ) * ( 1.0 - 0.6 * verde );
+    if ( roca > 0.0 && vViewPosition.z < 1400.0 ) diffuseColor.rgb *= 1.0 + ( textureLod( uGrano, vec2( ( q.x + q.y ) * 0.035, vMundo.y * 0.16 ), nivel - 3.4 ).g - 0.42 ) * 1.6 * roca * ( 1.0 - smoothstep( 300.0, 1400.0, vViewPosition.z ) );
+    diffuseColor.rgb *= 0.8 + 0.4 * m.b;
+  }`;
 
 interface Pieza { malla: Mesh; uso: number }
 
@@ -33,12 +79,15 @@ export class Terreno {
         s.uniforms.uOjo = U.uOjo;
         s.uniforms.uCentro = U.uCentro;
         s.uniforms.uRango = rango;
+        s.uniforms.uGrano = { value: texturaMundo() };
+        s.uniforms.uSol = U.uSol;
         s.vertexShader = s.vertexShader
-          .replace('#include <common>', '#include <common>\nattribute float fundido;\nuniform vec3 uOjo;\nuniform vec3 uCentro;\nuniform vec2 uRango;')
+          .replace('#include <common>', '#include <common>\nattribute float fundido;\nuniform vec3 uOjo;\nuniform vec3 uCentro;\nuniform vec2 uRango;\nvarying highp vec3 vMundo;')
           .replace('#include <begin_vertex>', `
             vec3 transformed = position;
             float dOjo = distance( ( modelMatrix * vec4( position, 1.0 ) ).xz, uCentro.xz );
-            transformed.y += fundido * smoothstep( uRango.x, uRango.y, dOjo );`)
+            transformed.y += fundido * smoothstep( uRango.x, uRango.y, dOjo );
+            vMundo = transformed + modelMatrix[ 3 ].xyz;`)
           .replace('#include <project_vertex>', `
             // Restar la cámara antes de girar: dos parcelas vecinas dan exactamente el mismo punto.
             vec3 enOjo = ( transformed + modelMatrix[ 3 ].xyz ) - uOjo;
@@ -48,12 +97,28 @@ export class Terreno {
             if ( color.a < 0.5 ) gl_Position.z += 0.00006 * gl_Position.w;`)
           .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = pow( vColor.rgb, vec3( 2.2 ) );');
         // Los faldones (alfa 0) se iluminan como suelo llano para que no se distingan.
-        s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+        s.fragmentShader = s.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying highp vec3 vMundo;\nuniform sampler2D uGrano;\nuniform vec3 uSol;')
+          .replace('#include <color_fragment>', `#include <color_fragment>\n${SUELO}`)
+          .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
           if ( vColor.a < 0.9985 ) normal = normalize( mat3( viewMatrix ) * vec3( 0.0, 1.0, 0.0 ) );`);
       };
+      m.defines = { ...m.defines };
+      this.grano(m);
       m.customProgramCacheKey = () => 'terreno';
       this.materiales.push(m);
     }
+  }
+
+  /** El grano fino del suelo se ahorra en la calidad baja. */
+  private grano(m: MeshLambertMaterial): void {
+    if (this.detalle < 1) delete m.defines!.GRANO_FINO; else m.defines!.GRANO_FINO = '';
+    m.needsUpdate = true;
+  }
+  cambiarDetalle(d: number): void {
+    const cambia = d < 1 !== this.detalle < 1;
+    this.detalle = d;
+    if (cambia) this.materiales.forEach((m) => this.grano(m));
   }
 
   /** Decide qué se ve y pide lo que falta. Se llama unas pocas veces por segundo. */
