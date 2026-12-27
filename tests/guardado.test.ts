@@ -10,7 +10,7 @@ import { sociedadNueva } from '../src/sim/tribu/sociedad';
 import { saberVacio } from '../src/sim/objetos/taller';
 
 const partida = (x: number, guardada: string): Partida => ({
-  juego: 'creciente', version: 7, epoca: 'creciente-fertil', semilla: 42, dias: 3.4,
+  juego: 'creciente', version: 8, epoca: 'creciente-fertil', tierra: 'antigua', semilla: 42, dias: 3.4,
   personaje: { ...estadoInicial(x, 12.5, -300.25, 1.1), modo: 'suelo', energia: 61 },
   camara: { yaw: 0.4, pitch: 0.2, zoom: 5 }, inventario: inventarioVacio(), saber: saberVacio(), mapa: mapaVacio(), cambios: { '12,30': { talar: [4.5, 1] } }, sueltos: [], cuerpo: { ...cuerpoSano(), agua: 33 }, lugares: [], cazados: { '3,4': [1, 2.5] }, refugio: { x: 5, z: 6 }, guia: { ...guiaNueva(), cuenta: { 'recoger.0': 1 }, hechos: ['mover'], elegidos: ['cama'], humo: { x: 1, z: 2, visto: false } }, tribu: null, sociedad: sociedadNueva(3.4), segundosJugados: 900, guardada,
 });
@@ -27,7 +27,7 @@ describe('guardado', () => {
   test('una partida de la primera versión se abre, con la mochila vacía', () => {
     const v1 = { ...partida(7, 'x'), version: 1, inventario: { manos: [null, null], barra: [null, null, null, null, null], carga: [] }, saber: undefined, mapa: undefined, cambios: undefined, sueltos: undefined };
     const p = deTexto(JSON.stringify(v1));
-    expect(p.version).toBe(7);
+    expect(p.version).toBe(8);
     expect(p.personaje.x).toBe(7);
     expect(p.inventario).toEqual(inventarioVacio());
     expect(p.saber).toEqual(saberVacio());
@@ -38,7 +38,7 @@ describe('guardado', () => {
     const carga = [{ def: 'piedra', piezas: [{ rol: 'cuerpo' as const, material: 'silex', masaKg: 0.5 }], desgaste: 0 }];
     const { puesto: _p, ...inv } = { ...inventarioVacio(), carga };
     const p = deTexto(JSON.stringify({ ...v2, version: 2, inventario: inv }));
-    expect(p.version).toBe(7);
+    expect(p.version).toBe(8);
     expect(p.inventario.carga).toEqual(carga);
     expect(p.inventario.puesto).toBeNull();
     expect(p.cuerpo).toEqual(cuerpoSano());
@@ -47,7 +47,7 @@ describe('guardado', () => {
   test('una partida anterior a la guía no repite lo básico, pero sí recibe avisos', () => {
     const { guia: _g, ...v3 } = partida(7, 'x');
     const p = deTexto(JSON.stringify({ ...v3, version: 3 }));
-    expect(p.version).toBe(7);
+    expect(p.version).toBe(8);
     expect(p.guia).toEqual(guiaVeterana());
     expect([p.guia.activa, p.guia.primerDia]).toEqual([true, false]);
   });
@@ -62,7 +62,7 @@ describe('guardado', () => {
     c.m.set('creciente.partida.a', texto);
     const a = new Almacen(c);
     const p = a.cargar()!;
-    expect(p).toEqual({ ...partida(7, '2026-01-01T10:00:00Z'), version: 7 });
+    expect(p).toEqual({ ...partida(7, '2026-01-01T10:00:00Z'), version: 8 });
     expect(a.anteriores[0]?.texto).toBe(texto);
     // Las partidas nuevas no pisan esa copia.
     a.guardar(p);
@@ -94,6 +94,28 @@ describe('guardado', () => {
     const p = deTexto(JSON.stringify({ ...partida(7, 'x'), tribu }));
     expect(p.tribu).toEqual({ campamento: { x: 4, z: 5 }, personas: [uno], nuevas: [], idas: [], obra: null });
     expect(deTexto(JSON.stringify({ ...partida(7, 'x'), tribu: { campamento: {} } })).tribu).toBeNull();
+  });
+  test('una partida de la versión 7 se abre en su mapa de siempre, sin cambiar nada más, y deja copia', () => {
+    const { tierra: _t, ...v7 } = { ...partida(7, '2026-01-01T10:00:00Z'), version: 7 };
+    const c = cajon(), texto = JSON.stringify(v7);
+    c.m.set('creciente.partida.a', texto);
+    const a = new Almacen(c);
+    expect(a.cargar()).toEqual({ ...v7, version: 8, tierra: 'antigua' });
+    expect(a.anteriores[0]).toMatchObject({ version: 7, texto });
+  });
+  test('cada partida recuerda su mapa, y una de antes nunca acaba en el nuevo', () => {
+    expect(deTexto(aTexto({ ...partida(1, 'x'), tierra: 'real' })).tierra).toBe('real');
+    expect(deTexto(JSON.stringify({ ...partida(1, 'x'), version: 7, tierra: 'real' })).tierra).toBe('antigua');
+    expect(deTexto(JSON.stringify({ ...partida(1, 'x'), tierra: 'otra' })).tierra).toBe('antigua');
+  });
+  test('al empezar otro mundo, la partida anterior queda aparte y se puede volver', () => {
+    const c = cajon(), a = new Almacen(c), p = partida(3, '2026-01-01T10:00:00Z');
+    a.guardar(p);
+    expect(a.apartada).toBeNull();
+    expect(a.apartar(p)).toBe(true);
+    a.borrar();
+    expect(a.cargar()).toBeNull();
+    expect(new Almacen(c).apartada).toEqual(p);
   });
   test('al reabrir se carga la última', () => {
     const c = cajon();

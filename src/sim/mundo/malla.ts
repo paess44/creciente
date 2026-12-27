@@ -1,5 +1,5 @@
 import { BIOMAS, type Epoca } from '../datos/tipos';
-import type { Generador } from './generador';
+import type { MundoGenerado } from './generador';
 import { Ruido } from '../nucleo/ruido';
 import { suave } from '../nucleo/mates';
 
@@ -32,7 +32,7 @@ export function enTriangulo(
 /** Altura exacta de lo que se ve en el nivel más fino: el personaje pisa esto. */
 export class SueloVisible {
   private cache = new Map<number, number>();
-  constructor(readonly gen: Generador) {}
+  constructor(readonly gen: MundoGenerado) {}
 
   private vertice(ix: number, iz: number): number {
     const clave = (ix + 8192) * 32768 + (iz + 8192);
@@ -109,7 +109,7 @@ export class ConstructorParcelas {
   private ruido: Ruido;
   private w = new Float32Array(BIOMAS.length);
 
-  constructor(private gen: Generador, epoca: Epoca) {
+  constructor(private gen: MundoGenerado, epoca: Epoca) {
     this.tonos = BIOMAS.map((id) => epoca.biomas.find((b) => b.id === id)!).map((b) => [hex(b.suelo[0]), hex(b.suelo[1])]);
     const c = epoca.mundo.colores;
     this.roca = hex(c.roca);
@@ -219,9 +219,10 @@ export class ConstructorParcelas {
     const cota = gen.def.cotaNieve - 105 * w[9];
     const nieve = suave(-25, 35, h - cota + (m - 0.5) * 90) * (1 - suave(0.95, 1.5, pend));
     hacia(this.nieve, nieve);
-    const nivelAgua = gen.nivelCargado();
+    const nivelAgua = gen.nivelCargado(), sal = gen.salCargada?.() ?? 0;
     const seco = h - nivelAgua;
-    if (nivelAgua > 0 || seco < (w[7] > 0.3 ? 3.5 : 1.5)) hacia(w[6] + w[7] > 0.3 && nivelAgua < 20 ? this.arena : this.orilla, 0.75 * (1 - suave(0.25, w[7] > 0.3 && nivelAgua === 0 ? 3.4 : 1.3, seco)));
+    if (nivelAgua > 0 || seco < (w[7] > 0.3 ? 3.5 : 1.5)) hacia(w[6] + w[7] > 0.3 && nivelAgua < 20 ? this.arena : this.orilla, 0.75 * (gen.laminas ? 1 - 0.8 * w[3] : 1) * (1 - suave(0.25, w[7] > 0.3 && nivelAgua === 0 ? 3.4 : 1.3, seco)));
+    if (sal > 0) hacia(this.sal, sal * (0.75 + 0.25 * m));
     const v = 0.98 + 0.04 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1);
     out[o] = Math.max(0, Math.min(255, r * v));
     out[o + 1] = Math.max(0, Math.min(255, g * v));

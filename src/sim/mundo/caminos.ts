@@ -1,4 +1,4 @@
-import type { Generador } from './generador';
+import type { MundoGenerado } from './generador';
 
 /** Cuadrícula para viajes largos: lo bastante fina para vadear y rodear lagos, lo bastante gruesa para el móvil. */
 const L = 64;
@@ -10,7 +10,7 @@ export class Caminos {
   private hondo: Float32Array;
   private ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
 
-  constructor(private gen: Generador) {
+  constructor(private gen: MundoGenerado) {
     this.n = Math.floor(gen.def.lado / L);
     this.alto = new Float32Array(this.n * this.n).fill(NaN);
     this.hondo = new Float32Array(this.n * this.n);

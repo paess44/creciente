@@ -10,6 +10,8 @@ export interface Cajon {
 const CLAVES = ['creciente.partida.a', 'creciente.partida.b'];
 /** Copia tal cual de la última partida de una versión anterior. */
 const ANTES = 'creciente.partida.antes';
+/** La partida que se dejó al empezar otro mundo, para poder volver a ella. */
+const APARTADA = 'creciente.partida.apartada';
 
 /**
  * Guarda en dos huecos alternos: si la app se cierra a mitad de una escritura,
@@ -70,6 +72,20 @@ export class Almacen {
         return p ? [{ version: p.version, guardada: String(p.guardada ?? ''), texto: texto! }] : [];
       } catch { return []; }
     });
+  }
+
+  /** Deja la partida a un lado antes de empezar otra. Dice si ha podido. */
+  apartar(p: Partida): boolean {
+    try {
+      this.cajon.setItem(APARTADA, aTexto(p));
+      return true;
+    } catch { return false; }
+  }
+  get apartada(): Partida | null {
+    try {
+      const t = this.cajon.getItem(APARTADA);
+      return t ? deTexto(t) : null;
+    } catch { return null; }
   }
 
   borrar(): void {

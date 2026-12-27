@@ -448,11 +448,11 @@ export class Consejero {
       for (let k = 0; k < Math.min(hasta, r); k += k < 30 ? 2 : 6) {
         const x = e.x + Math.sin(g) * k, z = e.z + Math.cos(g) * k;
         if (!this.w.mapa.visto(x, z)) return;
-        if (this.moja(x, z)) { r = k; mejor = { x, z }; return; }
+        if (this.moja(x, z) && !this.ag.salada) { r = k; mejor = { x, z }; return; }
       }
     };
     for (let i = 0; i < 12; i++) tantear((i / 12) * 2 * Math.PI, 40);
-    const metas: Punto[] = [m.marisma];
+    const metas: Punto[] = m.marisma.radio ? [m.marisma] : [];
     for (const { puntos: q } of m.rios) {
       let d0 = Infinity, c: Punto | undefined;
       for (let i = 1; i < q.length; i++) {

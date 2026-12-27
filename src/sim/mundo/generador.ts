@@ -3,13 +3,14 @@ import { BIOMAS } from '../datos/tipos';
 import { Ruido } from '../nucleo/ruido';
 import { limitar, mezclar, suave } from '../nucleo/mates';
 import { crearRios, type CercaDeRio, type Rio } from './rios';
+import type { LaminaAgua } from './laminas';
 
 export const V = 0, B = 1, E = 2, M = 3, C = 4, T = 5, D = 6; // índices de BIOMAS
 /** Paisajes de las afueras, en el orden de BIOMAS a partir de D. */
 export const AFUERAS = BIOMAS.slice(D) as readonly RegionDef['bioma'][];
 const DES = 0, CED = 2, MES = 3;
 
-type Relieve = Extract<HitoDef, { alto: number }>;
+export type Relieve = Extract<HitoDef, { alto: number }>;
 type Colocado = Extract<HitoDef, { elemento: string }>;
 
 /** Cosa única puesta a mano en el mundo (cueva, árbol, agujas). */
@@ -27,6 +28,29 @@ export interface Agua {
   nivel: number;
   corrienteX: number;
   corrienteZ: number;
+  /** No se puede beber. */
+  salada?: boolean;
+}
+
+/** Lo que el resto del juego pide a un mundo, sea el de las primeras partidas o el del mapa real. */
+export interface MundoGenerado {
+  readonly def: MundoDef;
+  readonly semilla: number;
+  readonly rios: Rio[];
+  readonly colocados: HitoColocado[];
+  altura(x: number, z: number): number;
+  agua(x: number, z: number, salida: Agua): Agua;
+  biomas(x: number, z: number, h: number, pendiente: number, w: Float32Array): Float32Array;
+  biomaDominante(x: number, z: number): (typeof BIOMAS)[number];
+  clima(x: number, z: number, t: TiempoDef['climas'], salida: { tarde: number; noche: number }): { tarde: number; noche: number };
+  readonly tamFactores: number;
+  guardarFactores(out: Float32Array, o: number): void;
+  cargarFactores(x: number, z: number, f: Float32Array, o: number): void;
+  nivelCargado(): number;
+  /** Cuánta costra de sal hay en el último punto calculado, de 0 a 1. */
+  salCargada?(): number;
+  /** Láminas de agua propias, si no valen las de siempre. */
+  laminas?(): LaminaAgua[];
 }
 
 /** Qué bioma cede sitio a los de las afueras, y cuánto. */
@@ -34,11 +58,40 @@ const CEDEN = [[B, 1], [E, 1], [C, 1], [T, 0.8]] as const;
 
 const vacio = (): CercaDeRio => ({ d: 1e9, nivel: 0, ancho: 0, dx: 0, dz: 0, caida: 0 });
 
+/** Suma a una altura un volcán, una mesa o unos picos. */
+export function relieve(r: Relieve, h: number, x: number, z: number, d: number, n1: Ruido, n2: Ruido): number {
+  const t = d / r.radio;
+  const irregular = 1 + 0.12 * n2.en(x / 90, z / 90) + 0.05 * n1.en(x / 30, z / 30);
+  if (r.tipo === 'volcan') {
+    // Barrancos radiales, más marcados a media ladera.
+    const ang = Math.atan2(z - r.z, x - r.x);
+    const barranco = 0.07 * n1.en(Math.cos(ang) * 3 + 50, Math.sin(ang) * 3) * suave(0.1, 0.45, t);
+    const s = limitar(1 - t * (1 + barranco), 0, 1);
+    const cono = Math.pow(s, 1.55) * r.alto * 1.16;
+    const crater = r.alto * 0.86; // borde del cráter: por encima, el perfil se invierte
+    return h + (cono > crater ? crater - (cono - crater) * 1.1 : cono);
+  }
+  if (r.tipo === 'mesa') {
+    const borde = t * irregular;
+    const ang = Math.atan2(z - r.z, x - r.x);
+    const rampa = suave(0.55, 0.15, Math.abs(ang - 1.2)); // un lado con subida fácil
+    const pared = 1 - suave(0.72 - 0.42 * rampa, 0.86 + 0.4 * rampa, borde);
+    const talud = 0.28 * (1 - suave(0.7, 1.25, borde));
+    return h + r.alto * Math.min(1, pared * 0.8 + talud);
+  }
+  // Picos gemelos.
+  const sep = r.radio * 0.36;
+  const a = Math.hypot(x - r.x - sep, z - r.z - sep * 0.4) / (r.radio * 0.62);
+  const b = Math.hypot(x - r.x + sep, z - r.z + sep * 0.4) / (r.radio * 0.55);
+  const pico = (q: number) => Math.pow(Math.max(0, 1 - q * irregular), 1.35);
+  return h + r.alto * Math.max(pico(a), 0.86 * pico(b));
+}
+
 /**
  * Función pura del mundo: (semilla, x, z) → altura, agua y bioma.
  * Está definida también fuera de los límites, así que nunca hay un borde vacío.
  */
-export class Generador {
+export class Generador implements MundoGenerado {
   readonly def: MundoDef;
   readonly semilla: number;
   readonly rios: Rio[];
@@ -129,7 +182,7 @@ export class Generador {
       const dz = z - r.z;
       const d2 = dx * dx + dz * dz;
       const alcance = r.radio * 1.3;
-      if (d2 < alcance * alcance) h = this.relieve(r, h, x, z, Math.sqrt(d2));
+      if (d2 < alcance * alcance) h = relieve(r, h, x, z, Math.sqrt(d2), n1, n2);
     }
 
     // Suelo mínimo lejos de la marisma: el agua a cota 0 solo aflora donde toca.
@@ -237,34 +290,6 @@ export class Generador {
       salida.noche += t[AFUERAS[i]].noche * this.kr[i];
     }
     return salida;
-  }
-
-  private relieve(r: Relieve, h: number, x: number, z: number, d: number): number {
-    const t = d / r.radio;
-    const irregular = 1 + 0.12 * this.n2.en(x / 90, z / 90) + 0.05 * this.n1.en(x / 30, z / 30);
-    if (r.tipo === 'volcan') {
-      // Barrancos radiales, más marcados a media ladera.
-      const ang = Math.atan2(z - r.z, x - r.x);
-      const barranco = 0.07 * this.n1.en(Math.cos(ang) * 3 + 50, Math.sin(ang) * 3) * suave(0.1, 0.45, t);
-      const s = limitar(1 - t * (1 + barranco), 0, 1);
-      const cono = Math.pow(s, 1.55) * r.alto * 1.16;
-      const crater = r.alto * 0.86; // borde del cráter: por encima, el perfil se invierte
-      return h + (cono > crater ? crater - (cono - crater) * 1.1 : cono);
-    }
-    if (r.tipo === 'mesa') {
-      const borde = t * irregular;
-      const ang = Math.atan2(z - r.z, x - r.x);
-      const rampa = suave(0.55, 0.15, Math.abs(ang - 1.2)); // un lado con subida fácil
-      const pared = 1 - suave(0.72 - 0.42 * rampa, 0.86 + 0.4 * rampa, borde);
-      const talud = 0.28 * (1 - suave(0.7, 1.25, borde));
-      return h + r.alto * Math.min(1, pared * 0.8 + talud);
-    }
-    // Picos gemelos.
-    const sep = r.radio * 0.36;
-    const a = Math.hypot(x - r.x - sep, z - r.z - sep * 0.4) / (r.radio * 0.62);
-    const b = Math.hypot(x - r.x + sep, z - r.z + sep * 0.4) / (r.radio * 0.55);
-    const pico = (q: number) => Math.pow(Math.max(0, 1 - q * irregular), 1.35);
-    return h + r.alto * Math.max(pico(a), 0.86 * pico(b));
   }
 
   private colocarHitos(): void {

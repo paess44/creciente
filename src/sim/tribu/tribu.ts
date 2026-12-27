@@ -609,7 +609,7 @@ export class Tribu {
     for (let r = 0; r < radio; r += r < 40 ? 3 : 7) for (let k = 0; k < (r ? 16 : 1); k++) {
       const g = (k / 16) * 6.28 + r;
       const px = x + Math.sin(g) * r, pz = z + Math.cos(g) * r;
-      if (Math.max(Math.abs(px), Math.abs(pz)) > this.w.limite || this.hondo(px, pz) < 0.06) continue;
+      if (Math.max(Math.abs(px), Math.abs(pz)) > this.w.limite || this.hondo(px, pz) < 0.06 || this.ag.salada) continue;
       // Desde dentro del agua se vuelve hacia quien viene hasta que apenas moja.
       let q = { x: px, z: pz };
       for (let s = 0; s < 14 && this.hondo(q.x, q.z) > 0.12; s++) q = { x: q.x - Math.sin(g) * 0.5, z: q.z - Math.cos(g) * 0.5 };
@@ -889,7 +889,7 @@ export class Tribu {
     if (l?.tipo === 'hoguera') return { que: 'fuego', x: l.x, z: l.z, verbo: 'Cuidar el fuego' };
     if (l?.guarda) return { que: 'guardar', x: l.x, z: l.z, verbo: 'Guardar lo que lleva' };
     if (l) return { que: 'descansar', x: l.x, z: l.z, verbo: 'Descansar aquí' };
-    if (this.hondo(x, z) > 0.06) {
+    if (this.hondo(x, z) > 0.06 && !this.ag.salada) {
       const o = this.orilla(x, z, 30);
       return { que: 'agua', ...(o ?? { x, z }), verbo: 'Beber' };
     }

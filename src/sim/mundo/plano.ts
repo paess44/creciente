@@ -1,6 +1,6 @@
 import { BIOMAS, type Epoca } from '../datos/tipos';
 import { limitar } from '../nucleo/mates';
-import type { Generador } from './generador';
+import type { MundoGenerado } from './generador';
 
 /** El mapa se dibuja en baldosas de `PX` píxeles, `BALDOSAS` por lado. */
 export const BALDOSAS = 24;
@@ -9,7 +9,7 @@ export const PX = 64;
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 /** Una baldosa del mapa: color de cada bioma, relieve sombreado desde el noroeste y agua. */
-export function plano(gen: Generador, epoca: Epoca, i: number, j: number): Uint8ClampedArray<ArrayBuffer> {
+export function plano(gen: MundoGenerado, epoca: Epoca, i: number, j: number): Uint8ClampedArray<ArrayBuffer> {
   const m = epoca.mundo;
   const paso = m.lado / (BALDOSAS * PX);
   const x0 = -m.lado / 2 + i * PX * paso;

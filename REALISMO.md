@@ -11,7 +11,7 @@
 
 ## Cuánto fiarse de esto ahora mismo
 
-De 51 fuentes, **15 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**
+De 71 fuentes, **18 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**
 
 Falta confirmar:
 - `gaziantep-2025` y `obsidiana-chia-sabz`: la autoría.
@@ -41,13 +41,53 @@ Dos hallazgos útiles para más adelante (`friesem-2019`):
 - La cal es más antigua de lo que se suele contar: enlucido de gran calidad hace unos 12.000 años en Nahal Ein Gev II, a más de 700 °C, con hogueras abiertas u hornos de hoyo. Puede llegar pronto en el juego.
 - También se usó como **adhesivo** para enmangar microlitos y hoces. Es otra opción, además del betún y la resina.
 
+## El mapa real: qué es cierto y qué no
+
+Lo usan las partidas nuevas. Escala 1:117.
+
+- **Real:** costas, relieve general, ríos principales y lagos. Salen de Natural Earth y ETOPO, y son la geografía **de hoy**. Las alturas están exageradas y no hay embalses modernos.
+- **Aproximado:** el curso de los afluentes, el detalle del relieve, los límites de los paisajes, y la posición y la fecha de los lugares.
+- **Los ríos no iban por donde hoy.** En el sur de Mesopotamia el Éufrates y el Tigris han cambiado de cauce muchas veces; hay once grandes cambios documentados (`jotheri-tesis`). El curso de hoy vale como referencia, no como el del 10.000 a. C.
+- **El Golfo** estaba seco, y el mar llegó a su costa actual poco antes de hace 6.000 años (`lambeck-1996`); después subió 1 o 2 m más. Trabajos posteriores mueven esa fecha. Es la única costa corregida.
+- **La marisma del sur** se dibuja donde está el paisaje del mapa. Que ya existiera así hacia el 10.000 a. C. está **pendiente**.
+- **Las seis tribus,** sus nombres y su sitio son inventados.
+- **Vados:** repartidos a ojo para poder cruzar.
+
+| Lugar en el juego | Lugar real | Se usa desde | Certeza | Fuentes | Nota |
+|---|---|---|---|---|---|
+| El cráter negro | Nemrut Dağ (Van) | siempre | Demostrado | `obsidiana-chia-sabz`, `carter-kortik` | Su obsidiana llegó hasta el oeste de Irán. |
+| La gran cueva | Shanidar | siempre | Demostrado | `kabukcu-2022`, `palegawra-2020` |  |
+| El oasis | Azraq | siempre | Demostrado | `martin-2016`, `edwards-2024` |  |
+| El pozo de la brea | Betún de Hit | siempre | Probable | `connan-carter-2007` | El betún ya se usaba en el Paleolítico en Siria; del de Hit, las pruebas que he visto son posteriores. |
+| El bosque alto | Cedros del Líbano | siempre | Demostrado | `hajar-2010`, `cheddadi-khater-2016` |  |
+| La colina de los pilares | Göbekli Tepe | 9500 a. C. | Demostrado | `dietrich-schmidt-2010` |  |
+| La cresta tallada | Karahan Tepe | 9400 a. C. | Probable, **pendiente** | — | No he encontrado sus fechas de carbono 14. |
+| La vega de las gacelas | Abu Hureyra | 11000 a. C. | Demostrado | `aurenche-1994`, `colledge-conolly-2010` | Casi todas sus fechas caen entre el 11.000 y el 10.000 a. C. |
+| La terraza del río | Mureybet | 10200 a. C. | Demostrado | `aurenche-1994`, `van-zeist-mureybit` | Entre el 10.600 y el 9.600 a. C. |
+| El granero redondo | Jerf el Ahmar | 9500 a. C. | Probable, **pendiente** | — | Fechas por contrastar. |
+| La junta de las aguas | Körtik Tepe | 10400 a. C. | Demostrado | `benz-2012`, `emra-2022` |  |
+| La piedra roja | Çayönü, cerca del cobre de Ergani | 8600 a. C. | Demostrado | `birch-2013` |  |
+| El manantial | Jericó | 9600 a. C. | Probable, **pendiente** | `bar-yosef-mayer-2008` | La fecha de su primera aldea varía según la fuente. |
+| El lago de los juncos | Ain Mallaha | 12000 a. C. | Demostrado | `belfer-cohen-1991`, `davis-valla-1978` |  |
+| El hogar del pan | Shubayqa | 12500 a. C. | Demostrado | `arranz-otaegui-2018` | Fechado hacia el 12.400 a. C. |
+| El valle de las cabras | Ganj Dareh | 8200 a. C. | Demostrado | `daly-2021` | El mapa decía 8000 a. C.; el estudio de las cabras lo pone hacia el 8200. |
+| La montaña de vidrio | Göllü Dağ | siempre | Demostrado | `chataigner-1998` |  |
+| La ladera verde | Bingöl (posición aproximada) | siempre | Demostrado | `carter-kortik` | Posición aproximada. |
+| Las piedras verdes | Cobre nativo y malaquita de Ergani | siempre | Demostrado | `birch-2013` |  |
+| El palmeral | Oasis de Palmira | siempre | Probable, **pendiente** | — | Que hubiera palmeras hace 12.000 años está por confirmar. |
+| Las primeras vasijas | Tell Sabi Abyad | 7000 a. C. | Demostrado | `nieuwenhuyse-2010` |  |
+| La aldea de barro | Jarmo | 7000 a. C. | Probable | `zeder-2011` |  |
+| La gran ciudad | Uruk | 4000 a. C. | Demostrado | `uruk-altaweel` |  |
+
+El año es aproximado. Antes de él, en el juego solo hay terreno.
+
 ## Licencias
 
 | Licencia | Realidad | En el juego |
 |---|---|---|
-| Distancias comprimidas | La obsidiana de East Chia Sabz venía de Nemrut Dağ, a casi 750 km | Obsidiana y malaquita, a menos de 3 km |
-| Paisajes juntos | Éufrates, Zagros y sureste de Anatolia están a cientos de kilómetros | Conviven en 12 × 12 km, junto con costa, desierto, cedros y meseta |
-| Cuatro climas a dos horas de camino | Entre la costa, el desierto del este y la meseta de Anatolia hay cientos de kilómetros | Se llega andando, para que explorar tenga premio |
+| Distancias comprimidas (mapa de siempre) | La obsidiana de East Chia Sabz venía de Nemrut Dağ, a casi 750 km | Obsidiana y malaquita, a menos de 3 km |
+| Paisajes juntos (mapa de siempre) | Éufrates, Zagros y sureste de Anatolia están a cientos de kilómetros | Conviven en 12 × 12 km, junto con costa, desierto, cedros y meseta |
+| Cuatro climas a dos horas de camino (mapa de siempre) | Entre la costa, el desierto del este y la meseta de Anatolia hay cientos de kilómetros | Se llega andando, para que explorar tenga premio |
 | Más roble y bosque más denso | Hacia el 10.000 a. C. dominaban pistacho y almendro, con muy poco roble (`chogha-golan-2015`, `gusir-2021`); en el Dryas Reciente el robledal estaba más abierto (`rossner-2018`) | Bosque de roble y pistacho ya formado, como pedía el encargo |
 | Tiempo acelerado | La domesticación llevó siglos o milenios | Día de 20 minutos, año de 12 días |
 | Agujas de caliza y pistacho gigante | Roca y especie reales; forma y tamaño exagerados | Sirven para orientarse |
@@ -62,6 +102,7 @@ Dos hallazgos útiles para más adelante (`friesem-2019`):
 | Cuerpo | Se aguantan semanas sin comer y unos días sin beber | Hambre, sed y frío van mucho más deprisa, a ojo, para que importen en días de 20 minutos |
 | Fabricar | Tallar bien, tejer una cesta o levantar una choza lleva horas o días | De 2 a 6,5 segundos |
 | Pescar con lanza | En Ohalo II se pescaba mucho, seguramente con redes o nasas (`zohar-2018`). De arpones en la zona y la época no he encontrado prueba | Vale la misma lanza que para cazar |
+| Mundo a escala | El Creciente Fértil mide unos 1.400 km de lado | 12 km: se cruza andando, y las alturas se exageran |
 | Peces | Las dos especies son de Ohalo II, en el Jordán. Se dibujan casi el doble de grandes para que se vean | Nadan por todos los ríos del mapa |
 | Cesto y hoyo para guardar | Hay hoyos natufienses que podrían ser silos, sin seguridad; los primeros graneros claros son de hacia el 9300 a. C. (`kuijt-finlayson-2009`) | Se guarda desde el primer día, y a salvo de ratones y humedad |
 | Comida que se pasa | Depende de la temperatura, la humedad y las moscas | Un plazo fijo por comida, puesto a ojo; el hoyo lo alarga dos veces y media |
@@ -327,3 +368,7 @@ Las de las etapas futuras están en `CRONOLOGIA.md`.
 | `martin-2016` | L. Martin, Y. H. Edwards, J. Roe, A. Garrard (2016). [Faunal turnover in the Azraq Basin, eastern Jordan 28,000 to 9000 cal yr BP, signalling climate change and human impact](https://www.cambridge.org/core/product/33EB41F2B1378D06CEA1C40390F01112). *Quaternary Research 86(2), 200-219* | resumen |
 | `maher-2012` | L. A. Maher et al. (2012). [Twenty Thousand-Year-Old Huts at a Hunter-Gatherer Settlement in Eastern Jordan](https://pmc.ncbi.nlm.nih.gov/articles/PMC3280235/). *PLOS ONE 7(2)* | texto |
 | `pickarski-litt-2017` | N. Pickarski, T. Litt (2017). [Historia de la vegetación del lago Van en el Pleistoceno (título por confirmar)](https://cp.copernicus.org/articles/13/689/2017/). *Climate of the Past 13, 689-710* | resumen |
+| `aurenche-1994` | O. Aurenche et al. (1994). [Proto-Neolithic and Neolithic Cultures in the Middle East: Chronology by Calibrated 14C Dates (título por confirmar)](https://journals.uair.arizona.edu/index.php/radiocarbon/article/viewFile/1538/1542). *Radiocarbon* | resumen |
+| `benz-2012` | M. Benz et al. (2012). [Methodological implications of new radiocarbon dates from the early Holocene site of Körtik Tepe, southeast Anatolia](https://doi.org/10.1017/S0033822200047081). *Radiocarbon 54 (3-4)* | resumen |
+| `lambeck-1996` | K. Lambeck (1996). [Shoreline reconstructions for the Persian Gulf since the last glacial maximum](https://www.scilit.net/publications/28aff91d0e59ad32af272b8fc489b405). *Earth and Planetary Science Letters 142 (1-2), 43-57* | resumen |
+| `jotheri-tesis` | J. Jotheri (2016). [Holocene avulsion history of the Euphrates and Tigris rivers in the Mesopotamian floodplain](https://etheses.durham.ac.uk/id/eprint/11752). *Tesis, Durham University* | resumen |

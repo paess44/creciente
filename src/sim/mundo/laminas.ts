@@ -1,4 +1,4 @@
-import type { Generador } from './generador';
+import type { MundoGenerado } from './generador';
 
 /** Trozo de superficie de agua listo para dibujar. */
 export interface LaminaAgua {
@@ -13,12 +13,13 @@ const TRAMOS = 48;
 const A_LO_ANCHO = [-1, -0.94, -0.88, -0.82, -0.74, -0.5, 0, 0.5, 0.74, 0.82, 0.88, 0.94, 1];
 
 /** Cintas de los ríos: siguen el cauce y su desnivel. */
-export function laminasDeRios(gen: Generador): LaminaAgua[] {
+export function laminasDeRios(gen: MundoGenerado, hastaElMar = true): LaminaAgua[] {
   const salida: LaminaAgua[] = [];
+  const ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   for (const r of gen.rios) {
     // En la marisma el agua ya está a cota 0 y la cubre la lámina plana.
     let fin = r.x.length - 1;
-    while (fin > 0 && r.nivel[fin - 1] < 0.06) fin--;
+    if (hastaElMar) while (fin > 0 && r.nivel[fin - 1] < 0.06) fin--;
     for (let i0 = 0; i0 < fin; i0 += TRAMOS) {
       const i1 = Math.min(fin, i0 + TRAMOS);
       const n = i1 - i0 + 1;
@@ -39,9 +40,12 @@ export function laminasDeRios(gen: Generador): LaminaAgua[] {
           const z = r.z[i] + dx * d;
           const v = (k * W + j) * 3;
           posiciones[v] = x;
-          posiciones[v + 1] = r.nivel[i];
+          let y = r.nivel[i];
+          // En una curva cerrada de un rápido, la orilla de dentro ya es la del agua de más abajo.
+          if (!hastaElMar) { const n = gen.agua(x, z, ag).nivel; if (n > y - 12 && n < y) y = n; }
+          posiciones[v + 1] = y;
           posiciones[v + 2] = z;
-          datos[v] = r.nivel[i] - gen.altura(x, z);
+          datos[v] = y - gen.altura(x, z);
           const vel = 0.6 + Math.min(1.4, ((r.nivel[a] - r.nivel[b]) / l) * 25);
           datos[v + 1] = dx * vel;
           datos[v + 2] = dz * vel;
@@ -62,14 +66,14 @@ const LADO = 16;
 const T = PASO * LADO;
 
 /** Junta cuadrados de agua plana en pocas láminas: cada una es un dibujado. */
-class Cosido {
+export class Cosido {
   readonly laminas: LaminaAgua[] = [];
   private p: number[] = [];
   private d: number[] = [];
   private i: number[] = [];
-  constructor(private gen: Generador, private nivel: number) {}
-  /** Un cuadrado de `lado` metros con `n` casillas por lado. */
-  poner(x0: number, z0: number, lado: number, n: number): void {
+  constructor(private gen: MundoGenerado, private nivel: number) {}
+  /** Un cuadrado de `lado` metros con `n` casillas por lado. `moja`: dónde hay de esta agua; sin ella, en todo lo que quede por debajo. */
+  poner(x0: number, z0: number, lado: number, n: number, moja?: (x: number, z: number) => boolean): void {
     const W = n + 1, base = this.p.length / 3, q = lado / n;
     if (base + W * W > 60000) this.cerrar();
     const o = this.p.length / 3;
@@ -81,6 +85,10 @@ class Cosido {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const a = o + j * W + i;
       if (Math.max(this.d[a * 3], this.d[(a + 1) * 3], this.d[(a + W) * 3], this.d[(a + W + 1) * 3]) < -1.2) continue;
+      if (moja) {
+        const x = x0 + i * q, z = z0 + j * q;
+        if (!moja(x, z) || !moja(x + q, z) || !moja(x, z + q) || !moja(x + q, z + q)) continue;
+      }
       this.i.push(a, a + W, a + 1, a + 1, a + W, a + W + 1);
     }
   }
@@ -92,7 +100,7 @@ class Cosido {
 }
 
 /** El mar y los lagos: casillas finas en la orilla y grandes donde ya es hondo. `cubre`: cuadros de marisma que ya quedan bajo el mar. */
-export function laminasDeMar(gen: Generador, cubre: Set<string>): LaminaAgua[] {
+export function laminasDeMar(gen: MundoGenerado, cubre: Set<string>): LaminaAgua[] {
   const salida: LaminaAgua[] = [];
   const G = T * 4;
   const x1 = -gen.def.mar + 700;
@@ -126,7 +134,7 @@ export function laminasDeMar(gen: Generador, cubre: Set<string>): LaminaAgua[] {
 }
 
 /** Láminas planas a cota 0: la marisma y el tramo final del río. */
-export function laminasDeMarisma(gen: Generador, cubiertas: Set<string>): LaminaAgua[] {
+export function laminasDeMarisma(gen: MundoGenerado, cubiertas: Set<string>): LaminaAgua[] {
   const m = gen.def.marisma;
   const zonas = new Set<string>();
   const R = m.radio * 1.35;

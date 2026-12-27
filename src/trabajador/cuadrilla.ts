@@ -1,4 +1,5 @@
 import { Obrero } from './obrero';
+import type { Atlas } from '../sim/mundo/real/atlas';
 import type { Encargo, Entrega } from './protocolo';
 
 type SinId<T> = T extends { id: number } ? Omit<T, 'id'> : never;
@@ -16,8 +17,8 @@ export class Cuadrilla {
   private local: Obrero | null = null;
   private colaLocal: { e: Encargo; r: Resolver }[] = [];
 
-  constructor(epoca: string, semilla: number) {
-    const iniciar: Encargo = { tipo: 'iniciar', epoca, semilla };
+  constructor(epoca: string, semilla: number, atlas?: Atlas) {
+    const iniciar: Encargo = { tipo: 'iniciar', epoca, semilla, atlas };
     const cuantos = (navigator.hardwareConcurrency || 4) >= 6 ? 2 : 1;
     try {
       for (let i = 0; i < cuantos; i++) {

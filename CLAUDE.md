@@ -2,7 +2,7 @@
 
 Juego web 3D para móvil Android, de uso personal: sin cuentas, anuncios, tienda ni multijugador. Se lleva **una tribu desde fuera**, y se puede entrar en cualquiera de sus personas. Empieza hacia el 10.000 a. C. en un territorio inspirado en el Creciente Fértil, justo antes de la agricultura. El avance es lento y se gana con conocimiento. Más adelante habrá otras épocas: **los datos de cada época van separados del motor**.
 
-Qué queremos: `VISION.md` (manda el tercer documento del usuario). Orden y estado: `PLAN.md`. Rigor, fuentes y licencias: `REALISMO.md`. Las ocho etapas: `CRONOLOGIA.md`, que **manda en fechas y progresión**.
+Qué queremos: `VISION.md` (manda el cuarto documento del usuario). Orden y estado: `PLAN.md`. Rigor, fuentes y licencias: `REALISMO.md`. Las ocho etapas: `CRONOLOGIA.md`, que **manda en fechas y progresión**.
 
 ## Prioridades, por este orden
 
@@ -16,7 +16,7 @@ Si dos chocan, gana la de número más bajo.
 
 ## Cómo se trabaja
 
-- **Un bloque cada vez** (los de `PLAN.md`). No se adelanta nada de los siguientes; se para al acabar cada uno y se espera el visto bueno del usuario.
+- **Un paso cada vez** (los de `PLAN.md`): se espera a que el usuario diga «sigue». No se adelanta nada de los siguientes; se para al acabar cada uno y se espera el visto bueno del usuario.
 - Al acabar un bloque: compila, pasan los tests, va con táctil, **carga la partida anterior** y no baja de 30 fps. Se enseñan capturas de antes y después y una lista corta de qué probar.
 - No se rompe el guardado. Si un cambio obliga, se avisa antes y se guarda copia.
 - Nada histórico sin fuente. Si no se encuentra, `pendiente: true`; nunca se inventa.
@@ -49,6 +49,7 @@ npm run preview    sirve dist/ en la red local (puerto 4173)
 | `src/sim/tribu/sociedad.ts`, `src/sim/mundo/caminos.ts` | Lo común: comida, ánimo, metas, quién llega o se va, salidas en grupo, trato con las otras tribus, fiesta y mudanza. `caminos.ts` busca por dónde llegar andando | Tribus, metas, rumores y hallazgos en `pueblos.json`. No funciona en la vista de antes. Con tests |
 | `src/ui/tribu.ts`, `src/render/pueblos.ts` | Meta a la vista, panel Tribu, encuentros y noticias; campamentos de las otras tribus | El encuentro para el juego; todo lo demás no |
 | `src/camara/alta.ts`, `src/entrada/alta.ts`, `src/ui/alta.ts`, `src/render/gente.ts` | La vista desde fuera: cámara, gestos, rótulos y ficha, figuras | Un dedo mueve, dos giran o acercan; «Varios» rodea |
+| `src/sim/mundo/real/`, `herramientas/empaquetar-mapa.ts` | El mapa real: `atlas.ts` prepara los datos y los ríos; `generador-real.ts` da alturas, agua y paisajes; `laminas-reales.ts`, el agua que se ve | Misma forma que el mapa de siempre (`MundoGenerado`); se crea con `crearMundo` |
 | `src/render/` | Three.js: terreno, agua, vegetación, cielo, figura | Solo lee de la simulación |
 | `src/trabajador/` | Web workers que generan terreno y plantas | Si no hay workers, sigue en el hilo principal |
 | `src/entrada/`, `src/camara/`, `src/ui/` | Dedos, cámara, interfaz | |
@@ -70,8 +71,11 @@ Decisiones que no hay que deshacer sin motivo:
 - El personaje de siempre es hombre y barrigón (lo pidió el usuario) y ahora es uno más de la tribu. **El aspecto de todos cambia en el bloque 4**: no se retoca antes de que elija estilo.
 - `Juego.dentro` es la persona que se lleva, o nadie si se mira desde fuera. Llevar a alguien usa todo lo de la vista de antes.
 - Las plantas y obstáculos se cargan alrededor de cada persona, detrás de lo que se ve: si no, atravesarían árboles lejos de la cámara.
-- La versión 6 del guardado añadió la tribu y la 7, la sociedad y el mapa de 12 km. La partida anterior queda intacta en `creciente.partida.antes`; si ya había una de otra versión, pasa a `creciente.partida.antes.<versión>`.
-- El mundo mide 12.288 m. Los 4 km del centro no pueden cambiar: `tests/huella.json` guarda cómo eran.
+- La versión 6 del guardado añadió la tribu, la 7 la sociedad y el mapa de 12 km, y la 8 qué mapa usa cada partida. La que se deja al empezar otro mundo queda en `creciente.partida.apartada`. La partida anterior queda intacta en `creciente.partida.antes`; si ya había una de otra versión, pasa a `creciente.partida.antes.<versión>`.
+- Hay dos mapas. `tierra: 'antigua'` es el inventado, de 12.288 m, y **no puede cambiar**: `tests/huella.json` guarda cómo era. `tierra: 'real'` es el Creciente Fértil, de 12.000 m, y lo usan las partidas nuevas. `epocaDe(id, tierra)` da la época con sus lugares ya puestos.
+- En el mapa real la geografía es fija y la semilla solo pone detalle. Donde no hay agua, el nivel es `SECO`: el Mar Muerto y Jericó están bajo el nivel del mar.
+- Los lugares con `desde` no existen para quien juega hasta ese año (`enUso`). Son oportunidades, nunca edificios que aparecen.
+- Los tests de la tribu y la sociedad se pasan en los dos mapas (`*-real.test.ts`).
 - La vista de antes (tercera persona, con su guía) sigue accesible hasta que el usuario dé el visto bueno a la nueva.
 - Norte = −Z, este = +X. Unidades en metros y segundos.
 

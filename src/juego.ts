@@ -1,7 +1,7 @@
 import { BasicShadowMap, CircleGeometry, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { CamaraAlta } from './camara/alta';
 import { Camara } from './camara/camara';
-import { EPOCAS } from './epocas';
+import { epocaDe, type Tierra } from './epocas';
 import type { Entrada } from './entrada/entrada';
 import type { Partida } from './guardado/partida';
 import { VERSION } from './guardado/partida';
@@ -19,7 +19,10 @@ import { Exploracion, mapaVacio } from './sim/mapa';
 import { Recursos } from './sim/mundo/recursos';
 import { Catalogo, claveDe, Mochila } from './sim/objetos/mochila';
 import { duraDe, laborDe, Taller, saberVacio, type Eleccion, type Resultado } from './sim/objetos/taller';
-import { Generador } from './sim/mundo/generador';
+import { crearMundo } from './sim/mundo/crear';
+import type { MundoGenerado } from './sim/mundo/generador';
+import type { Atlas } from './sim/mundo/real/atlas';
+import { enUso } from './sim/datos/hitos';
 import { SueloVisible } from './sim/mundo/malla';
 import { MundoSolido } from './sim/mundo/obstaculos';
 import { CAPAS, listaElementos, Sembrador } from './sim/mundo/plantas';
@@ -60,7 +63,8 @@ export interface Obra { t: TecnicaDef; veces: number; hechas: number; rumbo: num
 /** Une simulación y render. Vive mientras dura una partida. */
 export class Juego {
   readonly epoca: Epoca;
-  readonly gen: Generador;
+  readonly gen: MundoGenerado;
+  readonly tierra: Tierra;
   readonly solido: MundoSolido;
   readonly personaje: Personaje;
   readonly reloj: Reloj;
@@ -140,10 +144,13 @@ export class Juego {
   private ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   private limite: number;
 
-  constructor(private gl: WebGLRenderer, private op: Opciones, epocaId: string, semilla: number, partida?: Partida) {
-    this.epoca = EPOCAS[epocaId];
-    if (!this.epoca) throw new Error(`Época desconocida: ${epocaId}`);
-    this.gen = new Generador(this.epoca, semilla);
+  /** Con `atlas` se juega en el mapa real; sin él, en el de las primeras partidas. */
+  constructor(private gl: WebGLRenderer, private op: Opciones, epocaId: string, semilla: number, partida?: Partida, atlas?: Atlas) {
+    this.tierra = atlas ? 'real' : 'antigua';
+    const epoca = epocaDe(epocaId, this.tierra);
+    if (!epoca) throw new Error(`Época desconocida: ${epocaId}`);
+    this.epoca = epoca;
+    this.gen = crearMundo(this.epoca, semilla, atlas);
     this.suelo = new SueloVisible(this.gen);
     const elementos = listaElementos(this.epoca);
     this.solido = new MundoSolido(this.gen, this.suelo, elementos);
@@ -239,7 +246,7 @@ export class Juego {
     this.cambiarVista(op.vista);
     this.fuera = this.dentro ? 0 : 1;
 
-    this.cuadrilla = new Cuadrilla(epocaId, semilla);
+    this.cuadrilla = new Cuadrilla(epocaId, semilla, atlas);
     const c = CALIDADES[op.calidad];
     this.terreno = new Terreno(this.cuadrilla, c.detalle);
     this.vegetacion = new Vegetacion(this.cuadrilla, elementos, this.solido, this.recursos, c);
@@ -536,6 +543,7 @@ export class Juego {
   /** Nombre del lugar que se acaba de descubrir, si es nuevo. */
   private llegaA(x: number, z: number, margen = 45): string | undefined {
     return this.epoca.mundo.hitos.find((h) => {
+      if (!enUso(h, this.epoca, this.reloj)) return false;
       const c = this.gen.colocados.find((q) => q.hito === h.id) ?? h;
       return Math.hypot(c.x - x, c.z - z) < Math.max(margen, 'radio' in h ? h.radio : 45) && this.taller.visto(`hito:${h.id}`);
     })?.nombre;
@@ -807,7 +815,7 @@ export class Juego {
   partida(): Partida {
     const k = this.camara, yo = this.tribu.tu;
     return {
-      juego: 'creciente', version: VERSION, epoca: this.epoca.info.id, semilla: this.gen.semilla, dias: this.reloj.dias,
+      juego: 'creciente', version: VERSION, epoca: this.epoca.info.id, tierra: this.tierra, semilla: this.gen.semilla, dias: this.reloj.dias,
       personaje: { ...yo.e }, camara: { yaw: k.yaw, pitch: k.pitch, zoom: k.zoom },
       inventario: yo.inv, saber: this.taller.saber, mapa: this.mapa.guardar(), cambios: this.recursos.cambios, sueltos: this.faena.sueltos,
       cuerpo: yo.cuerpo, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g, tribu: this.tribu.guardar(), sociedad: this.sociedad.g,

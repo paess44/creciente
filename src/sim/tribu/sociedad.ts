@@ -1,7 +1,8 @@
 import type { AnimalDef, BiomaId, Costumbre, Epoca, MetaDef, Objeto, PersonaDef, PuebloDef, TareaMeta } from '../datos/tipos';
+import { enUso } from '../datos/hitos';
 import type { Exploracion } from '../mapa';
 import { Caminos, largo } from '../mundo/caminos';
-import { AFUERAS, type Generador } from '../mundo/generador';
+import { AFUERAS, type MundoGenerado } from '../mundo/generador';
 import { crearAzar, hashTexto } from '../nucleo/azar';
 import { limitar, normalizarAngulo } from '../nucleo/mates';
 import type { Catalogo } from '../objetos/mochila';
@@ -60,7 +61,7 @@ export interface SucesoSociedad {
 }
 export interface MundoSociedad {
   epoca: Epoca;
-  gen: Generador;
+  gen: MundoGenerado;
   reloj: Reloj;
   tribu: Tribu;
   mapa: Exploracion;
@@ -445,7 +446,7 @@ export class Sociedad {
   /** Lo que se cuenta de los sitios que nadie ha visto todavía, primero lo más cercano. */
   rumores(): { id: string; texto: string; x: number; z: number; lejos: number; pueblo?: string }[] {
     const c = this.w.tribu.campamento, v = this.w.epoca.vecinos;
-    const r: { id: string; texto: string; x: number; z: number; pueblo?: string }[] = this.w.epoca.mundo.hitos.filter((h) => !this.w.vistos().includes(h.id)).map((h) => ({ id: h.id, texto: v.rumores[h.id], x: h.x, z: h.z }));
+    const r: { id: string; texto: string; x: number; z: number; pueblo?: string }[] = this.w.epoca.mundo.hitos.filter((h) => !this.w.vistos().includes(h.id) && enUso(h, this.w.epoca, this.w.reloj)).map((h) => ({ id: h.id, texto: v.rumores[h.id], x: h.x, z: h.z }));
     for (const p of v.pueblos) if (!this.conoce(p.id)) r.push({ id: p.id, texto: p.rumor, ...this.sitio(p.id), pueblo: p.id });
     return r.map((q) => ({ ...q, lejos: Math.hypot(q.x - c.x, q.z - c.z) })).sort((a, b) => a.lejos - b.lejos);
   }
@@ -455,11 +456,11 @@ export class Sociedad {
   }
   /** Animales que se podrían cazar en grupo cerca de casa, y con qué suerte. */
   presas(personas: number): Presa[] {
-    const { epoca, gen, tribu } = this.w, c = tribu.campamento, r: Presa[] = [];
+    const { epoca, gen, tribu } = this.w, c = tribu.campamento, r: Presa[] = [], ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
     const sitios: { x: number; z: number; d: number; b: BiomaId }[] = [];
     for (let d = 260; d <= 1500; d += 310) for (let k = 0; k < 10; k++) {
       const g = k * 0.628 + d, x = c.x + Math.sin(g) * d, z = c.z + Math.cos(g) * d;
-      if (Math.max(Math.abs(x), Math.abs(z)) < this.w.limite - 100 && gen.altura(x, z) > 0.5) sitios.push({ x, z, d, b: gen.biomaDominante(x, z) });
+      if (Math.max(Math.abs(x), Math.abs(z)) < this.w.limite - 100 && gen.agua(x, z, ag).nivel < gen.altura(x, z) - 0.4) sitios.push({ x, z, d, b: gen.biomaDominante(x, z) });
     }
     for (const def of epoca.animales) {
       if (def.caracter === 'caza' || def.forma.alto < 0.5) continue;

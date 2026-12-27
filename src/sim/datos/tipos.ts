@@ -73,7 +73,7 @@ export interface ElementoMundo extends Ficha {
   /** Profundidad de agua admitida [mín, máx]; negativa = en seco. */
   agua: [number, number];
   /** Solo aparece a menos de `radio` metros de este hito. */
-  cercaDe?: { hito: string; radio: number };
+  cercaDe?: Cerca | Cerca[];
   /** Lo que se le puede sacar, por orden de preferencia. */
   aprovechar?: Aprovechamiento[];
 }
@@ -115,10 +115,18 @@ export interface RioDef {
   desemboca?: [number, number];
 }
 
-export type HitoDef =
+/** Solo cerca de un hito. */
+export interface Cerca { hito: string; radio: number }
+/** Lo que puede llevar cualquier hito. */
+interface HitoComun {
+  /** Año en que la gente empieza a usarlo; antes solo es terreno y nadie lo nombra. */
+  desde?: number;
+  respaldo?: Respaldo;
+}
+export type HitoDef = HitoComun & (
   | { id: string; nombre: string; tipo: 'volcan' | 'mesa' | 'picos'; x: number; z: number; radio: number; alto: number }
   | { id: string; nombre: string; tipo: 'agujas' | 'arbol' | 'cueva'; x: number; z: number; elemento: string }
-  | { id: string; nombre: string; tipo: 'paraje'; x: number; z: number; radio: number };
+  | { id: string; nombre: string; tipo: 'paraje'; x: number; z: number; radio: number });
 
 /** Un paisaje de las afueras: empieza a notarse en `tramo[0]` metros en esa dirección y manda del todo en `tramo[1]`. */
 export interface RegionDef {

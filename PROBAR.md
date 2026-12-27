@@ -58,7 +58,14 @@ Cada vez que subas cambios se publica solo. Con cuenta gratuita el repositorio t
 3. Ábrelo desde el icono: sale en horizontal y a pantalla completa.
 4. Ponlo en modo avión y vuelve a abrirlo: tiene que funcionar igual.
 
-## Qué probar en la vista nueva
+## Qué probar en el mapa real
+
+1. Menú → Mundo nuevo → Crear mundo. Tu partida queda aparte: vuelves en Menú → Otras partidas.
+2. Aléjate y sigue el Éufrates. Busca un vado: el agua se ve más clara.
+3. Manda una expedición al oeste, hasta el mar, y otra al sur, al desierto.
+4. Abre el mapa al volver: lo que han visto tiene la forma real.
+
+## Qué probar en la vista desde fuera
 
 1. Mueve el territorio con un dedo, acerca con dos y gira con dos.
 2. Toca a alguien y luego un árbol, una piedra, el fuego o el suelo.
@@ -74,4 +81,4 @@ Se guarda sola cada pocos segundos y al salir. Está en el navegador del móvil:
 
 ## Si va a tirones
 
-Menú → Panel de depuración, y apunta los **fps** en el bosque y en el valle, el modelo del móvil y la calidad puesta. Luego prueba con Imagen → Baja.
+Menú → **Medir cómo va en este móvil**. Juega veinte segundos, moviendo la vista, y sale la media, los peores momentos y la memoria. «Copiar» lo deja listo para pegarlo. Hazlo en el campamento y en un bosque, y si baja de 30, repítelo con Imagen → Baja.

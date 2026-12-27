@@ -1,4 +1,5 @@
 import type { EstadoPersonaje, Modo } from '../sim/personaje/personaje';
+import type { Tierra } from '../epocas';
 import type { Inventario } from '../sim/datos/tipos';
 import { inventarioVacio } from '../sim/datos/inventario';
 import { mapaVacio, type MapaGuardado } from '../sim/mapa';
@@ -13,12 +14,14 @@ import type { ObraTribu, TribuGuardada } from '../sim/tribu/persona';
 import { sociedadNueva, type Salida, type SociedadGuardada } from '../sim/tribu/sociedad';
 import type { PersonaDef } from '../sim/datos/tipos';
 
-export const VERSION = 7;
+export const VERSION = 8;
 
 export interface Partida {
   juego: 'creciente';
   version: number;
   epoca: string;
+  /** En qué mapa se juega. Las partidas de antes del mapa real siguen en el suyo. */
+  tierra: Tierra;
   semilla: number;
   dias: number;
   personaje: EstadoPersonaje;
@@ -158,12 +161,14 @@ export function deTexto(texto: string): Partida {
   // La versión 3 no tenía guía: a quien ya jugaba no se le vuelve a enseñar lo básico.
   // La versión 4 no tenía sitios de guardar, y la comida no se pasaba: sigue fresca.
   // La versión 5 no tenía más gente: el campamento se funda al abrirla, junto a su refugio.
+  // La versión 7 no decía en qué mapa se jugaba porque solo había uno: ahí se quedan.
   // La versión 6 no tenía metas, otras tribus ni salidas: se empieza por la primera meta, con lo que ya hay hecho.
   const c = d.camara ?? {};
   return {
     juego: 'creciente',
     version: VERSION,
     epoca: String(d.epoca),
+    tierra: d.version >= 8 && d.tierra === 'real' ? 'real' : 'antigua',
     semilla: num(d.semilla, 'semilla') >>> 0,
     dias: num(d.dias, 'tiempo'),
     personaje: estado(d.personaje ?? {}),

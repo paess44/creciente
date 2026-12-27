@@ -1,12 +1,52 @@
-# Plan por bloques
+# Plan
 
-Manda el tercer documento del usuario. Se hace un bloque, se prueba en el móvil y solo con su visto bueno se empieza el siguiente (el 0 enlaza con el 1).
+Manda el cuarto documento del usuario: **un mundo cerrado que avanza solo**. Se hace un paso, se prueba en el móvil y solo cuando dice «sigue» empieza el siguiente. Los bloques de antes quedan debajo; lo que falta de ellos entra en estos pasos.
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 | **El mapa real,** guardado versión 8 y pruebas | Hecho, pendiente de tu prueba en el móvil |
+| 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Espera a «sigue» |
+| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste. Guardado versión 9, con aviso y copia | |
+| 4 | Tres ritmos, línea del tiempo, capas del mapa y el bloque 3 (menús, tareas, construir, marcas) | |
+| 5 | Nuevo aspecto (bloque 4): tres estilos y se elige | |
+
+## Paso 1. El mapa real
+
+- **Datos** en `src/epocas/creciente-fertil/mapa/`, tal como llegaron. Al compilar se comprimen de 4 MB a unos 0,8, y también funcionan sin conexión.
+- **Terreno:** la forma sale del mapa; la semilla pone relieve fino, dunas, árboles, rocas y animales, sin tocar ríos ni lugares. Dieciocho ríos con vados cada 330-500 m, lagos a su nivel, oasis y marismas con charcas.
+- **Lugares:** los dieciséis de antes más los del mapa, unidos cuando son el mismo. Uno que aún no se usaba no se nombra ni se descubre: solo hay terreno.
+- **Tribus:** las seis, en sus posiciones. La gente de la Sombra pasa al Zagros, como dice el mapa.
+- **El mar que subirá:** los datos ya están (`seraMar`). El Golfo empieza seco. Que suba llega con los ritmos largos.
+- **Guardado 8:** cada partida recuerda su mapa. Las de antes siguen en el suyo, con copia. Al empezar otro mundo, la partida de ahora se guarda aparte y se puede volver a ella.
+- **Medidor** en Menú → Medir cómo va en este móvil.
+
+**Medido** en un navegador a tamaño de móvil con el procesador frenado cuatro veces, alternando los dos mapas (trabajo del juego por imagen, mediana y p95; 30 fps son 33 ms):
+
+| | Mapa de siempre | Mapa real |
+|---|---|---|
+| Campamento | 10,3 / 14,9 ms | 10,8 / 15,6 ms |
+| Campamento ×4 | 9,8 / 12,5 | 10,7 / 14,6 |
+| A media distancia, moviendo | 8,9 / 13,5 | 9,8 / 14,0 |
+| De lejos, moviendo | 8,0 / 14,0 | 7,9 / 13,2 |
+| Memoria de JavaScript | 41 MB | 53 MB |
+
+| Mapa real, moviendo la vista | Mediana / p95 |
+|---|---|
+| Éufrates | 7,5 / 12,1 ms |
+| Tauro | 7,0 / 10,5 |
+| Costa | 10,5 / 14,7 |
+| Desierto | 4,9 / 7,9 |
+| Marisma | 6,6 / 11,4 |
+
+De una vez a otra bailan un 20-30 %. No incluye lo que tarda la gráfica: **falta medirlo en un móvil de verdad.**
+
+## Bloques de antes
 
 | Bloque | Qué | Estado |
 |---|---|---|
 | 0 | Revisión, sin cambiar nada | Hecho |
 | 1 | Prueba rápida de la vista desde fuera, con doce personas | Hecho y probado: le faltaba un para qué |
-| 2 | **Un para qué:** metas de tribu, crecer, mundo de 12 km con climas, cinco tribus más y salidas en grupo | Hecho, pendiente de tu prueba en el móvil |
+| 2 | **Un para qué:** metas de tribu, crecer, mundo de 12 km con climas, cinco tribus más y salidas en grupo | Hecho |
 | 3 | Menús, tareas, construir donde se quiera, marcas y senderos | |
 | 4 | Tres estilos visuales en la misma escena; el usuario elige | |
 | 5 | Gente que vive por su cuenta | |

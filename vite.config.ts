@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+import { mapaReal } from './herramientas/empaquetar-mapa';
 
 export default defineConfig({
   // Rutas relativas: el mismo paquete funciona en la raíz o en una subcarpeta (GitHub Pages).
@@ -8,6 +9,7 @@ export default defineConfig({
   worker: { format: 'es' },
   test: { include: ['tests/**/*.test.ts'] },
   plugins: [
+    mapaReal(new URL('./src/epocas/creciente-fertil/mapa', import.meta.url).pathname),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,

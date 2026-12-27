@@ -1,5 +1,5 @@
 import { BIOMAS, type ElementoMundo, type Epoca } from '../datos/tipos';
-import type { Generador } from './generador';
+import type { MundoGenerado } from './generador';
 import type { SueloVisible } from './malla';
 import { crearAzar, hashEnteros } from '../nucleo/azar';
 import { Ruido } from '../nucleo/ruido';
@@ -33,20 +33,22 @@ export class Sembrador {
   readonly elementos: ElementoMundo[];
   private porCapa: Record<Capa, number[]>;
   private densidades: Float32Array[];
-  private volcanes = new Map<number, { x: number; z: number; r2: number }>();
+  private zonas = new Map<number, { x: number; z: number; r2: number }[]>();
   private w = new Float32Array(NB);
   private ag = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   private corros: Ruido;
 
-  constructor(private gen: Generador, private suelo: SueloVisible, epoca: Epoca) {
+  constructor(private gen: MundoGenerado, private suelo: SueloVisible, epoca: Epoca) {
     this.elementos = listaElementos(epoca);
     this.porCapa = { alta: [], baja: [] };
     this.elementos.forEach((e, i) => this.porCapa[e.capa].push(i));
     this.densidades = this.elementos.map((e) => Float32Array.from(BIOMAS, (b) => e.densidad[b] ?? 0));
     this.elementos.forEach((e, i) => {
       if (!e.cercaDe) return;
-      const h = epoca.mundo.hitos.find((x) => x.id === e.cercaDe!.hito)!;
-      this.volcanes.set(i, { x: h.x, z: h.z, r2: e.cercaDe.radio ** 2 });
+      this.zonas.set(i, [e.cercaDe].flat().map((c) => {
+        const h = epoca.mundo.hitos.find((x) => x.id === c.hito)!;
+        return { x: h.x, z: h.z, r2: c.radio ** 2 };
+      }));
     });
     this.corros = new Ruido(gen.semilla ^ 0xf10a);
   }
@@ -85,9 +87,9 @@ export class Sembrador {
       let total = 0;
       for (let k = 0; k < lista.length; k++) {
         const e = lista[k];
-        const cerca = this.volcanes.get(e);
+        const cerca = this.zonas.get(e);
         let d = 0;
-        if (!cerca || (x - cerca.x) ** 2 + (z - cerca.z) ** 2 < cerca.r2) {
+        if (!cerca || cerca.some((q) => (x - q.x) ** 2 + (z - q.z) ** 2 < q.r2)) {
           const ds = this.densidades[e];
           for (let b = 0; b < NB; b++) d += ds[b] * biomas[o + b];
           // Cada especie crece a corros, no repartida como una alfombra.

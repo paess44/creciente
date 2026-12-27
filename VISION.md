@@ -1,6 +1,6 @@
 # Visión
 
-Manda el tercer documento del usuario («Mejoras del juego tras la primera prueba»). Si algo de aquí choca con lo anterior, gana lo de aquí. Fechas y progresión: `CRONOLOGIA.md`. Orden de trabajo: `PLAN.md`.
+Manda el cuarto documento del usuario («Creciente: estado actual y lo que quiero ahora»), y después el tercero («Mejoras del juego tras la primera prueba»). Si algo de aquí choca con lo anterior, gana lo de aquí. Fechas y progresión: `CRONOLOGIA.md`. Orden de trabajo: `PLAN.md`.
 
 ## Qué es
 
@@ -17,6 +17,21 @@ Llevas **una tribu desde fuera**, en un mundo 3D, desde hacia el 10.000 a. C. en
 | Un botón para cambiar de edad | La vida cambia poco a poco, cuando se extienden nuevas costumbres |
 | Comprar tecnologías | Observar, probar, practicar y enseñar |
 | Recursos genéricos | Materiales con propiedades, calidad y estado |
+
+## Hacia dónde va: un mundo cerrado y conectado
+
+Avanza solo desde el 10.000 a. C. hasta hoy. Unas pocas tribus viven, aprenden, se mezclan y transforman su entorno, y todo tiene consecuencias. Se guía a una; la historia ocurre también sin ella.
+
+- **Geografía real.** El Creciente Fértil a escala 1:117. Lo grande es fijo; la semilla decide el detalle. Un lugar conocido es una **oportunidad**, no un edificio que sale solo.
+- **Población cerrada.** Solo cambia por nacimientos, muertes y gente que pasa de un grupo a otro. Nadie sale de la nada; animales y plantas, tampoco.
+- **Las mismas reglas para todas las tribus,** sin ventajas ocultas ni guion. Pueden adelantarse, y una técnica se puede perder.
+- **Todo en relación:** entorno → alimento y materiales → población y oficios → conocimiento y cultura → presión sobre el entorno → escasez, cambio, trato o marcha. Cada avance resuelve algo y crea otro problema, y se puede ver qué lo causó.
+- **Desgaste gradual,** con señales antes de la escasez, que se puede frenar y a veces no tiene vuelta.
+- **Las identidades nacen de la historia de cada grupo** y se mezclan. La etnia o el aspecto nunca dan habilidad, carácter ni ventajas.
+- **Tres ritmos:** vivir, estaciones y generaciones. El resultado se parece en cualquiera de ellos.
+- Desigualdad, esclavitud, epidemias y guerras se tratarán con seriedad cuando toque, como hechos con causas. Sin sistema de batallas.
+
+Hoy está hecho lo primero, el mapa. El resto va por pasos (`PLAN.md`).
 
 ## Tres formas de intervenir
 
@@ -47,7 +62,7 @@ Las otras tribus son vecinas, no rivales: a cada una le sobra algo y le falta al
 
 ## Mundo y materia (de la visión anterior, sigue en pie)
 
-**Mundo.** Unos 12 × 12 km desde una semilla, con climas de verdad distintos: en el centro, valle con río, robles y pistachos, estepa, marisma, colinas y montaña; alrededor, desierto, costa con mar, bosque de cedros y meseta fría. Es un Próximo Oriente comprimido, no un mapa real. Animales, plantas y recursos dependen del lugar. Día y noche, clima y estaciones. El mapa se dibuja según se explora.
+**Mundo.** 12 × 12 km con la forma real del Creciente Fértil: el Mediterráneo al oeste, el Tauro al norte, el Zagros al este, el desierto al sur, y el Éufrates y el Tigris bajando a la marisma. Diez paisajes con su clima. Las partidas anteriores siguen en su mapa inventado. Animales, plantas y recursos dependen del lugar. Día y noche, clima y estaciones. El mapa se dibuja según se explora.
 
 **Materiales y experimentación.** Cada material tiene propiedades (dureza, fragilidad, humedad, plasticidad, ignición, fusión, toxicidad, valor nutritivo…). Acciones: golpear, tallar, moler, calentar, mojar, secar, mezclar, atar, fermentar, enterrar. El resultado sale de reglas, **no de una lista de recetas**. El fuego tiene temperatura real. Los fallos también enseñan.
 

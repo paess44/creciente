@@ -1,0 +1,562 @@
+{
+ "_": "Lo que cambia respecto a mundo.json cuando se juega en el mapa real. Las posiciones con \"lugar\" salen de mapa/mapa.json.",
+ "cotaNieve": 352,
+ "inicioRumbo": -1.9,
+ "hitos": [
+  {
+   "id": "volcan",
+   "lugar": "nemrut_dag",
+   "rumor": "Al nordeste, junto al lago alto, una montaña partida por arriba con piedra negra que corta.",
+   "respaldo": {
+    "fuentes": [
+     "obsidiana-chia-sabz",
+     "carter-kortik"
+    ],
+    "epoca": "Paleolítico en adelante",
+    "region": "Lago Van",
+    "certeza": "demostrado",
+    "nota": "Su obsidiana llegó hasta el oeste de Irán."
+   },
+   "tipo": "volcan",
+   "x": 700,
+   "z": -3735,
+   "radio": 170,
+   "alto": 80
+  },
+  {
+   "id": "mesa",
+   "nombre": "La Mesa",
+   "tipo": "mesa",
+   "x": -2160,
+   "z": -2020,
+   "rumor": "Al norte, cerca, un cerro con la cima plana desde el que se ve todo el río.",
+   "radio": 130,
+   "alto": 42
+  },
+  {
+   "id": "cuernos",
+   "nombre": "Los Cuernos",
+   "tipo": "picos",
+   "x": -3350,
+   "z": -4050,
+   "rumor": "Muy al norte, detrás de la sierra, dos picos que parecen cuernos.",
+   "radio": 330,
+   "alto": 120
+  },
+  {
+   "id": "agujas",
+   "nombre": "Las Agujas",
+   "tipo": "agujas",
+   "x": -1750,
+   "z": 650,
+   "rumor": "Al sur, en la tierra seca, piedras en pie como personas.",
+   "elemento": "aguja-caliza"
+  },
+  {
+   "id": "arbol",
+   "nombre": "El Pistacho Viejo",
+   "tipo": "arbol",
+   "x": -1919,
+   "z": -1457,
+   "rumor": "Hacia donde sale el sol, el árbol más viejo que nadie recuerda.",
+   "elemento": "pistacho-viejo"
+  },
+  {
+   "id": "cueva-rio",
+   "nombre": "Abrigo de la Garganta",
+   "tipo": "cueva",
+   "x": -2420,
+   "z": -2120,
+   "rumor": "Río arriba, donde el agua se encajona, hay una cueva seca.",
+   "elemento": "abrigo-caliza"
+  },
+  {
+   "id": "cueva-norte",
+   "nombre": "Abrigo del Norte",
+   "tipo": "cueva",
+   "x": -2660,
+   "z": -2840,
+   "rumor": "Muy al norte, río arriba, una roca con techo.",
+   "elemento": "abrigo-caliza"
+  },
+  {
+   "id": "cueva-este",
+   "lugar": "shanidar",
+   "rumor": "Muy al este, en la sierra, una cueva donde cabe un pueblo entero.",
+   "respaldo": {
+    "fuentes": [
+     "kabukcu-2022",
+     "palegawra-2020"
+    ],
+    "epoca": "Paleolítico medio en adelante",
+    "region": "Zagros, norte de Irak",
+    "certeza": "demostrado"
+   },
+   "tipo": "cueva",
+   "elemento": "abrigo-caliza"
+  },
+  {
+   "id": "mar",
+   "nombre": "La Orilla del Agua Grande",
+   "tipo": "paraje",
+   "x": -4235,
+   "z": -1080,
+   "rumor": "Al oeste el suelo se acaba y empieza un agua que no se puede beber.",
+   "radio": 190
+  },
+  {
+   "id": "dunas",
+   "nombre": "Las Dunas",
+   "tipo": "paraje",
+   "x": 820,
+   "z": 4330,
+   "rumor": "Muy al sur, el viento amontona la tierra como si fuera nieve.",
+   "radio": 380
+  },
+  {
+   "id": "oasis",
+   "lugar": "azraq",
+   "rumor": "Al sur, en mitad de la tierra seca, hay un sitio verde con agua todo el año.",
+   "respaldo": {
+    "fuentes": [
+     "martin-2016",
+     "edwards-2024"
+    ],
+    "epoca": "Epipaleolítico",
+    "region": "Este de Jordania",
+    "certeza": "demostrado"
+   },
+   "radio": 150
+  },
+  {
+   "id": "salar",
+   "nombre": "El Salar Blanco",
+   "tipo": "paraje",
+   "x": -5905,
+   "z": -3700,
+   "rumor": "Lejos, al noroeste, un lago de agua amarga con la orilla blanca.",
+   "radio": 230
+  },
+  {
+   "id": "manantial-negro",
+   "lugar": "hit",
+   "rumor": "Río abajo, muy lejos, mana un barro negro que lo pega todo.",
+   "respaldo": {
+    "fuentes": [
+     "connan-carter-2007"
+    ],
+    "epoca": "Uso posterior bien documentado",
+    "region": "Éufrates medio",
+    "certeza": "probable",
+    "nota": "El betún ya se usaba en el Paleolítico en Siria; del de Hit, las pruebas que he visto son posteriores."
+   },
+   "radio": 130
+  },
+  {
+   "id": "cedros",
+   "lugar": "cedros",
+   "rumor": "Al sudoeste, en la montaña que mira al agua grande, hay árboles que tapan el sol.",
+   "respaldo": {
+    "fuentes": [
+     "hajar-2010",
+     "cheddadi-khater-2016"
+    ],
+    "epoca": "Tardiglaciar",
+    "region": "Montes del Líbano",
+    "certeza": "demostrado"
+   },
+   "radio": 260
+  },
+  {
+   "id": "paso",
+   "nombre": "El Paso Nevado",
+   "tipo": "paraje",
+   "x": 650,
+   "z": -3420,
+   "rumor": "Al nordeste, la única puerta para llegar al lago alto.",
+   "radio": 150
+  },
+  {
+   "id": "lago",
+   "nombre": "El Lago Alto",
+   "tipo": "paraje",
+   "x": 1080,
+   "z": -3580,
+   "rumor": "Detrás de las montañas del nordeste, un lago más cerca del cielo. Su agua no quita la sed.",
+   "radio": 320
+  },
+  {
+   "id": "gobekli_tepe",
+   "lugar": "gobekli_tepe",
+   "rumor": "Al nordeste, una loma pelada desde la que se ve la llanura entera.",
+   "respaldo": {
+    "fuentes": [
+     "dietrich-schmidt-2010"
+    ],
+    "epoca": "Neolítico precerámico A",
+    "region": "Sudeste de Anatolia",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "karahan_tepe",
+   "lugar": "karahan_tepe",
+   "rumor": "Al nordeste, una cresta de piedra blanda, buena para tallar.",
+   "respaldo": {
+    "fuentes": [],
+    "epoca": "Neolítico precerámico",
+    "region": "Sudeste de Anatolia",
+    "certeza": "probable",
+    "nota": "No he encontrado sus fechas de carbono 14.",
+    "pendiente": true
+   }
+  },
+  {
+   "id": "abu_hureyra",
+   "lugar": "abu_hureyra",
+   "rumor": "Río abajo, a poca distancia, una vega por donde pasan las gacelas cada año.",
+   "respaldo": {
+    "fuentes": [
+     "aurenche-1994",
+     "colledge-conolly-2010"
+    ],
+    "epoca": "Epipaleolítico final",
+    "region": "Éufrates medio",
+    "certeza": "demostrado",
+    "nota": "Casi todas sus fechas caen entre el 11.000 y el 10.000 a. C."
+   }
+  },
+  {
+   "id": "mureybet",
+   "lugar": "mureybet",
+   "rumor": "Al sudoeste, muy cerca, una terraza alta sobre el río.",
+   "respaldo": {
+    "fuentes": [
+     "aurenche-1994",
+     "van-zeist-mureybit"
+    ],
+    "epoca": "Epipaleolítico final",
+    "region": "Éufrates medio",
+    "certeza": "demostrado",
+    "nota": "Entre el 10.600 y el 9.600 a. C."
+   }
+  },
+  {
+   "id": "jerf_el_ahmar",
+   "lugar": "jerf_el_ahmar",
+   "rumor": "Aquí al lado, un llano junto al río donde el grano se guardaría seco.",
+   "respaldo": {
+    "fuentes": [],
+    "epoca": "Neolítico precerámico A",
+    "region": "Éufrates medio",
+    "certeza": "probable",
+    "nota": "Fechas por contrastar.",
+    "pendiente": true
+   }
+  },
+  {
+   "id": "kortik_tepe",
+   "lugar": "kortik_tepe",
+   "rumor": "Al este, detrás de las lomas, dos ríos se juntan en uno.",
+   "respaldo": {
+    "fuentes": [
+     "benz-2012",
+     "emra-2022"
+    ],
+    "epoca": "Dryas Reciente",
+    "region": "Alto Tigris",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "cayonu",
+   "lugar": "cayonu",
+   "rumor": "Al nordeste, tierra roja al pie de las montañas.",
+   "respaldo": {
+    "fuentes": [
+     "birch-2013"
+    ],
+    "epoca": "Neolítico precerámico",
+    "region": "Alto Tigris",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "jerico",
+   "lugar": "jerico",
+   "rumor": "Muy al sur, en un valle hondo y caliente, un manantial que no se seca.",
+   "respaldo": {
+    "fuentes": [
+     "bar-yosef-mayer-2008"
+    ],
+    "epoca": "Neolítico precerámico A",
+    "region": "Valle del Jordán",
+    "certeza": "probable",
+    "nota": "La fecha de su primera aldea varía según la fuente.",
+    "pendiente": true
+   }
+  },
+  {
+   "id": "ain_mallaha",
+   "lugar": "ain_mallaha",
+   "rumor": "Al sudoeste, detrás de los cedros, un lago lleno de juncos.",
+   "respaldo": {
+    "fuentes": [
+     "belfer-cohen-1991",
+     "davis-valla-1978"
+    ],
+    "epoca": "Natufiense",
+    "region": "Cuenca de Hula",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "shubayqa",
+   "lugar": "shubayqa",
+   "rumor": "Muy al sur, entre piedras negras, un hogar viejo que olía a grano tostado.",
+   "respaldo": {
+    "fuentes": [
+     "arranz-otaegui-2018"
+    ],
+    "epoca": "Natufiense",
+    "region": "Nordeste de Jordania",
+    "certeza": "demostrado",
+    "nota": "Fechado hacia el 12.400 a. C."
+   }
+  },
+  {
+   "id": "ganj_dareh",
+   "lugar": "ganj_dareh",
+   "rumor": "Al otro lado de la tierra conocida, hacia donde sale el sol, un valle lleno de cabras.",
+   "respaldo": {
+    "fuentes": [
+     "daly-2021"
+    ],
+    "epoca": "Neolítico acerámico",
+    "region": "Zagros central",
+    "certeza": "demostrado",
+    "nota": "El mapa decía 8000 a. C.; el estudio de las cabras lo pone hacia el 8200."
+   },
+   "desde": -8200
+  },
+  {
+   "id": "gollu_dag",
+   "lugar": "gollu_dag",
+   "rumor": "Al noroeste, una montaña de vidrio negro.",
+   "respaldo": {
+    "fuentes": [
+     "chataigner-1998"
+    ],
+    "epoca": "Epipaleolítico en adelante",
+    "region": "Capadocia",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "bingol",
+   "lugar": "bingol",
+   "rumor": "Muy al nordeste, una ladera con piedras que brillan verde oscuro.",
+   "respaldo": {
+    "fuentes": [
+     "carter-kortik"
+    ],
+    "epoca": "Epipaleolítico final",
+    "region": "Este de Anatolia",
+    "certeza": "demostrado",
+    "nota": "Posición aproximada."
+   }
+  },
+  {
+   "id": "ergani",
+   "lugar": "ergani",
+   "rumor": "Al nordeste, piedras verdes que no se parecen a ninguna.",
+   "respaldo": {
+    "fuentes": [
+     "birch-2013"
+    ],
+    "epoca": "Neolítico precerámico",
+    "region": "Ergani",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "palmira",
+   "lugar": "palmira",
+   "rumor": "Al sur, a una jornada, palmeras donde no debería haber nada.",
+   "respaldo": {
+    "fuentes": [],
+    "epoca": "Sin precisar",
+    "region": "Desierto sirio",
+    "certeza": "probable",
+    "nota": "Que hubiera palmeras hace 12.000 años está por confirmar.",
+    "pendiente": true
+   },
+   "radio": 90
+  },
+  {
+   "id": "sabi_abyad",
+   "lugar": "sabi_abyad",
+   "rumor": "Al este, junto a un arroyo, barro fino que se deja amasar.",
+   "respaldo": {
+    "fuentes": [
+     "nieuwenhuyse-2010"
+    ],
+    "epoca": "Neolítico cerámico",
+    "region": "Valle del Balij",
+    "certeza": "demostrado"
+   }
+  },
+  {
+   "id": "jarmo",
+   "lugar": "jarmo",
+   "rumor": "Muy al este, al pie de la sierra, una loma entre dos arroyos.",
+   "respaldo": {
+    "fuentes": [
+     "zeder-2011"
+    ],
+    "epoca": "Neolítico",
+    "region": "Kurdistán iraquí",
+    "certeza": "probable"
+   }
+  },
+  {
+   "id": "uruk",
+   "lugar": "uruk",
+   "rumor": "Donde los dos ríos casi se tocan, una llanura sin una sola piedra.",
+   "respaldo": {
+    "fuentes": [
+     "uruk-altaweel"
+    ],
+    "epoca": "IV milenio a. C.",
+    "region": "Sur de Mesopotamia",
+    "certeza": "demostrado"
+   }
+  }
+ ],
+ "elementos": {
+  "colada-obsidiana": {
+   "cercaDe": [
+    {
+     "hito": "volcan",
+     "radio": 330
+    },
+    {
+     "hito": "gollu_dag",
+     "radio": 240
+    },
+    {
+     "hito": "bingol",
+     "radio": 240
+    }
+   ]
+  },
+  "penasco-basalto": {
+   "cercaDe": [
+    {
+     "hito": "volcan",
+     "radio": 700
+    },
+    {
+     "hito": "shubayqa",
+     "radio": 600
+    }
+   ],
+   "densidad": {
+    "desierto": 9
+   }
+  },
+  "afloramiento-malaquita": {
+   "cercaDe": [
+    {
+     "hito": "ergani",
+     "radio": 200
+    }
+   ],
+   "densidad": {
+    "bosque": 16,
+    "estepa": 16,
+    "valle": 10
+   }
+  },
+  "palmera": {
+   "cercaDe": [
+    {
+     "hito": "oasis",
+     "radio": 190
+    },
+    {
+     "hito": "palmira",
+     "radio": 140
+    },
+    {
+     "hito": "jerico",
+     "radio": 170
+    }
+   ]
+  },
+  "obsidiana-lago": {
+   "cercaDe": [
+    {
+     "hito": "lago",
+     "radio": 900
+    },
+    {
+     "hito": "volcan",
+     "radio": 500
+    }
+   ],
+   "densidad": {
+    "montana": 14
+   }
+  },
+  "concha-playa": {
+   "cercaDe": null
+  },
+  "betun-suelto": {
+   "densidad": {
+    "valle": 90
+   }
+  }
+ },
+ "pueblos": {
+  "encinar": {
+   "tribu": "encinar"
+  },
+  "orilla": {
+   "tribu": "orilla"
+  },
+  "pozo": {
+   "tribu": "pozo",
+   "rumor": "Muy al sur, en la tierra seca, hay gente que sale de caza en grandes grupos."
+  },
+  "lago": {
+   "tribu": "lago_alto"
+  },
+  "cedros": {
+   "tribu": "sombra",
+   "rumor": "Muy al este, donde los robles suben por la sierra, se oye golpear madera.",
+   "sobra": [
+    {
+     "objeto": "lena",
+     "material": "madera-roble",
+     "cuantos": 6
+    },
+    {
+     "objeto": "carne-asada",
+     "material": "carne-asada",
+     "cuantos": 8
+    }
+   ],
+   "respaldo": {
+    "fuentes": [
+     "palegawra-2020",
+     "kabukcu-2022"
+    ],
+    "epoca": "Epipaleolítico",
+    "region": "Zagros, norte de Irak",
+    "certeza": "hipotesis",
+    "nota": "Grupo inventado. En las cuevas de esa sierra vivió gente durante milenios. De ahumar en esta época y zona no he encontrado prueba directa."
+   }
+  }
+ }
+}

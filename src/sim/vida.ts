@@ -495,9 +495,10 @@ export class Vida {
     const odre = this.mochila.inv.carga.find((o) => cat.objetos.get(o.def)!.bebida && o.desgaste > 0.01);
     const moja = (x: number, z: number) => this.solido.agua(x, z, this.ag).nivel > this.solido.apoyo(x, z, e.y) + 0.06;
     if ((enSuelo || e.modo === 'nadar') && (this.p.profundidad > 0.06 || moja(e.x + Math.sin(e.rumbo) * 1.4, e.z + Math.cos(e.rumbo) * 1.4))) {
-      const sed = 100 - this.cuerpo.e.agua;
-      if (sed > 4) r.push({ tipo: 'accion', verbo: 'Beber', icono: 'agua', gesto: 'coger', nota: sed > 35 ? -1 : 3, hacer: () => { this.cuerpo.beber(40); this.emitir({ tipo: 'bebe' }); } });
-      if (odre) r.push({ tipo: 'accion', verbo: 'Llenar odre', icono: 'agua', gesto: 'coger', nota: 0.5, hacer: () => {
+      const sed = 100 - this.cuerpo.e.agua, amarga = this.solido.agua(e.x + Math.sin(e.rumbo) * 1.4, e.z + Math.cos(e.rumbo) * 1.4, this.ag).salada;
+      if (amarga) r.push({ tipo: 'accion', verbo: 'Probar el agua', icono: 'agua', gesto: 'coger', nota: 3, hacer: () => this.emitir({ tipo: 'aviso', texto: 'Está salada. Da más sed de la que quita: busca un río.' }) });
+      else if (sed > 4) r.push({ tipo: 'accion', verbo: 'Beber', icono: 'agua', gesto: 'coger', nota: sed > 35 ? -1 : 3, hacer: () => { this.cuerpo.beber(40); this.emitir({ tipo: 'bebe' }); } });
+      if (odre && !amarga) r.push({ tipo: 'accion', verbo: 'Llenar odre', icono: 'agua', gesto: 'coger', nota: 0.5, hacer: () => {
         for (const o of this.mochila.inv.carga) if (cat.objetos.get(o.def)!.bebida) o.desgaste = 0;
         this.emitir({ tipo: 'bebe' });
       } });

@@ -569,5 +569,77 @@
     "url": "https://cp.copernicus.org/articles/13/689/2017/",
     "comprobado": "resumen",
     "citaPorConfirmar": true
+  },
+  {
+    "id": "aurenche-1994",
+    "autores": "O. Aurenche et al.",
+    "anio": 1994,
+    "titulo": "Proto-Neolithic and Neolithic Cultures in the Middle East: Chronology by Calibrated 14C Dates (título por confirmar)",
+    "publicacion": "Radiocarbon",
+    "url": "https://journals.uair.arizona.edu/index.php/radiocarbon/article/viewFile/1538/1542",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "benz-2012",
+    "autores": "M. Benz et al.",
+    "anio": 2012,
+    "titulo": "Methodological implications of new radiocarbon dates from the early Holocene site of Körtik Tepe, southeast Anatolia",
+    "publicacion": "Radiocarbon 54 (3-4)",
+    "url": "https://doi.org/10.1017/S0033822200047081",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "lambeck-1996",
+    "autores": "K. Lambeck",
+    "anio": 1996,
+    "titulo": "Shoreline reconstructions for the Persian Gulf since the last glacial maximum",
+    "publicacion": "Earth and Planetary Science Letters 142 (1-2), 43-57",
+    "url": "https://www.scilit.net/publications/28aff91d0e59ad32af272b8fc489b405",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "connan-carter-2007",
+    "autores": "J. Connan, R. Carter",
+    "anio": 2007,
+    "titulo": "A geochemical study of bituminous mixtures from Failaka and Umm an-Namel (título por confirmar)",
+    "publicacion": "Journal of Asian Earth Sciences (por confirmar)",
+    "url": "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/Gulf-Connan2007.pdf",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "carter-kortik",
+    "autores": "Autoría por confirmar",
+    "anio": 2013,
+    "titulo": "Procedencia de la obsidiana de Körtik Tepe: macizos de Bingöl y Nemrut Dağ (título por confirmar)",
+    "publicacion": "Ficha de McMaster University",
+    "url": "https://experts.mcmaster.ca/scholarly-works/372920",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "chataigner-1998",
+    "autores": "Autoría por confirmar",
+    "anio": 1998,
+    "titulo": "Fuentes de obsidiana explotadas en Turquía, con Göllü Dağ (título por confirmar)",
+    "publicacion": "BiDiAr, CNR",
+    "url": "https://chloe.cnr.it/s/BiDiAr/item/12903",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "jotheri-tesis",
+    "autores": "J. Jotheri",
+    "anio": 2016,
+    "titulo": "Holocene avulsion history of the Euphrates and Tigris rivers in the Mesopotamian floodplain",
+    "publicacion": "Tesis, Durham University",
+    "url": "https://etheses.durham.ac.uk/id/eprint/11752",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "uruk-altaweel",
+    "autores": "J. Jotheri, M. Altaweel et al.",
+    "anio": 2018,
+    "titulo": "Entorno de Uruk en el Holoceno (título por confirmar)",
+    "publicacion": "UCL Discovery",
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10039203/",
+    "comprobado": "resumen"
   }
 ]

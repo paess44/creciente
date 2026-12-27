@@ -1,7 +1,7 @@
 import type { ElementoMundo, TiempoDef } from '../datos/tipos';
 import { CAPAS, escalaDe, giroDe, type CeldaPlantas } from './plantas';
 import { normalizarAngulo } from '../nucleo/mates';
-import type { Generador, Agua } from './generador';
+import type { MundoGenerado, Agua } from './generador';
 import type { SueloVisible } from './malla';
 
 /** Perfil de las rocas: [distancia al centro, altura] con escala 1. Lo usan la física y el dibujo. */
@@ -39,7 +39,7 @@ export interface Entorno {
 
 export class MundoSolido implements Entorno {
   private celdas = new Map<number, { troncos: Tronco[]; rocas: Roca[] }>();
-  constructor(readonly gen: Generador, readonly suelo: SueloVisible, private elementos: ElementoMundo[]) {}
+  constructor(readonly gen: MundoGenerado, readonly suelo: SueloVisible, private elementos: ElementoMundo[]) {}
 
   private clave = (cx: number, cz: number) => (cx + 4096) * 16384 + cz + 4096;
 

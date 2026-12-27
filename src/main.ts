@@ -1,6 +1,8 @@
 import './ui/estilo.css';
 import { NoToneMapping, WebGLRenderer } from 'three';
 import { EPOCA_INICIAL } from './epocas';
+import { cargarAtlas } from './epocas/creciente-fertil/mapa/cargar';
+import type { Atlas } from './sim/mundo/real/atlas';
 import { Entrada } from './entrada/entrada';
 import { Almacen, type Cajon } from './guardado/almacen';
 import { aTexto, deTexto, type Partida } from './guardado/partida';
@@ -13,6 +15,7 @@ import { colorDe, GUIA, iconoObjeto, MARCAS, TRAZOS, trazo, VITALES } from './ui
 import { AltaUI } from './ui/alta';
 import { TribuUI } from './ui/tribu';
 import { MapaUI } from './ui/mapa';
+import { Medidor } from './ui/medidor';
 import { MochilaUI, type Hoja } from './ui/mochila';
 import { Sonido } from './ui/sonido';
 import { guardarOpciones, leerOpciones } from './ui/opciones';
@@ -49,6 +52,7 @@ let bolsa: MochilaUI;
 const sonido = new Sonido();
 let ultimaIdea = '';
 let empezado = false;
+let enMarcha = false;
 const entrada = new Entrada($('zona'), { zurdo: op.zurdo, radio: 62 * op.tamano }, () => juego.agacharse(), () => accionPrincipal());
 
 const alta = new AltaUI({
@@ -72,9 +76,27 @@ const tribuUI = new TribuUI({
 alta.alSalir = () => { entrada.soltarTodo(); cerrarOpcionesAccion(); cerrarPaneles(); };
 alta.alEntrar = () => { entrada.soltarTodo(); alta.entrada.soltarTodo(); };
 
-function arrancar(semilla: number, partida?: Partida): void {
+/** Las partidas nuevas van en el mapa real; las de antes, en el suyo. */
+let turno = 0;
+async function arrancar(semilla: number, partida?: Partida): Promise<void> {
+  const mio = ++turno;
+  empezado = false;
+  $('portada').hidden = false;
+  $('portada').classList.remove('fuera');
+  $('mandos').hidden = true;
+  let atlas: Atlas | undefined;
+  if ((partida?.tierra ?? 'real') === 'real') {
+    $('lema').textContent = 'Desplegando el mapa…';
+    try {
+      atlas = await cargarAtlas();
+    } catch {
+      if (mio === turno) $('lema').textContent = 'No se ha podido abrir el mapa. Actualiza el navegador o comprueba la conexión y vuelve a entrar.';
+      return;
+    }
+    if (mio !== turno) return;
+  }
   juego?.liberar();
-  juego = new Juego(gl, op, partida?.epoca ?? EPOCA_INICIAL, semilla, partida);
+  juego = new Juego(gl, op, partida?.epoca ?? EPOCA_INICIAL, semilla, partida, atlas);
   if (new URLSearchParams(location.search).has('depurar')) (window as unknown as { juego: Juego }).juego = juego;
   juego.alSuceso = contar;
   alta.poner(juego);
@@ -86,20 +108,17 @@ function arrancar(semilla: number, partida?: Partida): void {
   }, plegar, cerrarPaneles);
   cerrarPaneles();
   ultimaIdea = consejoVisto = '';
-  empezado = false;
-  $('portada').hidden = false;
-  $('portada').classList.remove('fuera');
-  $('mandos').hidden = true;
   $('b-nueva').hidden = !partida;
   $('lema').textContent = partida
-    ? `Día ${juego.reloj.diaDelAnio} del año ${juego.reloj.anio + 1}, ${juego.reloj.texto()}. Sigues donde lo dejaste.`
+    ? `Día ${juego.reloj.diaDelAnio} del año ${juego.reloj.anio + 1}, ${juego.reloj.texto()}. Sigues donde lo dejaste${juego.tierra === 'antigua' ? ', en el mapa de siempre. El mapa real se estrena en las partidas nuevas' : ''}.`
     : '10.000 a. C. Un río, un bosque y todo por aprender.';
   pintarOpciones();
+  if (!enMarcha) { enMarcha = true; requestAnimationFrame(bucle); }
 }
 
 const semillaAlAzar = () => Math.floor(Math.random() * 1e6);
 const previa = almacen.cargar();
-arrancar(previa?.semilla ?? 77, previa ?? undefined);
+void arrancar(previa?.semilla ?? 77, previa ?? undefined);
 navigator.storage?.persist?.().catch(() => {});
 
 // ── Guardado ────────────────────────────────────────────────────────────────
@@ -108,7 +127,7 @@ function guardar(): void {
   const bien = almacen.guardar(juego.partida());
   $('guardado').textContent = bien ? 'Guardada en este dispositivo.' : 'No se ha podido guardar aquí. Exporta la partida para no perderla.';
 }
-setInterval(() => { if (!juego.pausado) guardar(); }, 5000);
+setInterval(() => { if (juego && !juego.pausado) guardar(); }, 5000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     guardar();
@@ -121,7 +140,7 @@ addEventListener('pagehide', guardar);
 addEventListener('freeze', guardar);
 
 // ── Pantalla ────────────────────────────────────────────────────────────────
-addEventListener('resize', () => { juego.redimensionar(); medirBotones(); if (!$('mapa').hidden) mapa.pintar(); });
+addEventListener('resize', () => { juego?.redimensionar(); medirBotones(); if (!$('mapa').hidden) mapa.pintar(); });
 /** Instalado ya ocupa toda la pantalla y no hace falta pedirla. */
 const yaCompleta = (): boolean => !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches;
 async function pantallaCompleta(): Promise<void> {
@@ -172,7 +191,7 @@ function abrirMenu(): void {
   guardar();
   $<HTMLInputElement>('d-hora').value = String(juego.reloj.fraccion);
   pintarGuia();
-  $('b-antes').hidden = !almacen.anteriores.length;
+  $('b-antes').hidden = !almacen.anteriores.length && !almacen.apartada;
   $('menu').hidden = false;
 }
 /** Los mandos de la guía van con la partida, no con el dispositivo. */
@@ -245,7 +264,7 @@ function pintarOpciones(): void {
   const m = juego.epoca.mundo;
   const sitios: [string, number, number][] = [
     ['Inicio', m.inicio.x, m.inicio.z],
-    ['Marisma', m.marisma.x + m.marisma.radio * 0.55, m.marisma.z - m.marisma.radio * 0.55],
+    juego.tierra === 'real' ? ['Marisma', 3900, 3150] : ['Marisma', m.marisma.x + m.marisma.radio * 0.55, m.marisma.z - m.marisma.radio * 0.55],
     ...m.hitos.map((h): [string, number, number] => {
       const c = juego.gen.colocados.find((q) => q.hito === h.id);
       const g = c && h.tipo === 'cueva' ? c.giro : 0.6;
@@ -291,13 +310,15 @@ function mundoNuevo(): void {
   s.value = String(semillaAlAzar());
   s.setAttribute('aria-label', 'Semilla');
   s.autocomplete = 'off';
-  dialogo('Mundo nuevo', ['La semilla decide el terreno: la misma semilla da siempre el mismo mundo. La partida actual se borrará; expórtala antes si quieres conservarla.', s], [
+  dialogo('Mundo nuevo', ['Se juega en el mapa real del Creciente Fértil. La semilla decide los detalles: árboles, rocas y animales. La partida de ahora se guarda aparte: puedes volver a ella en Menú → Otras partidas.', s], [
     { texto: 'Cancelar' },
     { texto: 'Crear mundo', principal: true, hacer: () => {
       const v = s.value.trim();
+      const actual = empezado ? juego.partida() : almacen.cargar();
+      if (actual && !almacen.apartar(actual)) { avisar('No queda sitio para guardar aparte la partida de ahora. Expórtala primero.', 4200); return; }
       almacen.borrar();
       $('menu').hidden = true;
-      arrancar(/^\d{1,9}$/.test(v) ? Number(v) : hashTexto(v || String(semillaAlAzar())));
+      void arrancar(/^\d{1,9}$/.test(v) ? Number(v) : hashTexto(v || String(semillaAlAzar())));
     } },
   ]);
 }
@@ -330,7 +351,7 @@ function importar(texto: string): boolean {
     const p = deTexto(texto);
     $('menu').hidden = true;
     $('dialogo').hidden = true;
-    arrancar(p.semilla, p);
+    void arrancar(p.semilla, p);
     almacen.guardar({ ...p, guardada: new Date().toISOString() });
     return true;
   } catch (e) {
@@ -338,8 +359,18 @@ function importar(texto: string): boolean {
     return false;
   }
 }
-$('b-antes').onclick = () => dialogo('Copias de versiones anteriores', ['Son tus partidas tal como estaban antes de actualizar el juego. Si recuperas una, sustituye a la actual: expórtala primero si quieres conservar las dos.'], [
+/** Cambia la partida de ahora por la que se dejó aparte, y al revés. */
+function volverALaApartada(): boolean {
+  const otra = almacen.apartada;
+  if (!otra) return false;
+  if (!almacen.apartar(juego.partida())) { avisar('No queda sitio para cambiar de partida. Exporta una primero.', 4200); return false; }
+  importar(aTexto(otra));
+  return false;
+}
+const nombreDe = (p: Partida) => `día ${Math.floor(p.dias) + 1}, ${p.tierra === 'real' ? 'mapa real' : 'mapa de siempre'}`;
+$('b-antes').onclick = () => dialogo('Tus otras partidas', ['La que dejaste al empezar un mundo nuevo se cambia por la de ahora, y no se pierde ninguna. Las de versiones anteriores están tal como eran antes de actualizar el juego, y sustituyen a la actual.'], [
   { texto: 'Dejarlo como está', principal: true },
+  ...[almacen.apartada ?? []].flat().map((p) => ({ texto: `Volver a la que dejaste (${nombreDe(p)})`, hacer: volverALaApartada })),
   ...almacen.anteriores.slice(0, 2).map((c) => ({ texto: `Recuperar la del ${new Date(c.guardada).toLocaleDateString('es', { day: 'numeric', month: 'long' })} (versión ${c.version})`, hacer: () => { importar(c.texto); return false; } })),
 ]);
 $('b-importar').onclick = () => {
@@ -807,6 +838,14 @@ function pintarUI(t: number): void {
   }
 }
 
+const medidor = new Medidor((r) => dialogo('Así va en este aparato', [
+  `${r.fps} imágenes por segundo. ${r.fps >= 50 ? 'Va muy fino.' : r.fps >= 30 ? 'Va bien.' : 'Va justo: prueba Menú → Imagen → Baja.'}`,
+  `Los peores momentos: ${r.p95} ms por imagen (hasta 33 va bien). ${r.memoria ? `Memoria: ${r.memoria} MB.` : 'Este navegador no dice la memoria.'}`,
+], [
+  { texto: 'Copiar', hacer: () => { void navigator.clipboard?.writeText(`Creciente · ${juego.tierra === 'real' ? 'mapa real' : 'mapa de siempre'} · gráficos ${op.calidad} · ${r.fps} fps · p95 ${r.p95} ms · ${r.memoria ?? '?'} MB · ${innerWidth}×${innerHeight}@${devicePixelRatio}\n${juego.estadisticas()}`).then(() => avisar('Copiado'), () => avisar('No se ha podido copiar')); return false; } },
+  { texto: 'Vale', principal: true },
+]), (s) => { $('midiendo').hidden = s <= 0; $('midiendo').textContent = `Midiendo… ${s} s. Juega normal.`; });
+$('b-medir').onclick = () => { $('menu').hidden = true; juego.pausado = tribuUI.tratando; medidor.empezar(20); };
 let antes = performance.now();
 let t120 = 16.7;
 let saltado = false;
@@ -824,6 +863,7 @@ function bucle(t: number): void {
   if (gl.getContext().isContextLost()) return;
   if (!juego.dentro && empezado && !juego.pausado) alta.entrada.leerTeclado(intervalo / 1000);
   juego.fotograma(Math.max(0, intervalo), entrada);
+  medidor.fotograma(intervalo, !empezado || juego.pausado);
   if (!empezado) {
     barra.style.transform = `scaleX(${juego.carga})`;
     const b = $<HTMLButtonElement>('b-empezar');
@@ -838,7 +878,6 @@ function bucle(t: number): void {
     $('depuracion').textContent = juego.estadisticas();
   }
 }
-requestAnimationFrame(bucle);
 
 // ── Instalación y uso sin conexión ──────────────────────────────────────────
 if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext && self === top) {

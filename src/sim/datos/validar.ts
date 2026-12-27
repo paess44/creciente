@@ -39,10 +39,12 @@ export function validarEpoca(e: Epoca): string[] {
   const elementos = new Set([...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas].map((x) => x.id));
   for (const r of e.rocas) if (!materiales.has(r.material)) errores.push(`roca ${r.id}: material desconocido ${r.material}`);
   for (const x of [...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas]) {
-    if (x.cercaDe && !hitos.has(x.cercaDe.hito)) errores.push(`${x.id}: hito desconocido ${x.cercaDe.hito}`);
+    for (const c of [x.cercaDe ?? []].flat()) if (!hitos.has(c.hito)) errores.push(`${x.id}: hito desconocido ${c.hito}`);
   }
   for (const h of e.mundo.hitos) {
     if ('elemento' in h && !elementos.has(h.elemento)) errores.push(`hito ${h.id}: elemento desconocido`);
+    if (h.respaldo && !h.respaldo.fuentes.length && !h.respaldo.pendiente) errores.push(`hito ${h.id}: sin fuente y sin marcar pendiente`);
+    for (const id of h.respaldo?.fuentes ?? []) if (!fuentes.has(id)) errores.push(`hito ${h.id}: fuente desconocida ${id}`);
   }
   for (const m of e.materiales) {
     for (const id of m.fuentePropiedades.fuentes) if (!fuentes.has(id)) errores.push(`material ${m.id}: fuente desconocida ${id}`);

@@ -76,12 +76,13 @@ describe('caminos largos', () => {
 describe('la tribu como sociedad', () => {
   test('una expedición va, descubre, vuelve con cosas y lo cuenta', () => {
     const a = aldea(77);
-    const s = a.s.salir('explorar', ids(a, 3), { x: 2700, z: 3900, nombre: 'El sur' }) as Salida;
+    const p = a.s.sitio('pozo'), casa = { ...a.t.campamento };
+    const s = a.s.salir('explorar', ids(a, 3), { x: p.x + 140, z: p.z + 240, nombre: 'El sur' }) as Salida;
     expect(s.ruta.length).toBeGreaterThan(10);
     expect(a.t.personas.filter((p) => p.viaje)).toHaveLength(3);
     expect(a.s.pueblo('pozo')).toBeTruthy();
     let lejos = 0;
-    a.pasar(2400, false, () => { for (const p of a.t.personas) lejos = Math.max(lejos, Math.hypot(p.e.x, p.e.z)); });
+    a.pasar(2400, false, () => { for (const p of a.t.personas) lejos = Math.max(lejos, Math.hypot(p.e.x - casa.x, p.e.z - casa.z)); });
     expect(lejos).toBeGreaterThan(3500);
     expect(a.s.g.salidas).toHaveLength(0);
     expect(a.t.personas.some((p) => p.viaje)).toBe(false);
@@ -90,7 +91,7 @@ describe('la tribu como sociedad', () => {
     expect(a.s.g.climas).toContain('desierto');
     expect(a.vistos.length).toBeGreaterThan(0);
     expect(a.sucesos.map((q) => q.que)).toContain('vuelve');
-    expect(a.mapa.visto(2560, 3500)).toBe(true);
+    expect(a.mapa.visto(p.x, p.z)).toBe(true);
   });
 
   test('siempre se queda alguien en casa, y no se va a donde no se puede', () => {

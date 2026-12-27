@@ -271,6 +271,7 @@ button:disabled { opacity: .55; }
 #marcas svg { width: 26px; }
 #b-cerrar-mapa { position: absolute; top: var(--sup); right: var(--der); width: 54px; height: 54px; padding: 13px; border-radius: 50%; background: #2b1f18d8; }
 
+#midiendo { position: absolute; left: 50%; top: calc(var(--sup) + 62px); transform: translateX(-50%); padding: 6px 14px; border-radius: 99px; background: #2b1f18e0; color: #f6e9cf; font-size: 13px; pointer-events: none; z-index: 6; }
 #depuracion { position: absolute; left: var(--izq); top: calc(var(--sup) + 100px); margin: 0; padding: 6px 9px; border-radius: 8px; background: #000a; font: 10.5px/1.35 ui-monospace, monospace; pointer-events: none; }
 
 section { position: fixed; inset: 0; z-index: 5; }
