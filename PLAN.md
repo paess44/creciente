@@ -4,11 +4,43 @@ Manda el cuarto documento del usuario: **un mundo cerrado que avanza solo**. Se 
 
 | Paso | Qué | Estado |
 |---|---|---|
-| 1 | **El mapa real,** guardado versión 8 y pruebas | Hecho, pendiente de tu prueba en el móvil |
-| 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Espera a «sigue» |
-| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste. Guardado versión 9, con aviso y copia | |
+| 1 | **El mapa real,** guardado versión 8 y pruebas | Hecho; falta medirlo en tu móvil |
+| 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Hecho, pendiente de tu visto bueno |
+| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste. Guardado versión 9, con aviso y copia | Espera a «sigue» |
+| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Va con el 3 o justo después; se propone antes de hacerlo |
 | 4 | Tres ritmos, línea del tiempo, capas del mapa y el bloque 3 (menús, tareas, construir, marcas) | |
 | 5 | Nuevo aspecto (bloque 4): tres estilos y se elige | |
+
+## Paso 2. El motor del mundo
+
+`src/sim/motor/`, con los datos en `motor.json` de la época. No toca la partida ni el juego lo usa todavía.
+
+- **256 zonas** de 750 m sacadas del mapa, con caza, pesca, plantas, bosque y suelo. Lo que se gasta vuelve poco a poco; donde se acaba, solo vuelve si queda al lado.
+- **Grupos** con cuántas personas hay de cada edad. Cada año eligen lo que mejor les sale (cazar, pescar, recolectar, sembrar o cuidar el rebaño), nacen y mueren, se tratan con los vecinos, se casan fuera, comparten comida, y se quedan, se van, se parten o se juntan.
+- **Diez técnicas:** lazos, guardar comida, casa redonda, trueque, hachas para talar, sembrar cereal, guardar semilla, granero, legumbres y cabras. Aparecen si coinciden material, gente, tiempo, práctica y un motivo; verlas en otros acelera; sin uso se olvidan.
+- **Cada suceso guarda sus causas:** `cadena()` va hacia atrás y `efectos()` hacia delante.
+- **De cerca, personas:** `aPersonas()` pone nombre a todo un grupo sin cambiar cifras ni lo que vaya a pasar; `aGrupo()` vuelve.
+
+`npm run motor` lanza 20 semillas en menos de un minuto y deja las gráficas en `salida-motor/informe.html`.
+
+**Qué se aprovecha:** el mapa por zonas y las posiciones; paisajes, animales y plantas; las seis tribus; el árbol de técnicas con sus fuentes; el trato, las salidas y las mudanzas; el azar con semilla.
+
+**Qué choca con la población cerrada** (se arregla en el paso 3):
+
+| Hoy en el juego | Tiene que ser |
+|---|---|
+| `llegar()`: gente que ve el humo y aparece, también como premio de una meta | Sale de una tribu concreta, que la pierde |
+| Al visitar o explorar se une alguien inventado; el que «vagaba sin compañía» | Lo mismo |
+| Quien se va por hambre desaparece | Llega a otro grupo |
+| Nadie muere ni cumple años, y las criaturas crecen en seis días | Edades y muertes con aviso |
+| Tope de 24 personas para todo el mundo | Solo cuántas se dibujan de cerca |
+| Las otras tribus tienen un número fijo de gente y nunca cambian | El grupo del motor |
+| Caza, plantas y piedra vuelven a los pocos días, haya lo que haya | Vuelven si queda de dónde, según la zona |
+
+**Lo que hay que saber antes del paso 3**
+
+- Sin nadie que los guíe, un grupo dura unos 400 años de media y luego se une a otro. **El campamento de tu tribu llegó entero al final en 2 de 20;** en las demás siguieron sus descendientes con otro nombre. En la partida, eso tendrá que verse y poder evitarse.
+- La caza cae deprisa alrededor de cada campamento y ahí se queda. Está bien como presión, pero quizá haya que suavizarla al jugarlo.
 
 ## Paso 1. El mapa real
 

@@ -31,7 +31,21 @@ Avanza solo desde el 10.000 a. C. hasta hoy. Unas pocas tribus viven, aprenden, 
 - **Tres ritmos:** vivir, estaciones y generaciones. El resultado se parece en cualquiera de ellos.
 - Desigualdad, esclavitud, epidemias y guerras se tratarán con seriedad cuando toque, como hechos con causas. Sin sistema de batallas.
 
-Hoy está hecho lo primero, el mapa. El resto va por pasos (`PLAN.md`).
+Hoy están hechos el mapa y el motor que mueve el mundo de lejos, todavía sin conectar a la partida. El resto va por pasos (`PLAN.md`).
+
+## Qué papel tienes: quien los guía
+
+Decidido por el usuario después del paso 1. Manda sobre lo que se contradiga más abajo.
+
+- **Diriges la tribu desde fuera y ella te pregunta,** como a quien la creó. Solo guías: hablas, aconsejas y decides. Sin milagros ni señales.
+- **Lo urgente** te lo pregunta alguien en el momento: se le toca y se elige entre dos o tres respuestas. **Lo importante** se habla de noche, en un consejo junto al fuego. Más o menos una pregunta con peso cada cinco minutos.
+- **A veces se niegan,** según su carácter y lo que confían en ti, y pueden hacerlo a su manera.
+- **Herramientas en las dos direcciones:** tú pides («un hacha», de un menú con dibujos, viendo qué falta) y ellos proponen ideas. Quien la hace, reúne lo que falta y la hace a la vista.
+- **Se toca la cosa, no a la persona:** un árbol, un animal o un sitio; se elige qué hacer y va quien mejor lo hace. Hay que rehacer todo el manejo: elegir, mandar, menús y cámara.
+- **Problemas de verdad, con aviso y con arreglo:** la naturaleza, roces entre ellos, salud y familia, y trato con otras tribus.
+- **Que se les coja cariño:** hablan con frases cortas y carácter propio, crecen a la vista, recuerdan lo que decidiste y lo cuentan junto al fuego, y se distinguen por cara, ropa, pelo y cuerpo.
+- **Mueren, con aviso:** de viejos, o de una herida o enfermedad sin tratar. La tribu se despide y los recuerda.
+- **Al empezar** se elige el nombre, el sitio y su forma de ser: caza, pesca, recolección o hacer cosas. No da inteligencia ni ventaja oculta: es a qué están acostumbrados.
 
 ## Tres formas de intervenir
 

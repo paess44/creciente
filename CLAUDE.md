@@ -27,6 +27,7 @@ Si dos chocan, gana la de número más bajo.
 npm run dev        desarrollo, visible en la red local
 npm test           tests de la simulación (incluye cruzar el mundo entero)
 npm run cronologia rehace CRONOLOGIA.md desde los datos y pasa su test
+npm run motor      20 mundos de 3.000 años y sus gráficas en salida-motor/informe.html
 npm run build      comprueba tipos y genera dist/
 npm run preview    sirve dist/ en la red local (puerto 4173)
 ```
@@ -50,6 +51,7 @@ npm run preview    sirve dist/ en la red local (puerto 4173)
 | `src/ui/tribu.ts`, `src/render/pueblos.ts` | Meta a la vista, panel Tribu, encuentros y noticias; campamentos de las otras tribus | El encuentro para el juego; todo lo demás no |
 | `src/camara/alta.ts`, `src/entrada/alta.ts`, `src/ui/alta.ts`, `src/render/gente.ts` | La vista desde fuera: cámara, gestos, rótulos y ficha, figuras | Un dedo mueve, dos giran o acercan; «Varios» rodea |
 | `src/sim/mundo/real/`, `herramientas/empaquetar-mapa.ts` | El mapa real: `atlas.ts` prepara los datos y los ríos; `generador-real.ts` da alturas, agua y paisajes; `laminas-reales.ts`, el agua que se ve | Misma forma que el mapa de siempre (`MundoGenerado`); se crea con `crearMundo` |
+| `src/sim/motor/` | El mundo de lejos, año a año, por zonas y grupos: `motor.ts` (reglas), `gente.ts` (cuentas por edad y paso a personas), `zonas.ts`, `clima.ts`, `sucesos.ts` (causas) | El juego aún no lo usa. Todo el estado es JSON. Nadie aparece ni desaparece: solo nacer, morir y `pasar()`. Las reglas no miran el año, ni la tribu, ni `raices`. Datos en `motor.json`. Con tests; si se tocan los números, mirar las 20 semillas, no una |
 | `src/render/` | Three.js: terreno, agua, vegetación, cielo, figura | Solo lee de la simulación |
 | `src/trabajador/` | Web workers que generan terreno y plantas | Si no hay workers, sigue en el hilo principal |
 | `src/entrada/`, `src/camara/`, `src/ui/` | Dedos, cámara, interfaz | |

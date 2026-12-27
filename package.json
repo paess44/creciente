@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "cronologia": "vitest run tests/cronologia.test.ts -u",
+    "motor": "node herramientas/motor.mjs && node herramientas/informe-motor.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host"
   },

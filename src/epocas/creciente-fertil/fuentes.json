@@ -641,5 +641,50 @@
     "publicacion": "UCL Discovery",
     "url": "https://discovery.ucl.ac.uk/id/eprint/10039203/",
     "comprobado": "resumen"
+  },
+  {
+    "id": "gurven-gomes-2017",
+    "autores": "M. Gurven, C. Gomes",
+    "anio": 2017,
+    "titulo": "Capítulo sobre mortalidad y longevidad en pueblos cazadores (título por confirmar)",
+    "publicacion": "Copia del autor, Universidad de California en Santa Bárbara",
+    "url": "https://gurven.anth.ucsb.edu/sites/secure.lsit.ucsb.edu.anth.d7_gurven/files/sitefiles/papers/gurvengomes2017.pdf",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "zahid-2016",
+    "autores": "H. J. Zahid, E. Robinson, R. L. Kelly",
+    "anio": 2016,
+    "titulo": "Agriculture, population growth, and statistical analysis of the radiocarbon record",
+    "publicacion": "PNAS 113",
+    "url": "https://doi.org/10.1073/pnas.1517650112",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "bocquet-appel-2011",
+    "autores": "J.-P. Bocquet-Appel",
+    "anio": 2011,
+    "titulo": "When the World's Population Took Off: The Springboard of the Neolithic Demographic Transition",
+    "publicacion": "Science 333 (6042), 560-561",
+    "url": "https://www.wikipedia.org/wiki/Neolithic_Demographic_Transition",
+    "comprobado": "referencia"
+  },
+  {
+    "id": "tanno-willcox-2006",
+    "autores": "K. Tanno, G. Willcox",
+    "anio": 2006,
+    "titulo": "How fast was wild wheat domesticated?",
+    "publicacion": "Science 311",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16574859/",
+    "comprobado": "resumen"
+  },
+  {
+    "id": "orland-2012",
+    "autores": "I. J. Orland et al.",
+    "anio": 2012,
+    "titulo": "Seasonal resolution of Eastern Mediterranean climate change since 34 ka from a Soreq Cave speleothem",
+    "publicacion": "Geochimica et Cosmochimica Acta",
+    "url": "https://digitalcommons.usf.edu/kip_articles/4761",
+    "comprobado": "resumen"
   }
 ]

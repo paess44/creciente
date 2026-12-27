@@ -11,7 +11,7 @@
 
 ## Cuánto fiarse de esto ahora mismo
 
-De 71 fuentes, **18 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**
+De 76 fuentes, **18 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**
 
 Falta confirmar:
 - `gaziantep-2025` y `obsidiana-chia-sabz`: la autoría.
@@ -80,6 +80,22 @@ Lo usan las partidas nuevas. Escala 1:117.
 | La gran ciudad | Uruk | 4000 a. C. | Demostrado | `uruk-altaweel` |  |
 
 El año es aproximado. Antes de él, en el juego solo hay terreno.
+
+## El motor del mundo: qué es cierto y qué no
+
+Casi todos sus números (cuánta comida da una zona, cuánto se tarda en aprender algo, cuándo se parte un grupo) **están pensados para jugar**. No son una reconstrucción. Esto es lo que se apoya en algo:
+
+| Qué | Apoyo | En el motor |
+|---|---|---|
+| Unas 57 de cada 100 criaturas llegaban a los 15 años en los pueblos cazadores estudiados | `gurven-gomes-2017` | La mortalidad normal del motor da un 57 % |
+| A la larga se crecía muy poco: un 0,04 % al año | `zahid-2016` | **Aquí se crece más del doble**, alrededor de un 0,1 % al año. Se deja así para que pasen cosas |
+| Con la vida fija nacen más criaturas y también se muere más | `bocquet-appel-2011` (discutido) | La casa redonda sube los nacimientos; vivir muchos juntos trae enfermedad |
+| El trigo tardó del orden de tres mil años en cambiar del todo | `tanno-willcox-2006` | Cambia solo mientras se siembra. Está a medio cambiar unos 850 años después de guardar semilla. **Es más deprisa que en la realidad** |
+| El frío seco acabó deprisa hacia el 9700 a. C. | `orland-2012`; la fecha, de la escala geológica internacional | Es lo único con fecha: el clima viene de fuera. Las técnicas no miran el año |
+
+- **Las diez técnicas y lo que piden** salen de `CRONOLOGIA.md`; una prueba comprueba que no pidan menos. En veinte partidas, sembrar cereal sale hacia el 8900 a. C. y las cabras hacia el 7550, dentro de lo que consta. **El granero, guardar semilla y las legumbres salen unos siglos tarde.**
+- **Dónde hay cereal, crías o caza** sigue los paisajes del mapa, con cantidades a ojo.
+- Los nombres de grupos y personas son inventados, y lo que pasa en cada partida también.
 
 ## Licencias
 
@@ -372,3 +388,8 @@ Las de las etapas futuras están en `CRONOLOGIA.md`.
 | `benz-2012` | M. Benz et al. (2012). [Methodological implications of new radiocarbon dates from the early Holocene site of Körtik Tepe, southeast Anatolia](https://doi.org/10.1017/S0033822200047081). *Radiocarbon 54 (3-4)* | resumen |
 | `lambeck-1996` | K. Lambeck (1996). [Shoreline reconstructions for the Persian Gulf since the last glacial maximum](https://www.scilit.net/publications/28aff91d0e59ad32af272b8fc489b405). *Earth and Planetary Science Letters 142 (1-2), 43-57* | resumen |
 | `jotheri-tesis` | J. Jotheri (2016). [Holocene avulsion history of the Euphrates and Tigris rivers in the Mesopotamian floodplain](https://etheses.durham.ac.uk/id/eprint/11752). *Tesis, Durham University* | resumen |
+| `gurven-gomes-2017` | M. Gurven, C. Gomes (2017). [Capítulo sobre mortalidad y longevidad en pueblos cazadores (título por confirmar)](https://gurven.anth.ucsb.edu/sites/secure.lsit.ucsb.edu.anth.d7_gurven/files/sitefiles/papers/gurvengomes2017.pdf). *Copia del autor, Universidad de California en Santa Bárbara* | resumen |
+| `zahid-2016` | H. J. Zahid, E. Robinson, R. L. Kelly (2016). [Agriculture, population growth, and statistical analysis of the radiocarbon record](https://doi.org/10.1073/pnas.1517650112). *PNAS 113* | resumen |
+| `bocquet-appel-2011` | J.-P. Bocquet-Appel (2011). [When the World's Population Took Off: The Springboard of the Neolithic Demographic Transition](https://www.wikipedia.org/wiki/Neolithic_Demographic_Transition). *Science 333 (6042), 560-561* | referencia |
+| `tanno-willcox-2006` | K. Tanno, G. Willcox (2006). [How fast was wild wheat domesticated?](https://pubmed.ncbi.nlm.nih.gov/16574859/). *Science 311* | resumen |
+| `orland-2012` | I. J. Orland et al. (2012). [Seasonal resolution of Eastern Mediterranean climate change since 34 ka from a Soreq Cave speleothem](https://digitalcommons.usf.edu/kip_articles/4761). *Geochimica et Cosmochimica Acta* | resumen |
