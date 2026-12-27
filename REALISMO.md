@@ -114,7 +114,11 @@ Casi todos sus números (cuánta comida da una zona, cuánto se tarda en aprende
 | Paisajes juntos (mapa de siempre) | Éufrates, Zagros y sureste de Anatolia están a cientos de kilómetros | Conviven en 12 × 12 km, junto con costa, desierto, cedros y meseta |
 | Cuatro climas a dos horas de camino (mapa de siempre) | Entre la costa, el desierto del este y la meseta de Anatolia hay cientos de kilómetros | Se llega andando, para que explorar tenga premio |
 | Más roble y bosque más denso | Hacia el 10.000 a. C. dominaban pistacho y almendro, con muy poco roble (`chogha-golan-2015`, `gusir-2021`); en el Dryas Reciente el robledal estaba más abierto (`rossner-2018`) | Bosque de roble y pistacho ya formado, como pedía el encargo |
-| Tiempo acelerado | La domesticación llevó siglos o milenios | Día de 20 minutos, año de 12 días |
+| Tiempo acelerado | La domesticación llevó siglos o milenios | Día de 10 minutos, año de 12 días |
+| Inventar | Un canal o una siembra son obra de generaciones, y casi nada lo inventó una sola persona | A alguien se le ocurre, prueban y en unos días funciona. Lo que se conserva es el orden de las causas: falta algo, hay con qué, se intenta, falla y mejora |
+| Zanja de agua | Las más antiguas con fecha que he encontrado son del sexto milenio a. C., en Tepe Pardis (`gillmore-2009`). En el 10.000 a. C. no hay prueba | Se puede cavar mucho antes, si el agua baja hasta casa |
+| Pozo y balsa | Pozos en Mylouthkia, Chipre, hacia el 8300 a. C. (`peltenburg-mylouthkia`), y balsas para la lluvia en Wadi Abu Tulayha (`fujii-2010`) | Posibles desde el principio, si hay gente y se llega al agua |
+| Senderos | Un camino tarda meses en marcarse | Unos días |
 | Agujas de caliza y pistacho gigante | Roca y especie reales; forma y tamaño exagerados | Sirven para orientarse |
 | Abrigos rocosos | Las cuevas habitadas son reales; la forma está simplificada | Herradura de roca con techo |
 | Movimiento | Nadie esprinta a 27 km/h por el monte ni trepa así | Se mueve a gusto antes que con exactitud |
@@ -124,7 +128,7 @@ Casi todos sus números (cuánta comida da una zona, cuánto se tarda en aprende
 | Todo vuelve a crecer | Un roble tarda décadas | Ramas y hierba, en 3-5 días de juego; un árbol, en 14-36 |
 | Animales | Las especies son de la zona y la época; cuántos hay, lo que ven y lo que corren está puesto a ojo | Solo existen los que tienes cerca, y vuelven a los pocos días |
 | Lobos que atacan | Un lobo sano casi nunca ataca a una persona | De noche rondan y pueden atacar; el fuego los aleja |
-| Cuerpo | Se aguantan semanas sin comer y unos días sin beber | Hambre, sed y frío van mucho más deprisa, a ojo, para que importen en días de 20 minutos |
+| Cuerpo | Se aguantan semanas sin comer y unos días sin beber | Hambre, sed y frío van mucho más deprisa, a ojo, para que importen en días de 10 minutos |
 | Fabricar | Tallar bien, tejer una cesta o levantar una choza lleva horas o días | De 2 a 6,5 segundos |
 | Pescar con lanza | En Ohalo II se pescaba mucho, seguramente con redes o nasas (`zohar-2018`). De arpones en la zona y la época no he encontrado prueba | Vale la misma lanza que para cazar |
 | Mundo a escala | El Creciente Fértil mide unos 1.400 km de lado | 12 km: se cruza andando, y las alturas se exageran |

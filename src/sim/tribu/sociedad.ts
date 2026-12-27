@@ -7,6 +7,8 @@ import { crearAzar, hashTexto } from '../nucleo/azar';
 import { limitar, normalizarAngulo } from '../nucleo/mates';
 import type { Catalogo } from '../objetos/mochila';
 import type { Reloj } from '../tiempo';
+import { loMejor, SABE } from './caracter';
+import type { SucesoIngenio } from './ingenio';
 import type { Persona } from './persona';
 import { COMIDA, type Tribu } from './tribu';
 
@@ -34,7 +36,7 @@ export interface Salida {
   /** Lo que se vuelve a levantar al mudarse. */
   casa?: { chozas: number; cestos: number; hoyos: number };
 }
-export interface Trato { trato: number; aprendido: boolean; invitado: boolean; ultima: number; llego: number }
+export interface Trato { trato: number; aprendido: boolean; invitado: boolean; ultima: number; llego: number; /** Cuántos son hoy. Si alguien se viene con vosotros, allí hay uno menos. */ gente?: number }
 export interface SociedadGuardada {
   animo: number;
   meta: number;
@@ -54,10 +56,12 @@ export const sociedadNueva = (dias: number): SociedadGuardada => ({
 });
 
 export interface SucesoSociedad {
-  que: 'sale' | 'vuelve' | 'encuentro' | 'meta' | 'gente' | 'triste' | 'descubre' | 'fiesta' | 'aviso';
+  que: 'sale' | 'vuelve' | 'encuentro' | 'meta' | 'gente' | 'triste' | 'descubre' | 'fiesta' | 'aviso' | 'nace' | 'muere' | 'achaque' | 'invento' | 'idea';
   titulo?: string;
   texto: string;
   salida?: Salida;
+  /** Tan importante que un salto en el tiempo se para. */
+  gran?: boolean;
 }
 export interface MundoSociedad {
   epoca: Epoca;
@@ -84,7 +88,7 @@ export const TOPE = 24;
 const alba = (dias: number) => Math.floor(dias - 0.28);
 const A_LA_VISTA = 260;
 /** Metros por segundo: a la vista andan ligeros; si no se les mira, el camino se acorta. */
-const PASO = { cerca: 5.5, lejos: 13 };
+const PASO = { cerca: 5.5, lejos: 24 };
 export const AMIGOS = 50;
 export const comoVa = (t: number): string => (t >= 80 ? 'Como hermanos' : t >= AMIGOS ? 'Amigos' : t >= 25 ? 'Buen trato' : t > 0 ? 'Os conocéis poco' : 'Sin conocer');
 
@@ -153,6 +157,8 @@ export class Sociedad {
     if (f < 4) r.push({ texto: 'Aún se habla de la fiesta', n: Math.round(24 * (1 - f / 4)) });
     const a = this.amigos;
     if (a) r.push({ texto: a > 1 ? `${a} tribus amigas` : 'Una tribu amiga', n: 4 * a });
+    const i = Object.keys(tribu.ingenio.g.hechos).length;
+    if (i) r.push({ texto: 'Lo que han inventado', n: Math.min(10, 2 * i) });
     if (this.g.meta) r.push({ texto: 'Lo conseguido hasta ahora', n: 2 * this.g.meta });
     return r;
   }
@@ -199,7 +205,7 @@ export class Sociedad {
     this.g.logrado = [];
     this.g.animo = Math.min(100, this.g.animo + (m.premio.animo ?? 0));
     const llegan = m.premio.gente ? this.llegar(m.premio.gente) : [];
-    this.di({ que: 'meta', titulo: m.nombre, texto: m.premio.texto + (llegan.length ? ` Se unen ${lista(llegan.map((p) => p.def.nombre))}.` : '') });
+    this.di({ que: 'meta', titulo: m.nombre, gran: true, texto: m.premio.texto + (llegan.length ? ` Se ${llegan.length > 1 ? 'unen' : 'une'} ${lista(llegan.map((p) => p.def.nombre))}, ${this.venidos}.` : '') });
   }
 
   // ── Quién llega y quién se va ──
@@ -208,17 +214,31 @@ export class Sociedad {
     const libres = this.w.epoca.vecinos.nombres.filter((n) => !usados.has(n));
     return libres[Math.floor(this.w.azar() * libres.length)] ?? `Otro ${this.g.cuenta.nuevos ?? 1}`;
   }
-  private inventar(anios: number, nombre = this.nombreLibre()): PersonaDef {
+  private inventar(anios: number, nombre = this.nombreLibre(), de?: string): PersonaDef {
     this.contar('nuevos');
-    return inventarPersona(this.w.epoca, `n${this.g.cuenta.nuevos}`, nombre, anios, this.w.azar);
+    return { ...inventarPersona(this.w.epoca, `n${this.g.cuenta.nuevos}`, nombre, anios, this.w.azar), ...(de ? { de } : {}) };
   }
+  /** Cuántos son hoy en otra tribu. */
+  gente(id: string): number { return this.g.pueblos[id]?.gente ?? this.pueblo(id).cuantos; }
+  private mover(id: string, n: number): void { const t = this.trato(id); t.gente = Math.max(0, this.gente(id) + n); }
+  /** De qué tribu podría venir alguien o adónde se iría: primero los amigos, después los más cercanos. Nadie sale de la nada. */
+  private vecina(viene: boolean): PuebloDef | undefined {
+    const c = this.casa;
+    return this.w.epoca.vecinos.pueblos.filter((p) => !viene || this.gente(p.id) > 7).map((p) => ({ p, n: Math.hypot(p.x - c.x, p.z - c.z) / 1000 - (this.g.pueblos[p.id]?.trato ?? 0) / 14 + this.w.azar() * 2 })).sort((a, b) => a.n - b.n)[0]?.p;
+  }
+  private deDonde(p: PuebloDef): string { return this.conoce(p.id) ? `de ${p.nombre.charAt(0).toLowerCase()}${p.nombre.slice(1)}` : `de una tribu que no conocéis, hacia ${this.w.tribu.haciaDe(p)}`; }
+  private venidos = '';
   private llegar(n: number): Persona[] {
+    this.venidos = '';
     const { tribu, azar } = this.w, r: Persona[] = [];
     const g = azar() * 6.28;
     for (let i = 0; i < n && this.bocas < TOPE; i++) {
-      const c = tribu.campamento;
+      const c = tribu.campamento, v = this.vecina(true);
+      if (!v) break;
+      this.mover(v.id, -1);
+      this.venidos = this.deDonde(v);
       const d = 34 - i * 2;
-      r.push(tribu.sumar(this.inventar(16 + Math.floor(azar() * 30)), c.x + Math.sin(g + i * 0.05) * d, c.z + Math.cos(g + i * 0.05) * d));
+      r.push(tribu.sumar(this.inventar(16 + Math.floor(azar() * 30), undefined, v.id), c.x + Math.sin(g + i * 0.05) * d, c.z + Math.cos(g + i * 0.05) * d));
     }
     if (r.length) this.g.ultima.gente = this.w.reloj.dias;
     return r;
@@ -228,11 +248,20 @@ export class Sociedad {
   private amanece(): void {
     const { tribu, azar, reloj, epoca, catalogo } = this.w, { g } = this;
     const c = tribu.campamento;
-    // Las criaturas empiezan a corretear a los seis días, que son medio año.
-    for (const b of g.bebes.filter((q) => reloj.dias - q.dia > 6)) {
+    const anio = reloj.def.diasPorAnio;
+    // Las criaturas van a cuestas hasta los dos años.
+    for (const b of g.bebes.filter((q) => reloj.dias - q.dia > anio * 2)) {
       g.bebes.splice(g.bebes.indexOf(b), 1);
-      tribu.sumar(this.inventar(3, b.nombre), c.x + 2, c.z + 2);
-      this.di({ que: 'gente', texto: `${b.nombre} ya anda y no hay quien le siga.` });
+      const p = tribu.sumar(this.inventar(2, b.nombre), c.x + 2, c.z + 2);
+      this.di({ que: 'gente', texto: `${p.def.nombre} ya anda y no hay quien le siga.` });
+    }
+    for (const p of tribu.personas) if (p.cumplir(reloj.dias, anio) && p.anios === 13) this.di({ que: 'gente', texto: `${p.def.nombre} ya tiene edad de trabajar con los mayores.` });
+    this.fuerzas();
+    for (const p of epoca.vecinos.pueblos) {
+      // Las demás tribus también tienen criaturas y también entierran a su gente.
+      const n = this.gente(p.id);
+      if (n > 3 && n < p.cuantos * 1.25 && azar() < n * 0.0032) this.mover(p.id, 1);
+      else if (n > 3 && azar() < n * 0.002) this.mover(p.id, -1);
     }
     if (this.sabe('pesca') && tribu.orilla(c.x, c.z)) {
       const n = 4 + Math.floor(azar() * 4);
@@ -245,29 +274,71 @@ export class Sociedad {
       this.di({ que: 'gente', texto: `${p.nombre} os manda un regalo: ${catalogo.objetos.get(s.objeto)!.nombre.toLowerCase()}.` });
       break;
     }
+    // Si nadie lo manda y no caben, a los tres días levantan otra choza por su cuenta.
+    const { cuenta } = g;
+    cuenta.sinTecho = tribu.plazas <= this.bocas && this.bocas < TOPE ? (cuenta.sinTecho ?? 0) + 1 : 0;
+    if (cuenta.sinTecho >= 3 && !tribu.obra && !tribu.ingenio.g.quiere && !tribu.levantar('choza')) { cuenta.sinTecho = 0; this.di({ que: 'aviso', texto: 'No cabían bien y se han puesto a levantar otra choza.' }); }
     // Con hambre o sin ánimo durante dos días, alguien se va.
     if (this.diasComida < 0.3 || g.animo < 24) g.ultima.hambre++; else g.ultima.hambre = 0;
     if (g.ultima.hambre >= 2 && tribu.personas.length > 8) {
       const p = [...tribu.personas].reverse().find((q) => !q.def.tu && !q.menor && tribu.disponible(q));
       if (p) {
         g.ultima.hambre = 0;
+        const v = this.vecina(false);
+        if (v) this.mover(v.id, 1);
         tribu.quitar(p);
-        this.di({ que: 'triste', titulo: `${p.def.nombre} se va`, texto: `Se marcha a buscar vida en otra parte. ${this.diasComida < 0.5 ? 'Aquí no había qué comer.' : 'Aquí ya no estaba a gusto.'}` });
+        this.di({ que: 'triste', gran: true, titulo: `${p.def.nombre} se va`, texto: `Se marcha con ${v ? (this.conoce(v.id) ? `${v.nombre.charAt(0).toLowerCase()}${v.nombre.slice(1)}` : `otra gente, hacia ${tribu.haciaDe(v)}`) : 'otra gente'}. ${this.diasComida < 0.5 ? 'Aquí no había qué comer.' : 'Aquí ya no estaba a gusto.'}` });
       }
       return;
     }
-    const espera = reloj.dias - g.ultima.gente;
-    if (this.frena() || azar() > 0.35 + espera * 0.2) return;
-    const quien = tribu.personas.filter((p) => p.def.anios > 17 && p.def.anios < 44 && !p.viaje);
-    if (g.bebes.length < 3 && quien.length && azar() < 0.4) {
+    if (this.frena()) return;
+    const espera = Math.min(6, reloj.dias - g.ultima.gente);
+    const quien = tribu.personas.filter((p) => p.anios > 17 && p.anios < 44 && !p.viaje && !p.achaque);
+    if (g.bebes.length < 3 && quien.length > 1 && azar() < 0.01 * quien.length * (0.4 + espera * 0.3)) {
       const nombre = this.nombreLibre(), de = quien[Math.floor(azar() * quien.length)];
       g.bebes.push({ nombre, dia: reloj.dias });
       g.ultima.gente = reloj.dias;
-      this.di({ que: 'gente', titulo: `Ha nacido ${nombre}`, texto: `Ha nacido ${nombre}, de la familia de ${de.def.nombre}. Durante un tiempo irá a cuestas.` });
-    } else {
+      this.di({ que: 'nace', gran: true, titulo: `Ha nacido ${nombre}`, texto: `Ha nacido ${nombre}, de la familia de ${de.def.nombre}. Durante un tiempo irá a cuestas.` });
+    } else if (azar() < 0.07 + espera * 0.035) {
       const r = this.llegar(tribu.plazas - this.bocas > 1 && azar() < 0.4 ? 2 : 1);
-      if (r.length) this.di({ que: 'gente', titulo: r.length > 1 ? 'Llega gente' : `Llega ${r[0].def.nombre}`, texto: `${lista(r.map((p) => p.def.nombre))} ${r.length > 1 ? 'han visto' : 'ha visto'} el humo y ${r.length > 1 ? 'piden' : 'pide'} quedarse. Hay sitio y hay comida.` });
+      if (r.length) this.di({ que: 'gente', titulo: r.length > 1 ? 'Llega gente' : `Llega ${r[0].def.nombre}`, texto: `${lista(r.map((p) => p.def.nombre))} ${r.length > 1 ? 'vienen' : 'viene'} ${this.venidos}. ${r.length > 1 ? 'Piden' : 'Pide'} quedarse: aquí hay sitio y hay comida.` });
     }
+  }
+  /** A quien le pesan los años le fallan las fuerzas unos días antes. Nadie se va sin aviso. */
+  private fuerzas(): void {
+    const { tribu, azar, reloj } = this.w;
+    for (const p of [...tribu.personas]) {
+      if (p.def.tu || p === tribu.dentro) continue;
+      if (!p.achaque) {
+        const a = Math.max(0, p.anios - 50) / 26;
+        if (a && azar() < a * a * 0.045) {
+          p.achaque = { de: 'edad', dia: reloj.dias, fin: reloj.dias + 2 + azar() * 3 };
+          if (!p.viaje) tribu.liberar(p);
+          this.di({ que: 'achaque', gran: true, titulo: `A ${p.def.nombre} le faltan fuerzas`, texto: `Tiene ${p.anios} años y le cuesta levantarse. Pasa el día junto al fuego, contando cosas. Puede que no le quede mucho.` });
+        }
+      } else if (reloj.dias >= p.achaque.fin && !p.viaje) {
+        if (p.achaque.de === 'fiebre' && azar() > 0.4) { p.achaque = null; p.cuerpo.salud = 60; this.di({ que: 'gente', titulo: `${p.def.nombre} se levanta`, texto: 'La fiebre ha pasado. Pide algo de comer.' }); continue; }
+        this.despedir(p);
+      }
+    }
+  }
+  /** Muere alguien: la tribu se junta, le entierra y le recuerda. */
+  private despedir(p: Persona): void {
+    const { tribu, reloj } = this.w, dia = Math.floor(reloj.dias) + 1, m = loMejor(p), n = p.def.nombre;
+    const recuerdo = p.recuerdos.filter((q) => q.gusto > 0).pop()?.texto;
+    tribu.quitar(p);
+    tribu.enterrar(p);
+    for (const q of tribu.personas) { q.acordarse(dia, `Murió ${n}.`, -1); if (!q.viaje && tribu.disponible(q)) q.decir(n + '…', 4); }
+    this.g.animo = Math.max(0, this.g.animo - 12);
+    this.contar('muertes');
+    this.di({ que: 'muere', gran: true, titulo: `Ha muerto ${n}`, texto: `Tenía ${p.anios} años. Le entierran cerca de casa, con las piernas encogidas, y se quedan un rato en silencio. Nadie ${SABE[m].replace(/^la /, '')} como ${n}.${recuerdo ? ` Aún se cuenta: «${recuerdo}»` : ''}` });
+  }
+  /** Lo que se le ocurre a alguien, lo que sale mal y lo que funciona, contado a todos. */
+  invento(s: SucesoIngenio): void {
+    if (s.que === 'idea') { this.alSuceso({ que: 'idea', texto: s.texto }); return; }
+    if (s.que === 'aviso') { this.di({ que: 'aviso', texto: s.texto }); return; }
+    if (s.que === 'logra') { this.contar('inventos'); this.g.animo = Math.min(100, this.g.animo + 6); }
+    this.di({ que: 'invento', gran: s.que === 'logra', titulo: s.que === 'logra' ? `Lo han conseguido: ${s.invento.nombre.toLowerCase()}` : s.que === 'falla' ? 'No ha salido' : undefined, texto: s.texto });
   }
 
   // ── Otras tribus ──
@@ -333,7 +404,7 @@ export class Sociedad {
     if (!t.aprendido) r.push({ id: 'aprender', nombre: `Aprender: ${p.ensena.nombre}`, detalle: p.ensena.efecto, falta: t.trato < 30 ? 'Aún no hay confianza para eso' : undefined });
     if (t.trato >= 30 && !t.invitado) r.push({ id: 'fiesta', nombre: 'Invitar a vuestra fiesta', detalle: 'Vendrán la próxima vez que celebréis algo', falta: t.trato < 40 ? 'Con algo más de confianza vendrían' : undefined });
     if (t.trato >= AMIGOS && !h.includes('gente')) {
-      const no = this.bocas >= TOPE ? 'Ya sois todos los que caben' : this.w.tribu.plazas <= this.bocas ? 'No hay techo para nadie más' : this.w.reloj.dias - t.llego < 4 ? 'Hace poco que se vino alguien' : undefined;
+      const no = this.bocas >= TOPE ? 'Ya sois todos los que caben' : this.w.tribu.plazas <= this.bocas ? 'No hay techo para nadie más' : this.gente(p.id) < 8 ? 'Allí también son pocos' : this.w.reloj.dias - t.llego < 4 ? 'Hace poco que se vino alguien' : undefined;
       r.push({ id: 'gente', nombre: 'Que alguien se venga', detalle: 'Unir familias une tribus', falta: no });
     }
     r.push({ id: 'irse', nombre: 'Despedirse', detalle: 'Volver a casa' });
@@ -391,7 +462,8 @@ export class Sociedad {
       t.llego = this.w.reloj.dias;
       const n = this.w.tribu.plazas - this.bocas > 1 && azar() < 0.4 ? 2 : 1, q: string[] = [];
       for (let i = 0; i < n && this.bocas < TOPE; i++) {
-        const def = this.inventar(17 + Math.floor(azar() * 18));
+        const def = this.inventar(17 + Math.floor(azar() * 18), undefined, p.id);
+        this.mover(p.id, -1);
         const c = this.w.tribu.campamento;
         // Sale ya con el grupo y llega con él.
         const nueva = this.w.tribu.sumar(def, c.x, c.z);
@@ -567,11 +639,13 @@ export class Sociedad {
     }
   }
 
+  /** En un salto nadie mira: los grupos van por el camino corto. */
+  sinMirar = false;
   paso(dt: number): void {
     const { reloj, tribu } = this.w, { g } = this;
     for (const s of [...g.salidas]) this.avanzar(s, dt);
     if (this.visitas.length && tribu.fiesta < reloj.dias) this.visitas = [];
-    g.animo += (this.haciaDonde - g.animo) * (1 - Math.exp(-dt / 700));
+    g.animo += (this.haciaDonde - g.animo) * (1 - Math.exp(-(dt * 1200) / this.w.reloj.def.segundosPorDia / 700));
     if (alba(reloj.dias) !== g.ultima.dia) { g.ultima.dia = alba(reloj.dias); this.amanece(); }
     if ((this.repaso -= dt) < 0) { this.repaso = 1; this.revisarMeta(); this.recoger(); }
   }
@@ -580,7 +654,7 @@ export class Sociedad {
     const { tribu, foco, mapa, suelo } = this.w, van = this.de(s);
     for (const p of van) p.recordar();
     s.t += dt;
-    const d = this.donde(s), f = foco(), visto = Math.hypot(f.x - d.x, f.z - d.z) < A_LA_VISTA;
+    const d = this.donde(s), f = foco(), visto = !this.sinMirar && Math.hypot(f.x - d.x, f.z - d.z) < A_LA_VISTA;
     if (s.fase === 'alli') {
       this.formar(s, van, dt, visto, 0);
       this.alli(s);
@@ -689,7 +763,7 @@ export class Sociedad {
       const p = this.pueblo(s.pueblo), nuevo = !this.conoce(p.id);
       if (nuevo) this.subir(p.id, 10);
       this.trato(p.id).ultima = this.w.reloj.dias;
-      this.di({ que: 'encuentro', titulo: p.nombre, texto: nuevo ? p.saludo : 'Os reconocen de lejos y salen a recibiros.', salida: s }, nuevo);
+      this.di({ que: 'encuentro', gran: true, titulo: p.nombre, texto: nuevo ? p.saludo : 'Os reconocen de lejos y salen a recibiros.', salida: s }, nuevo);
       return;
     }
     this.w.mapa.ver(c.x, c.z, 520);
@@ -714,16 +788,17 @@ export class Sociedad {
     const { epoca, gen, catalogo, azar } = this.w, c = this.donde(s), h = epoca.vecinos.hallazgos[gen.biomaDominante(c.x, c.z)];
     s.notas.push(h.texto);
     for (let i = 0; i < s.quienes.length * 3; i++) s.carga.push(catalogo.simple(h.objeto, h.material));
-    if (this.bocas < TOPE && this.w.tribu.plazas > this.bocas && azar() < 0.16) {
-      const def = this.inventar(18 + Math.floor(azar() * 25)), a = this.w.tribu.campamento;
+    if (this.bocas < TOPE && this.w.tribu.plazas > this.bocas && azar() < 0.16 && this.vecina(true)) {
+      const v = this.vecina(true)!, def = this.inventar(18 + Math.floor(azar() * 25), undefined, v.id), a = this.w.tribu.campamento;
       const p = this.w.tribu.sumar(def, a.x, a.z);
       Object.assign(p.e, { x: c.x + 6, z: c.z + 6, y: this.w.suelo(c.x + 6, c.z + 6) });
       p.recordar();
       p.tarea = null;
       p.viaje = 'Se va con el grupo';
       s.quienes.push(def.id);
+      this.mover(v.id, -1);
       this.g.ultima.gente = this.w.reloj.dias;
-      this.di({ que: 'gente', titulo: `Se une ${def.nombre}`, texto: `El grupo ha encontrado a ${def.nombre}, que vagaba sin compañía desde hacía días. Se viene a casa.` });
+      this.di({ que: 'gente', titulo: `Se une ${def.nombre}`, texto: `El grupo ha encontrado a ${def.nombre}, que se había perdido. Viene ${this.deDonde(v)}, y se queda con vosotros.` });
     }
   }
   private cazar(s: Salida): void {

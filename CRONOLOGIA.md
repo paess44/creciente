@@ -4,7 +4,7 @@
 
 Las **etapas** son el avance dentro del juego. Las **fases** de `PLAN.md` son el orden en que se programa. Todas las fechas son a. C., aproximadas y del Próximo Oriente, salvo que se diga otra zona.
 
-Hay 80 técnicas: 42 demostradas, 28 probables, 3 hipótesis con fuente y 7 pendientes de fuente. Las etapas 1 y 2 están completas; de la 3 a la 8 solo hay esquema.
+Hay 85 técnicas: 43 demostradas, 30 probables, 3 hipótesis con fuente y 9 pendientes de fuente. Las etapas 1 y 2 están completas; de la 3 a la 8 solo hay esquema.
 
 ## Reglas de progresión
 
@@ -48,6 +48,8 @@ flowchart LR
     betun["Pegar con betún"]:::demostrado
     perro["Convivir con perros"]:::demostrado
     guardar["Secar y guardar comida"]:::hipotesis
+    odres["Odres para llevar agua"]:::pendiente
+    lenera["Leña seca a cubierto"]:::pendiente
   end
   subgraph etapa2["2. Primeras aldeas y cultivo"]
     siembra["Sembrar cereal silvestre"]:::probable
@@ -106,6 +108,10 @@ flowchart LR
   recolectar --> guardar
   cesteria --> guardar
   asar --> guardar
+  curtir --> odres
+  coser --> odres
+  fuego --> lenera
+  abrigo --> lenera
   siega --> siembra
   guardar --> siembra
   siembra --> semilla
@@ -161,9 +167,11 @@ flowchart LR
     trueque["Cambiar cosas con otros grupos"]:::antes
     cal["Quemar caliza para hacer cal"]:::antes
     barro["Muros de barro"]:::antes
+    hueso_asta["Hueso y asta pulidos"]:::antes
     cordel["Cordelería"]:::antes
     cesteria["Cestería"]:::antes
     moler["Moler en piedra"]:::antes
+    cuna["Partir madera con cuñas"]:::antes
     granero["Granero de suelo elevado"]:::antes
     relieve["Tallar relieves en piedra"]:::antes
     arrastre["Mover bloques con cuerdas y trineo"]:::antes
@@ -178,6 +186,7 @@ flowchart LR
     cobre_martillado["Cobre nativo martillado y recocido"]:::demostrado
     cal_masiva["Suelos y paredes de cal"]:::demostrado
     casa_rectangular["Casas rectangulares"]:::demostrado
+    pozo["Pozo de agua"]:::demostrado
     hilar["Hilar fibras y tejer sin telar"]:::probable
   end
   subgraph etapa4["4. Cerámica y leche"]
@@ -186,10 +195,12 @@ flowchart LR
     guiso["Guisos"]:::demostrado
     leche["Leche"]:::demostrado
     cuajar["Derivados de la leche"]:::probable
+    balsa_lluvia["Balsa para la lluvia"]:::probable
     sellos["Sellos y precintos de barro"]:::demostrado
     telar["Tela tejida"]:::demostrado
   end
   subgraph etapa5["5. Riego y oficios"]
+    zanja["Zanja que trae agua"]:::probable
     riego["Canales de riego"]:::probable
     horno["Horno de dos cámaras"]:::probable
     vela["Barco de juncos con vela"]:::probable
@@ -211,6 +222,7 @@ flowchart LR
   casa_redonda --> cal_masiva
   barro --> casa_rectangular
   hacha_tala --> casa_rectangular
+  hueso_asta --> pozo
   cordel --> hilar
   cesteria --> hilar
   barro --> ceramica
@@ -222,12 +234,15 @@ flowchart LR
   vacas --> leche
   coccion --> leche
   leche --> cuajar
+  cuna --> balsa_lluvia
   ceramica --> sellos
   granero --> sellos
   relieve --> sellos
   hilar --> telar
+  hueso_asta --> zanja
   trigo_domestico --> riego
   arrastre --> riego
+  zanja --> riego
   coccion --> horno
   barro --> horno
   cesteria --> vela
@@ -346,20 +361,20 @@ Grupos pequeños que se mueven entre pocos sitios, y algún campamento al que si
 | Retoque a presión | antes de 10.000 | Levante | Probable | `yaroshevich-2010`, `groman-2020` | Arco y flechas, Segar cereal silvestre, Puntas de flecha con muescas |
 | Cordelería | antes de 10.000 | Valle del Jordán | Demostrado | `nadel-1994` | Herramientas enmangadas, Arco y flechas, Lazos y trampas, Pesca con anzuelo y red, Cestería, Choza y lecho, Mover bloques con cuerdas y trineo, Cuentas de piedra verde, Hilar fibras y tejer sin telar |
 | Herramientas enmangadas | antes de 10.000 | Próximo Oriente | Demostrado | `ohalo-hoces`, `boeda-1996`, `yerkes-2012` | Partir madera con cuñas, Lanza, Segar cereal silvestre, Pegar con betún, Hachas para talar y desbastar |
-| Partir madera con cuñas | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | Arco y flechas, Casa redonda semienterrada, Granero de suelo elevado, Sacar grandes bloques, Mover bloques con cuerdas y trineo, Hachas para talar y desbastar |
-| Hueso y asta pulidos | antes de 10.000 | Levante | Demostrado | `belfer-cohen-1991` | Retoque a presión, Pesca con anzuelo y red, Coser pieles, Cestería |
+| Partir madera con cuñas | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | Arco y flechas, Casa redonda semienterrada, Granero de suelo elevado, Sacar grandes bloques, Mover bloques con cuerdas y trineo, Hachas para talar y desbastar, Balsa para la lluvia |
+| Hueso y asta pulidos | antes de 10.000 | Levante | Demostrado | `belfer-cohen-1991` | Retoque a presión, Pesca con anzuelo y red, Coser pieles, Cestería, Pozo de agua, Zanja que trae agua |
 | Lanza | antes de 10.000 | Levante | Probable | `yaroshevich-2010` | Despiece y tuétano |
 | Arco y flechas | antes de 10.000 | Levante | Probable | `yaroshevich-2010`, `groman-2020` | Puntas de flecha con muescas |
 | Lazos y trampas | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | (nada todavía) |
 | Pesca con anzuelo y red | antes de 10.000 | Valle del Jordán | Demostrado | `pedergnana-2021`, `nadel-1994`, `zohar-2018` | (nada todavía) |
 | Despiece y tuétano | antes de 10.000 | Hilazon Tachtit | Demostrado | `munro-grosman-2010` | Hueso y asta pulidos, Raspar y trabajar la piel, Convivir con perros |
-| Fuego por fricción | antes de 10.000 | Próximo Oriente | Probable | `goren-inbar-2012`, `piperno-2004` | Asar y cocinar en brasas, Cocer con piedras calientes, Pan plano, Quemar caliza para hacer cal, Pegar con betún, Cobre nativo martillado y recocido, Cocer en hoguera abierta |
+| Fuego por fricción | antes de 10.000 | Próximo Oriente | Probable | `goren-inbar-2012`, `piperno-2004` | Asar y cocinar en brasas, Cocer con piedras calientes, Pan plano, Quemar caliza para hacer cal, Pegar con betún, Leña seca a cubierto, Cobre nativo martillado y recocido, Cocer en hoguera abierta |
 | Asar y cocinar en brasas | antes de 10.000 | Próximo Oriente | Demostrado | `kabukcu-2022`, `piperno-2004` | Secar y guardar comida, Moler y cocinar para muchos |
 | Cocer con piedras calientes | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | (nada todavía) |
-| Raspar y trabajar la piel | antes de 10.000 | Levante | Probable | `belfer-cohen-1991` | Coser pieles, Aire forzado: soplete o fuelle |
-| Coser pieles | antes de 10.000 | Eurasia y Levante | Probable | `gilligan-2024`, `belfer-cohen-1991` | Cocer con piedras calientes |
+| Raspar y trabajar la piel | antes de 10.000 | Levante | Probable | `belfer-cohen-1991` | Coser pieles, Odres para llevar agua, Aire forzado: soplete o fuelle |
+| Coser pieles | antes de 10.000 | Eurasia y Levante | Probable | `gilligan-2024`, `belfer-cohen-1991` | Cocer con piedras calientes, Odres para llevar agua |
 | Cestería | antes de 10.000 | Levante | Probable | `belfer-cohen-1991`, `solazzo-2016` | Secar y guardar comida, Cambiar cosas con otros grupos, Hilar fibras y tejer sin telar, Vasijas de barro cocido, Barco de juncos con vela |
-| Choza y lecho | antes de 10.000 | Valle del Jordán | Demostrado | `nadel-2004` | Muros de barro |
+| Choza y lecho | antes de 10.000 | Valle del Jordán | Demostrado | `nadel-2004` | Leña seca a cubierto, Muros de barro |
 | Segar cereal silvestre | antes de 10.000 | Levante | Demostrado | `ohalo-hoces`, `belfer-cohen-1991` | Moler en piedra, Sembrar cereal silvestre |
 | Recolectar por estaciones | antes de 10.000 | Próximo Oriente | Demostrado | `kabukcu-2022`, `chogha-golan-2015` | Secar y guardar comida, Sembrar legumbres |
 | Moler en piedra | antes de 10.000 | Levante | Demostrado | `piperno-2004`, `elwad-basalto-2021`, `shubayqa-molienda` | Pan plano, Moler y cocinar para muchos, Guisos |
@@ -368,6 +383,8 @@ Grupos pequeños que se mueven entre pocos sitios, y algún campamento al que si
 | Pegar con betún | antes de 10.000 | Siria | Demostrado | `boeda-1996` | Barco de juncos con vela |
 | Convivir con perros | antes de 10.000 | Ain Mallaha | Demostrado | `davis-valla-1978` | Mantener a raya a los ratones, Rebaño de ovejas, Rebaño de cabras |
 | Secar y guardar comida | antes de 10.000 | Levante | Hipótesis | `kuijt-finlayson-2009`, `weissbrod-2017` | Sembrar cereal silvestre, Granero de suelo elevado, Cerdo |
+| Odres para llevar agua | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | (nada todavía) |
+| Leña seca a cubierto | antes de 10.000 | Próximo Oriente | Hipótesis, **pendiente** | ninguna | (nada todavía) |
 
 Notas:
 
@@ -382,6 +399,8 @@ Notas:
 - **Coser pieles.** No he encontrado agujas con ojo en el Levante de esta época. Punzones, sí.
 - **Quemar caliza para hacer cal.** Tu documento decía «a pequeña escala». La propia F3 habla de producción a gran escala al final del Natufiense, para cubrir tumbas.
 - **Secar y guardar comida.** La prueba directa de almacenes antes de las aldeas es escasa y discutida. Secar y ahumar carne no me consta con fuente.
+- **Odres para llevar agua.** La piel no se conserva. En el sur de África sí hay cáscaras de huevo de avestruz usadas como cantimploras hace unos 60.000 años.
+- **Leña seca a cubierto.** Que la leña seca rinde más es física. No he encontrado un cobertizo de leña de entonces.
 
 <details><summary>Fichas completas</summary>
 
@@ -661,6 +680,26 @@ Notas:
 - **Coste:** Atrae ratones: ya vivían con la gente hace 15.000 años.
 - **Ya se juega:** `hoyo`
 
+#### Odres para llevar agua
+
+- **Requisitos:** saber raspar y trabajar la piel, coser pieles; agua.
+- **Acciones:** coser, engrasar, colgar a la sombra.
+- **Principio:** La costura engrasada no deja salir el agua, y la que rezuma enfría la de dentro.
+- **Resultado:** mal, gotea; bien, llega medio lleno; muy bien, agua fresca todo el día.
+- **Fallos:** La costura se abre con el peso.
+- **Pistas:** «Una tripa llena de agua no se vacía sola.»
+- **Coste:** Pieles que ya no abrigan a nadie, y alguien que vaya a llenarlos.
+
+#### Leña seca a cubierto
+
+- **Requisitos:** saber fuego por fricción, choza y lecho; madera y ramas, hierba seca.
+- **Acciones:** apilar, tapar, esperar.
+- **Principio:** La leña verde gasta el fuego en secarse a sí misma.
+- **Resultado:** mal, sigue húmeda; bien, prende a la primera; muy bien, dura toda la noche.
+- **Fallos:** Se apila sobre el suelo mojado.
+- **Pistas:** «La rama del fondo de la choza arde mejor que la recién cortada.»
+- **Coste:** Ocupa sitio seco, y ahí se esconden las serpientes.
+
 </details>
 
 ## 2. Primeras aldeas y cultivo (9.600-8.800 a. C.)
@@ -909,11 +948,13 @@ Plantas y animales cambian poco a poco. Cazar y recolectar sigue saliendo a cuen
 | Cobre nativo martillado y recocido | 8.200-7.000 | Çayönü | Demostrado | `birch-2013` | Reducir mineral de cobre |
 | Suelos y paredes de cal | 8.700-7.000 | Levante | Demostrado | `friesem-2019`, `mignardi-2021` | (nada todavía) |
 | Casas rectangulares | 8.600-7.000 | Motza y Tell Qarassa | Demostrado | `khalaily-2007`, `balbo-2012` | (nada todavía) |
+| Pozo de agua | 8.600-8.200 | Kissonerga-Mylouthkia, Chipre | Demostrado | `peltenburg-mylouthkia` | (nada todavía) |
 | Hilar fibras y tejer sin telar | 8.000-7.000 | Nahal Hemar | Probable | `solazzo-2016`, `liu-2022` | Tela tejida |
 
 Notas:
 
 - **Primeros cambios en el vacuno.** La fecha de inicio cae en la etapa 2; se deja en la 3 porque el cambio dura siglos.
+- **Pozo de agua.** Tienen 8 o 9 metros, con huecos para manos y pies. Son de los más antiguos que se conocen.
 
 ## 4. Cerámica y leche (7.000-6.000 a. C.)
 
@@ -933,6 +974,7 @@ Vasijas para cocinar y guardar, leche, telas y las primeras marcas de propiedad.
 | Guisos | 7.000-6.000 | Çatalhöyük | Demostrado | `hendy-2018` | (nada todavía) |
 | Leche | 7.000-6.000 | Noroeste de Anatolia | Demostrado | `evershed-2008` | Derivados de la leche |
 | Derivados de la leche | 6.500-5.600 | Noroeste de Anatolia y Çatalhöyük | Probable | `evershed-2008`, `hendy-2018` | (nada todavía) |
+| Balsa para la lluvia | 6.800-6.000 | Wadi Abu Tulayha, sur de Jordania | Probable | `fujii-2010` | (nada todavía) |
 | Sellos y precintos de barro | 6.300-5.900 | Tell Sabi Abyad | Demostrado | `akkermans-duistermaat-1996`, `sellos-leiden` | Escritura |
 | Tela tejida | 6.700-6.500 | Çatalhöyük | Demostrado | `bender-jorgensen-2023` | Barco de juncos con vela, Tejidos de lana |
 
@@ -940,6 +982,7 @@ Notas:
 
 - **Cocer en hoguera abierta.** La llama llega a unos 960 °C, con algún pico de más de 1000. La pieza se queda más baja: entre 675 y 885 °C en los experimentos.
 - **Derivados de la leche.** Hay leche procesada. Qué hacían exactamente (cuajada, yogur o queso) no se sabe.
+- **Balsa para la lluvia.** Allí hay una cisterna grande y muretes que retienen la crecida. Que fueran los primeros es una interpretación de su excavador.
 - **Sellos y precintos de barro.** Tu documento los ponía en la etapa 5: son anteriores.
 - **Tela tejida.** Es el tejido más antiguo conservado. El tipo de telar no se conoce.
 
@@ -956,6 +999,7 @@ El agua se lleva al campo, hay quien vive de un oficio y se navega con vela.
 
 | Técnica | Fecha a. C. | Región | Certeza | Fuentes | Facilita |
 |---|---|---|---|---|---|
+| Zanja que trae agua | 6.000-5.000 | Tepe Pardis y Choga Mami | Probable | `gillmore-2009`, `helbaek-1972` | Canales de riego |
 | Canales de riego | 6.000-4.500 | Choga Mami | Probable | `helbaek-1972` | Oficios |
 | Horno de dos cámaras | 6.000-4.500 | Norte de Iraq | Probable | `cnrs-horno`, `squitieri-2022` | Oficios, Carbón vegetal |
 | Barco de juncos con vela | 5.500-5.000 | Kuwait (H3) | Probable | `carter-2006` | Navegación de larga distancia |
@@ -963,6 +1007,7 @@ El agua se lleva al campo, hay quien vive de un oficio y se navega con vela.
 
 Notas:
 
+- **Zanja que trae agua.** En Tepe Pardis hay un cauce hecho a mano de 1 metro de ancho y 24 centímetros de hondo. Antes de eso no me consta ninguno.
 - **Horno de dos cámaras.** No he podido confirmar el dato, muy repetido, de Yarim Tepe hacia 6000 a. C.
 - **Barco de juncos con vela.** Tu documento ponía la vela en la etapa 8. El mástil se ve en un dibujo sobre cerámica; los restos de barco son seguros.
 
@@ -1143,3 +1188,6 @@ Reducir el mineral (quitarle el oxígeno) y fundir el metal (hacerlo líquido, a
 | `twiss-2024` | K. C. Twiss, A. Bogaard, S. Haddow, M. Milella, J. S. Taylor, R. Veropoulidou et al. (2024). [“But some were more equal than others:” Exploring inequality at Neolithic Çatalhöyük](https://pmc.ncbi.nlm.nih.gov/articles/PMC11379307/). *PLOS ONE* | texto |
 | `wengrow-2025` | D. Wengrow, B. Hassett, H. Sağlamtimur et al. (2025). [Inequality at the Dawn of the Bronze Age: The Case of Başur Höyük, a ‘Royal’ Cemetery at the Margins of the Mesopotamian World](https://www.cambridge.org/core/product/19A5E0FB47541DB5B43BF8C5E93B7533/core-reader). *Cambridge Archaeological Journal* | texto |
 | `dietrich-feasting-2017` | O. Dietrich, J. Notroff y K. Schmidt (2017). [Feasting, Social Complexity, and the Emergence of the Early Neolithic of Upper Mesopotamia: A View from Göbekli Tepe](https://link.springer.com/chapter/10.1007/978-3-319-48402-0_5). *Springer* | resumen |
+| `peltenburg-mylouthkia` | E. Peltenburg et al. (s. f.). [Kissonerga-Mylouthkia, Cyprus 1976-1996](https://archaeologydataservice.ac.uk/archives/view/mylouthkia_ba_2009/overview.cfm). *Archaeology Data Service* | resumen, cita por confirmar |
+| `fujii-2010` | S. Fujii (2010). [Wadi Abu Tulayha: embalse, cisterna y barreras del Neolítico precerámico B](https://publication.doa.gov.jo/uploads/publications/27/ADAJ_2010_54-371-386.pdf). *Annual of the Department of Antiquities of Jordan 54* | resumen, cita por confirmar |
+| `gillmore-2009` | G. K. Gillmore et al. (2009). [Cauce artificial del Neolítico tardío en Tepe Pardis, llanura de Teherán](https://dro.dur.ac.uk/5979). *Durham University (repositorio)* | resumen, cita por confirmar |

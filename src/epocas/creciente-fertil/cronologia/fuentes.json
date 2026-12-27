@@ -359,5 +359,35 @@
   "publicacion": "Springer",
   "url": "https://link.springer.com/chapter/10.1007/978-3-319-48402-0_5",
   "comprobado": "resumen"
+ },
+ {
+  "id": "peltenburg-mylouthkia",
+  "autores": "E. Peltenburg et al.",
+  "anio": null,
+  "titulo": "Kissonerga-Mylouthkia, Cyprus 1976-1996",
+  "publicacion": "Archaeology Data Service",
+  "url": "https://archaeologydataservice.ac.uk/archives/view/mylouthkia_ba_2009/overview.cfm",
+  "comprobado": "resumen",
+  "citaPorConfirmar": true
+ },
+ {
+  "id": "fujii-2010",
+  "autores": "S. Fujii",
+  "anio": 2010,
+  "titulo": "Wadi Abu Tulayha: embalse, cisterna y barreras del Neolítico precerámico B",
+  "publicacion": "Annual of the Department of Antiquities of Jordan 54",
+  "url": "https://publication.doa.gov.jo/uploads/publications/27/ADAJ_2010_54-371-386.pdf",
+  "comprobado": "resumen",
+  "citaPorConfirmar": true
+ },
+ {
+  "id": "gillmore-2009",
+  "autores": "G. K. Gillmore et al.",
+  "anio": 2009,
+  "titulo": "Cauce artificial del Neolítico tardío en Tepe Pardis, llanura de Teherán",
+  "publicacion": "Durham University (repositorio)",
+  "url": "https://dro.dur.ac.uk/5979",
+  "comprobado": "resumen",
+  "citaPorConfirmar": true
  }
 ]

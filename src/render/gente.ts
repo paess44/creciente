@@ -78,7 +78,8 @@ export class Gente {
         f.empunar(m && this.vitrina.de(m), m?.def === 'lanza' || m?.def === 'sedal');
       }
       const lejos = this.bola.center.distanceTo(lente.position);
-      f.aumento = Gente.aumento(lejos);
+      // Quien es pequeño va creciendo con los años.
+      f.aumento = (Gente.aumento(lejos) * p.talla) / p.def.aspecto.talla;
       if (f.contorno) f.contorno.visible = lejos < 30;
       f.vestir(!!p.inv.puesto);
       f.tumbada = p.dormida;
@@ -106,7 +107,7 @@ export class Gente {
     if (cosa) this.poner(this.cosas, 0, this.oro, cosa.x, suelo(cosa.x, cosa.z), cosa.z, Math.max(cosa.r * 2, k * 1.1) * (1 + Math.sin(reloj * 4) * 0.04));
     elegidas.forEach((p, i) => {
       const s = Gente.sitio(p, t);
-      this.poner(this.aros, i, this.blanco, s.x, s.y, s.z, k * p.def.aspecto.talla);
+      this.poner(this.aros, i, this.blanco, s.x, s.y, s.z, k * p.talla);
       const q = p.tarea;
       if (q?.pedida && q.fase !== 'hace') this.poner(this.metas, n++, this.rojo, q.x, suelo(q.x, q.z), q.z, k * (0.75 + Math.sin(reloj * 5) * 0.12));
     });

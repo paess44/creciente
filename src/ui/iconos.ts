@@ -40,6 +40,17 @@ export const LUGAR_ICONO: Record<TipoLugar, string> = {
   choza: '<path fill="#b5a55a" d="M12 3C6 7 3 13 2.500 21h19C21 13 18 7 12 3z"/><path fill="#3a2a20" d="M12 10c-2.500 2-3.500 6-3.500 11h7c0-5-1-9-3.500-11z"/><path stroke="#6a4c33" stroke-width="1.500" d="M9 1.500l6 5M15 1.500l-6 5"/>',
   cesto: '<path fill="#c2a55c" d="M4 9h16c2 5 1 9-2 12H6C3 18 2 14 4 9z"/><path stroke="#0004" stroke-width="1.500" d="M3.500 13h17M4 17h16M9 9l1 12M15 9l-1 12"/><path fill="#a8894a" d="M3 9c1-3 5-5 9-5s8 2 9 5z"/><circle cx="12" cy="3.500" r="1.600" fill="#6a4c33"/>',
   hoyo: '<ellipse cx="12" cy="15" rx="10.500" ry="6" fill="#7a5a3c"/><ellipse cx="12" cy="14.500" rx="7.500" ry="3.800" fill="#2a1d14"/><path fill="#a39a8c" d="M3 9l6-3 8 1 3 4-7 2-8-1z"/><path fill="#fff3" d="M5 9l5-2 6 1-4 2z"/>',
+  odres: '<path stroke="#6a4c33" stroke-width="2.400" d="M3 5h18M5 5v16M19 5v16"/><path fill="#a8743f" d="M9 7c5 1 5 9 2 12-4 1-6-5-2-12zM15 7c4 2 4 7 2 10-3 1-5-5-2-10z"/>',
+  pozo: '<ellipse cx="12" cy="13" rx="10" ry="7" fill="#a39a8c"/><ellipse cx="12" cy="12.500" rx="6.500" ry="4" fill="#1d2b33"/><path fill="#7cc4e8" d="M7 14c3 2.500 7 2.500 10 0-2 3-8 3-10 0z"/><path stroke="#6a4c33" stroke-width="2" d="M4 4l16 3"/>',
+  balsa: '<ellipse cx="12" cy="13" rx="11" ry="7.500" fill="#8a6a46"/><ellipse cx="12" cy="13" rx="8" ry="5" fill="#5fa9c8"/><path stroke="#fff8" stroke-width="1.500" d="M8 12q2-1.500 4 0t4 0"/>',
+  zanja: '<path stroke="#8a6a46" stroke-width="9" d="M4 2c2 7 14 6 15 20"/><path stroke="#5fb4d8" stroke-width="4.500" d="M4 2c2 7 14 6 15 20"/>',
+  huerto: '<path stroke="#7a5a3c" stroke-width="2.400" d="M3 20h18M4 16h16"/><path stroke="#9cc25a" stroke-width="2" d="M7 16V7M12 16V5M17 16V7"/><path fill="#e9c860" d="M5.500 9c0-4 3-4 3 0zM10.500 7c0-5 3-5 3 0zM15.500 9c0-4 3-4 3 0z"/>',
+  trampas: '<path stroke="#6a4c33" stroke-width="2.400" d="M5 21V8c0-5 9-5 11 0"/><path stroke="#d8c48a" stroke-width="1.800" d="M16 8v3a4 4 0 1 1-.01 0"/>',
+  secadero: '<path stroke="#6a4c33" stroke-width="2.200" d="M4 21L6 4M20 21L18 4M4 6h16M5 12h14"/><path fill="#b0523c" d="M7 6h2.500v5H7zM11 6h2.500v6H11zM15 6h2.500v4H15zM8.500 12H11v5H8.500zM13.500 12H16v5h-2.500z"/>',
+  granero: '<path fill="#b5a55a" d="M12 2L3 9h18z"/><path fill="#c2a55c" d="M5 9h14v8H5z"/><path stroke="#6a4c33" stroke-width="2.200" d="M7 17v5M17 17v5M4 17h16"/>',
+  lenera: '<path fill="#b5a55a" d="M2 9L20 3l2 3L4 12z"/><g fill="#8a5a3a"><circle cx="7" cy="19" r="2.500"/><circle cx="12.500" cy="19" r="2.500"/><circle cx="18" cy="19" r="2.500"/><circle cx="9.700" cy="14.700" r="2.500"/><circle cx="15.200" cy="14.700" r="2.500"/></g>',
+  cantera: '<path fill="#a39a8c" d="M2 20l3-12 7-4 8 5 2 11z"/><path fill="#5a5048" d="M7 20l2-7 6-1 2 8z"/><path stroke="#fff5" stroke-width="1.400" d="M5 8l6 2 9-1"/>',
+  tumba: '<ellipse cx="12" cy="16" rx="9" ry="4.500" fill="#7a5a3c"/><g fill="#b5aa9a"><circle cx="7" cy="15" r="2.500"/><circle cx="12" cy="13" r="3"/><circle cx="17" cy="15" r="2.500"/><circle cx="12" cy="17.500" r="2.500"/></g>',
 };
 export const iconoLugar = (t: TipoLugar) => `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true">${LUGAR_ICONO[t]}</svg>`;
 

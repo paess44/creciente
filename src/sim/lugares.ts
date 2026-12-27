@@ -1,7 +1,9 @@
 import type { Objeto, TipoLugar } from './datos/tipos';
 
 /** Algo montado en el suelo. En una hoguera, `hasta` es el día en que se apaga; `guarda` es lo que hay dentro. */
-export interface Lugar { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hasta: number; guarda?: Objeto[] }
+export interface Lugar { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hasta: number; guarda?: Objeto[]; dato?: DatoLugar }
+/** Lo que hay que recordar de cada invento: agua que queda, lo limpia que está una zanja, cómo va el sembrado… */
+export interface DatoLugar { quien?: string; agua?: number; limpia?: number; cauce?: [number, number, number][]; hondo?: number; fase?: 'tierra' | 'sembrado' | 'maduro'; crece?: number; riego?: number; n?: number }
 
 export const LUGARES: Record<TipoLugar, { nombre: string; texto: string; radio: number; duraDias: number; max: number; guarda?: { kg: number; litros: number; ritmo: number } }> = {
   hoguera: { nombre: 'Hoguera', texto: 'Da calor y luz, asa la carne y espanta a las fieras.', radio: 5, duraDias: 0.3, max: 12 },
@@ -10,6 +12,17 @@ export const LUGARES: Record<TipoLugar, { nombre: string; texto: string; radio: 
   // `ritmo`: lo deprisa que se pasa dentro la comida; al aire es 1.
   cesto: { nombre: 'Cesto grande', texto: 'Guarda 40 kilos de lo que sea.', radio: 0.6, duraDias: 9999, max: 8, guarda: { kg: 40, litros: 60, ritmo: 0.85 } },
   hoyo: { nombre: 'Hoyo con tapa', texto: 'Guarda 90 kilos y conserva la comida más del doble de tiempo.', radio: 0.7, duraDias: 9999, max: 6, guarda: { kg: 90, litros: 120, ritmo: 0.4 } },
+  granero: { nombre: 'Granero en alto', texto: 'Guarda 220 kilos y casi nada se pasa.', radio: 1.6, duraDias: 9999, max: 2, guarda: { kg: 220, litros: 420, ritmo: 0.15 } },
+  odres: { nombre: 'Odres', texto: 'Agua fresca junto al fuego.', radio: 0.7, duraDias: 9999, max: 2 },
+  pozo: { nombre: 'Pozo', texto: 'Agua junto a casa todo el año.', radio: 1, duraDias: 9999, max: 3 },
+  balsa: { nombre: 'Balsa', texto: 'Guarda el agua de la lluvia.', radio: 2.5, duraDias: 9999, max: 2 },
+  zanja: { nombre: 'Zanja de agua', texto: 'Trae agua del río sin que nadie la cargue.', radio: 0.8, duraDias: 9999, max: 3 },
+  huerto: { nombre: 'Sembrado', texto: 'Se siembra en otoño y se siega en primavera.', radio: 3.4, duraDias: 9999, max: 2 },
+  trampas: { nombre: 'Lazos', texto: 'Cazan liebres mientras se hace otra cosa.', radio: 1.5, duraDias: 9999, max: 2 },
+  secadero: { nombre: 'Secadero', texto: 'La carne y el pescado aguantan mucho más.', radio: 1.1, duraDias: 9999, max: 2 },
+  lenera: { nombre: 'Leñera', texto: 'Leña seca: el fuego gasta menos.', radio: 1.2, duraDias: 9999, max: 1 },
+  cantera: { nombre: 'Cantera', texto: 'Buena piedra sin andar buscándola.', radio: 1.6, duraDias: 9999, max: 2 },
+  tumba: { nombre: 'Tumba', texto: 'Piedras puestas con cuidado.', radio: 0.6, duraDias: 9999, max: 60 },
 };
 /** Días de fuego que admite una hoguera. */
 export const FUEGO_MAX = 0.9;

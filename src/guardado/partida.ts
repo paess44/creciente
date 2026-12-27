@@ -9,14 +9,15 @@ import type { Suelto } from '../sim/faena';
 import { cuerpoSano, type EstadoCuerpo } from '../sim/cuerpo';
 import type { Cazados } from '../sim/fauna';
 import { guiaVeterana, MAX_ELEGIDOS, type GuiaGuardada } from '../sim/consejero';
-import { LUGARES, type Lugar } from '../sim/lugares';
+import { LUGARES, type DatoLugar, type Lugar } from '../sim/lugares';
+import { ingenioNuevo, type IngenioGuardado } from '../sim/tribu/ingenio';
 import type { ObraTribu, TribuGuardada } from '../sim/tribu/persona';
 import { aprendeNuevo, type AprendeGuardado } from '../sim/aprende';
 import { asuntosNuevos, type AsuntosGuardados } from '../sim/tribu/asuntos';
 import { sociedadNueva, type Salida, type SociedadGuardada } from '../sim/tribu/sociedad';
 import type { PersonaDef } from '../sim/datos/tipos';
 
-export const VERSION = 9;
+export const VERSION = 10;
 
 export interface Partida {
   juego: 'creciente';
@@ -107,8 +108,34 @@ const cuerpo = (v: any): EstadoCuerpo => Object.fromEntries(Object.entries(cuerp
 /** Lo que acaba escrito en pantalla no puede traer etiquetas. */
 const limpio = (t: string): string => t.replace(/[<>&"]/g, '').slice(0, 300);
 
+const cauce = (l: any): [number, number, number][] | undefined => { const r = lista(l).filter((q) => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite)); return r.length > 1 ? r.slice(0, 200) as [number, number, number][] : undefined; };
+/** Lo que se recuerda de un invento. Si falta algo, vale como recién hecho. */
+function dato(tipo: string, v: any): DatoLugar {
+  const uno = (n: any, si: number, max = 1) => (Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : si);
+  return {
+    ...(typeof v?.quien === 'string' ? { quien: limpio(v.quien) } : {}),
+    ...(tipo === 'odres' ? { agua: uno(v?.agua, 0, 20) } : {}), ...(tipo === 'balsa' ? { agua: uno(v?.agua, 0.3) } : {}),
+    ...(tipo === 'zanja' ? { cauce: cauce(v?.cauce), limpia: uno(v?.limpia, 1) } : {}), ...(tipo === 'pozo' ? { hondo: uno(v?.hondo, 2, 12) } : {}),
+    ...(tipo === 'huerto' ? { fase: ['sembrado', 'maduro'].includes(v?.fase) ? v.fase : 'tierra', crece: uno(v?.crece, 0), riego: uno(v?.riego, 0) } : {}),
+    ...(tipo === 'trampas' ? { n: Math.floor(uno(v?.n, 0, 4)), crece: uno(v?.crece, 0) } : {}),
+  };
+}
+const CON_DATO = ['odres', 'balsa', 'zanja', 'pozo', 'huerto', 'trampas', 'tumba', 'secadero', 'lenera', 'granero', 'cantera'];
+function ingenio(v: any, dias: number): IngenioGuardado {
+  const r = ingenioNuevo(dias);
+  if (!v || typeof v !== 'object') return r;
+  const q = v.quiere, n = (x: any, si: number) => (Number.isFinite(x) ? x : si);
+  return {
+    nivel: Object.fromEntries(Object.entries(numeros(v.nivel)).map(([k, x]) => [k, Math.max(0, Math.min(100, x))])), hechos: numeros(v.hechos), fallos: numeros(v.fallos), pausa: numeros(v.pausa),
+    ideas: Object.fromEntries(Object.entries(v.ideas ?? {}).filter(([, i]: any) => typeof i?.quien === 'string' && typeof i.problema === 'string' && Number.isFinite(i.dia))) as IngenioGuardado['ideas'],
+    quiere: typeof q?.id === 'string' && typeof q.quien === 'string' && Number.isFinite(q.dia) ? { id: q.id, quien: q.quien, dia: q.dia } : null,
+    ...(['x', 'z', 'dias'].every((k) => Number.isFinite(v.aqui?.[k])) ? { aqui: { x: v.aqui.x, z: v.aqui.z, dias: Math.max(0, v.aqui.dias) } } : {}),
+    perdida: Math.max(0, n(v.perdida, 0)), dia: Math.min(Math.floor(dias), n(v.dia, r.dia)), repaso: Math.min(dias, n(v.repaso, dias)),
+  };
+}
+
 /** Una persona con datos dañados se rehace; las demás no se tocan. */
-function tribu(v: any): TribuGuardada | null {
+function tribu(v: any, dias: number): TribuGuardada | null {
   const c = v?.campamento;
   if (!Number.isFinite(c?.x) || !Number.isFinite(c?.z)) return null;
   const t = (q: any) => (q && typeof q.que === 'string' && ['va', 'hace', 'vuelve'].includes(q.fase) && [q.x, q.z, q.t, q.dura, q.cerca].every(Number.isFinite) ? q : null);
@@ -122,7 +149,9 @@ function tribu(v: any): TribuGuardada | null {
     ...(Array.isArray(v.pedidos) ? { pedidos: v.pedidos.filter((q: any) => Number.isInteger(q?.id) && typeof q.tecnica === 'string' && typeof q.quien === 'string').slice(0, 3).map((q: any) => ({ id: q.id, tecnica: q.tecnica, ...(typeof q.material === 'string' ? { material: q.material } : {}), quien: q.quien, fallos: dentro(q.fallos, 0) })) } : {}),
     ...(opcional(v.vistos) ? { vistos: opcional(v.vistos) } : {}), ...(opcional(v.hechas) ? { hechas: opcional(v.hechas) } : {}),
     nuevas: defs.map((q) => ({ ...q, nombre: limpio(q.nombre) })), idas: lista(v.idas).filter((x) => typeof x === 'string'),
-    obra: o?.tipo in LUGARES && [o.x, o.y, o.z, o.giro, o.hecho, o.total].every(Number.isFinite) ? (o as ObraTribu) : null,
+    obra: o?.tipo in LUGARES && [o.x, o.y, o.z, o.giro, o.hecho, o.total].every(Number.isFinite) ? { ...(o as ObraTribu), ingenio: typeof o.ingenio === 'string' ? o.ingenio : undefined, cauce: cauce(o.cauce), quien: typeof o.quien === 'string' ? o.quien : undefined } : null,
+    ...(typeof v.senderos === 'string' && /^[0-9a-z,;]*$/.test(v.senderos) ? { senderos: v.senderos } : {}),
+    ingenio: ingenio(v.ingenio, dias),
     campamento: { x: c.x, z: c.z },
     personas: lista(v.personas).flatMap((p) => {
       try {
@@ -133,6 +162,9 @@ function tribu(v: any): TribuGuardada | null {
             fe: dentro(p.fe, 50), practica: Object.fromEntries(Object.entries(numeros(p.practica)).map(([k, n]) => [k, dentro(n, 0)])), mano: esObjeto(p.mano) ? p.mano : null, mayor: p.mayor === true,
             recuerdos: lista(p.recuerdos).filter((q) => Number.isFinite(q?.dia) && typeof q.texto === 'string').slice(-6).map((q) => ({ dia: q.dia, texto: limpio(q.texto), gusto: q.gusto < 0 ? -1 : 1 })),
           }),
+          desde: Number.isFinite(p.desde) ? Math.min(p.desde, dias) : dias,
+          sabe: lista(p.sabe).filter((q) => Number.isFinite(q?.x) && Number.isFinite(q?.z) && typeof q.a === 'string' && Number.isFinite(q.n) && Number.isFinite(q.dia)).slice(-16),
+          achaque: ['edad', 'fiebre'].includes(p.achaque?.de) && Number.isFinite(p.achaque.dia) && Number.isFinite(p.achaque.fin) ? { de: p.achaque.de, dia: p.achaque.dia, fin: p.achaque.fin } : null,
         }];
       } catch { return []; }
     }),
@@ -147,7 +179,7 @@ function sociedad(v: any, dias: number): SociedadGuardada {
   const punto = (q: any) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
   return {
     animo: Math.max(0, Math.min(100, n(v.animo, r.animo))), meta: Math.max(0, Math.floor(n(v.meta, 0))), logrado: lista(v.logrado).filter(Number.isInteger), cuenta: numeros(v.cuenta),
-    pueblos: Object.fromEntries(Object.entries(v.pueblos ?? {}).filter(([, t]: any) => Number.isFinite(t?.trato)).map(([k, t]: any) => [k, { trato: t.trato, aprendido: !!t.aprendido, invitado: !!t.invitado, ultima: n(t.ultima, -9), llego: n(t.llego, -9) }])),
+    pueblos: Object.fromEntries(Object.entries(v.pueblos ?? {}).filter(([, t]: any) => Number.isFinite(t?.trato)).map(([k, t]: any) => [k, { trato: t.trato, aprendido: !!t.aprendido, invitado: !!t.invitado, ultima: n(t.ultima, -9), llego: n(t.llego, -9), ...(Number.isFinite(t.gente) ? { gente: Math.max(0, Math.min(200, Math.round(t.gente))) } : {}) }])),
     // Una salida con datos dañados se da por acabada: su gente aparece en casa.
     salidas: lista(v.salidas).filter((s): s is Salida => ['explorar', 'cazar', 'visitar', 'mudarse'].includes(s?.que) && ['va', 'alli', 'vuelve'].includes(s.fase) && lista(s.ruta).length > 1 && s.ruta.every(punto)
       && [s.id, s.tramo, s.en, s.t].every(Number.isFinite) && s.tramo < s.ruta.length && Array.isArray(s.quienes) && (s.que !== 'visitar' || typeof s.pueblo === 'string') && (s.que !== 'cazar' || typeof s.animal === 'string') && (s.que !== 'mudarse' || !!s.casa))
@@ -192,6 +224,7 @@ export function deTexto(texto: string): Partida {
   // La versión 7 no decía en qué mapa se jugaba porque solo había uno: ahí se quedan.
   // La versión 6 no tenía metas, otras tribus ni salidas: se empieza por la primera meta, con lo que ya hay hecho.
   // La versión 8 no tenía carácter, confianza, preguntas ni encargos de herramientas: todo el mundo empieza a medias de fiarse.
+  // La versión 9 no llevaba la cuenta de los años, ni ideas, ni inventos: la edad cuenta desde el día en que se abre.
   const c = d.camara ?? {};
   return {
     juego: 'creciente',
@@ -209,11 +242,12 @@ export function deTexto(texto: string): Partida {
     sueltos: lista(d.sueltos).filter((q) => Number.isFinite(q?.x) && Number.isFinite(q?.y) && Number.isFinite(q?.z) && esObjeto(q?.o)),
     cuerpo: cuerpo(d.cuerpo),
     lugares: lista(d.lugares).filter((l) => l?.tipo in LUGARES && [l.x, l.y, l.z, l.giro, l.hasta].every(Number.isFinite))
-      .map((l) => (LUGARES[l.tipo as Lugar['tipo']].guarda ? { ...l, guarda: lista(l.guarda).filter(esObjeto) } : l)),
+      .filter((l) => l.tipo !== 'zanja' || cauce(l.dato?.cauce))
+      .map((l) => ({ ...l, ...(LUGARES[l.tipo as Lugar['tipo']].guarda ? { guarda: lista(l.guarda).filter(esObjeto) } : {}), ...(CON_DATO.includes(l.tipo) ? { dato: dato(l.tipo, l.dato) } : {}) })),
     cazados: d.cazados && typeof d.cazados === 'object' ? Object.fromEntries(Object.entries(d.cazados).filter(([, c]) => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite))) as Cazados : {},
     refugio: Number.isFinite(d.refugio?.x) && Number.isFinite(d.refugio?.z) ? { x: d.refugio.x, z: d.refugio.z } : null,
     guia: guia(d.guia),
-    tribu: tribu(d.tribu),
+    tribu: tribu(d.tribu, num(d.dias, 'tiempo')),
     sociedad: sociedad(d.sociedad, num(d.dias, 'tiempo')),
     asuntos: asuntos(d.asuntos),
     aprender: aprender(d.aprender),

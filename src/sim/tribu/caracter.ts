@@ -17,7 +17,7 @@ const DE_CARACTER: Record<string, Partial<Record<Mana, number>>> = {
 };
 /** Cómo se le da algo, de 0 a 1. Sale de la edad, de lo que suele hacer, del carácter y de lo practicado. Nunca del aspecto. */
 export function destreza(p: Persona, m: Mana): number {
-  const a = p.def.anios;
+  const a = p.anios;
   const fuerza = m === 'talar' || m === 'cazar';
   const edad = p.menor ? 0.14 : a < 17 ? 0.32 : a > 45 ? (fuerza ? 0.3 : 0.52) : 0.42;
   return limitar(edad + (GUSTO[p.def.suele][m] ?? 0) + (DE_CARACTER[p.caracter.id]?.[m] ?? 0) + 0.34 * (1 - Math.exp(-(p.practica[m] ?? 0) / 14)), 0, 1);

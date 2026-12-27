@@ -19,6 +19,7 @@ const ICONO: Record<Que, string> = {
   util: TRAZOS.golpear, cazar: LANZA, pescar: TRAZOS.pesca, perderse: PASOS, buscar: TRAZOS.otear, velar: 'M12 20C4 14 3 10 4 7.500 5.500 4 10 4 12 8c2-4 6.500-4 8-.500 1 2.500 0 6.500-8 12.500z',
   ir: PASOS, coger: TRAZOS.coger, guardar: TRAZOS.guardar, agua: TRAZOS.agua, fuego: TRAZOS.fuego, oficio: MANOS, comer: TRAZOS.comer,
   descansar: TRAZOS.descansar, dormir: TRAZOS.dormir, charlar: OIDO, mirar: TRAZOS.otear, corretear: PASOS, lazos: TRAZOS.coger, obra: MANOS, fiesta: 'M9 18a2.500 2.500 0 1 1-2.500-2.500H9zM9 15.500V5l10-2v11M19 14a2.500 2.500 0 1 1-2.500-2.500H19', huir: 'M12 3v11M12 18v2',
+  acarrear: TRAZOS.agua, limpiar: MANOS, sembrar: 'M12 21v-9M12 14c-5 0-6-3-6-6 4 0 6 2 6 6zM12 12c0-4 2-6 6-6 0 4-2 6-6 6z', segar: TRAZOS.coger, revisar: TRAZOS.coger, sacar: TRAZOS.golpear,
 };
 
 /** Una cara sencilla con los colores de cada cual, para reconocerla de lejos y en las listas. */
@@ -93,7 +94,7 @@ export class AltaUI {
     $('b-salir').onclick = () => { this.alSalir(); this.juego.salir(); };
     $('tiempo').onclick = (e) => {
       const v = (e.target as HTMLElement).closest('button')?.dataset.v;
-      if (v) this.juego.marcha = Number(v);
+      if (v) { this.juego.marcha = Number(v); if (v === '5') this.juego.aprende.pasa('rapido'); }
     };
     $('tarjeta').onclick = (e) => {
       const b = (e.target as HTMLElement).closest('button');
@@ -300,7 +301,7 @@ export class AltaUI {
     this.pintarPista(t);
     const c = j.tribu.campamento;
     $('a-casa').hidden = Math.hypot(j.alta.fx - c.x, j.alta.fz - c.z) < 38 && j.alta.dist < 75;
-    for (const b of $('tiempo').querySelectorAll('button')) b.classList.toggle('activo', Number(b.dataset.v) === j.marcha);
+    for (const b of $('tiempo').querySelectorAll<HTMLElement>('button[data-v]')) b.classList.toggle('activo', Number(b.dataset.v) === j.marcha);
     $('mandos').classList.toggle('parado', j.marcha === 0);
   }
   /** Lo tocado puede moverse, gastarse o desaparecer mientras se decide. */
@@ -347,7 +348,7 @@ export class AltaUI {
     const j = this.juego, cam = j.alta;
     const vistas = j.tribu.personas.flatMap((p) => {
       const s = Gente.sitio(p, j.entreGente);
-      const talla = 1.45 * p.def.aspecto.talla * (p.dormida ? 0.3 : p.e.modo === 'descansar' ? 0.8 : 1);
+      const talla = 1.45 * p.talla * (p.dormida ? 0.3 : p.e.modo === 'descansar' ? 0.8 : 1);
       const pies = cam.proyectar(s.x, s.y, s.z), arriba = cam.proyectar(s.x, s.y + talla, s.z);
       return arriba && this.dentroDePantalla(pies) ? [{ p, pies, arriba, alto: pies.y - arriba.y, elegida: j.elegidas.includes(p) }] : [];
     });
@@ -419,10 +420,10 @@ export class AltaUI {
         <p class="dicho">«${t.texto.replace(`${t.persona.def.nombre}: `, '')}»</p><div class="dos"><button data-a="otra">Que vaya otra persona</button><button data-a="insiste" class="principal"><span><b>Insistir</b><small>Irá, pero se fiará menos</small></span></button></div>`;
     } else if (t && p) {
       clase = 'cosa';
-      const como = p.cuerpo.salud < 45 ? 'Con heridas' : p.cuerpo.comida < 15 ? 'Con hambre' : p.cansancio > 72 ? 'Con mucho cansancio' : p.cansancio > 45 ? 'Algo de cansancio' : 'En forma';
+      const como = p.cuerpo.salud < 45 ? 'Con heridas' : p.cuerpo.comida < 15 ? 'Con hambre' : p.achaque ? (p.achaque.de === 'edad' ? 'Le faltan fuerzas' : 'Con fiebre') : p.cansancio > 72 ? 'Con mucho cansancio' : p.cansancio > 45 ? 'Algo de cansancio' : 'En forma';
       const viaje = j.sociedad.g.salidas.find((s) => s.fase === 'va' && s.que !== 'mudarse' && s.quienes.includes(p.def.id));
-      html = `<header><i>${cara(p)}</i><div><b>${p.def.nombre}</b><small>${p.def.anios} años · ${p.caracter.nombre} · ${como}</small></div><button data-a="cerrar" class="cerrar" aria-label="Soltar">${X}</button></header>
-        <p><b>${haciendo(p)}.</b>${p.tarea && !p.viaje ? ` <small>${p.tarea.porque}.</small>` : ''}</p><p>${fe(p)}</p>
+      html = `<header><i>${cara(p)}</i><div><b>${p.def.nombre}</b><small>${p.anios} años · ${p.caracter.nombre} · ${como}</small></div><button data-a="cerrar" class="cerrar" aria-label="Soltar">${X}</button></header>
+        <p><b>${haciendo(p)}.</b></p>${this.cabeza(p)}<p>${fe(p)}</p>
         <div class="dos"><button data-a="seguir" class="${j.siguiendo === p ? 'activo' : ''}">${trazo(TRAZOS.otear)}Seguir</button>${viaje ? `<button data-a="vuelve">${trazo(VUELVE)}Que vuelva</button>` : p.tarea?.pedida ? `<button data-a="suelta">${trazo(VUELVE)}A lo suyo</button>` : ''}<button data-a="ficha">Cómo es</button></div>
         <small class="nota">${j.tribu.disponible(p) ? `Toca cualquier cosa y se lo pides a ${p.def.nombre}.` : 'Ahora no puede atender recados.'}</small>`;
     }
@@ -432,6 +433,12 @@ export class AltaUI {
     caja.className = clase;
     caja.innerHTML = html;
     $('mandos').classList.toggle('contarjeta', !!html);
+  }
+  /** Por qué hace lo que hace y qué ha descartado. */
+  private cabeza(p: Persona): string {
+    if (p.viaje || !p.tarea) return '';
+    const q = p.tarea.pedida ? { porque: 'Se lo has pedido tú', dudas: [] } : p.piensa ?? { porque: p.tarea.porque, dudas: [] };
+    return `<div class="cabeza"><p>«${q.porque}.»</p>${q.dudas.slice(0, 2).map((d) => `<small>También pensó en ${d.texto}: ${d.pero}.</small>`).join('')}</div>`;
   }
   private htmlCosa(t: Extract<Tarjeta, { que: 'cosa' }>): string {
     const c = this.juego.tocada!;
@@ -462,6 +469,6 @@ export class AltaUI {
     const ver = !!html && !this.abierta;
     if (ver && $('pista').innerHTML !== html) $('pista').innerHTML = html;
     $('pista').hidden = !ver;
-    $('mandos').dataset.toca = !this.abierta && p?.senala?.startsWith('a-') ? p.senala : '';
+    $('mandos').dataset.toca = !this.abierta && p?.senala && /^[ab]-/.test(p.senala) ? p.senala : '';
   }
 }

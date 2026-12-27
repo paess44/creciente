@@ -108,7 +108,7 @@ Las otras tribus son vecinas antes que rivales: a cada una le sobra algo y le fa
 
 **Seres vivos.** Cadena alimentaria con población, hambre, cría y migración. Cazar o recoger de más se nota. Seleccionar semillas o crías lleva poco a poco a la domesticación. Se envejece; al morir alguien, queda lo que enseñó.
 
-**Tiempo.** Un día son 20 minutos y un año, 12 días, configurables. Pausa, normal y rápido. Con la app cerrada, el juego está en pausa.
+**Tiempo.** Un día son 10 minutos y un año, 12 días, configurables. Pausa, normal, rápido y saltos que se paran si pasa algo. Con la app cerrada, el juego está en pausa.
 
 **Técnica.** PWA en horizontal, sin conexión, sin cuentas ni modelos de IA externos. Guardado local con exportar e importar. 60 fps donde se pueda y nunca menos de 30.
 

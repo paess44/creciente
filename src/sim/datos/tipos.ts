@@ -258,7 +258,7 @@ export type FormaObjeto =
   | 'pez' | 'anzuelo' | 'sedal' | 'concha';
 
 /** Lo que se monta en el suelo y se queda ahí. */
-export type TipoLugar = 'hoguera' | 'cama' | 'choza' | 'cesto' | 'hoyo';
+export type TipoLugar = 'hoguera' | 'cama' | 'choza' | 'cesto' | 'hoyo' | 'odres' | 'pozo' | 'balsa' | 'huerto' | 'zanja' | 'trampas' | 'secadero' | 'granero' | 'lenera' | 'cantera' | 'tumba';
 
 export interface ObjetoDef extends Ficha {
   /** Para qué sirve, en una frase. */
@@ -395,7 +395,7 @@ export interface Aspecto {
 }
 /** Lo que alguien recoge más a gusto. */
 export type Afan = 'rama' | 'comida' | 'fibra' | 'piedra';
-export interface PersonaDef { id: string; nombre: string; anios: number; aspecto: Aspecto; suele: Afan; /** Id de `trato.json`. Quien no lo trae apuntado recibe siempre el mismo, por su id. */ caracter?: string; /** La persona de las partidas anteriores a la tribu. */ tu?: boolean }
+export interface PersonaDef { id: string; nombre: string; anios: number; aspecto: Aspecto; suele: Afan; /** Id de `trato.json`. Quien no lo trae apuntado recibe siempre el mismo, por su id. */ caracter?: string; /** La tribu de la que viene. */ de?: string; /** La persona de las partidas anteriores a la tribu. */ tu?: boolean }
 export interface TribuDef { nota: string; /** Técnicas que ya se practican en el campamento sin que nadie lo pida. */ oficios: string[]; personas: PersonaDef[] }
 
 /** Cómo es alguien por dentro. `miedo` y `terco`, de 0 a 1; el miedo puede ser negativo. */
@@ -412,7 +412,26 @@ export interface AprenderDef {
 }
 export interface TratoDef { nota: string; caracteres: CaracterDef[]; asuntos: AsuntoDef[]; /** Lo que se puede pedir que hagan. */ pedir: { objeto: string; para: string; un: string; el: string }[] }
 
+/** Algo que aprieta en casa y hace discurrir. */
+export interface ProblemaDef { id: string; nombre: string; corto: string }
+/** Una solución que se les puede ocurrir. `ficha` es la de la cronología, con lo que se sabe de verdad. */
+export interface InventoDef {
+  id: string; ficha: string; nombre: string; un: string;
+  problemas: string[];
+  lugar: TipoLugar;
+  /** Segundos de trabajo de una persona, más los de cada metro si se cava. */
+  trabajo: number; porMetro?: number;
+  material: Partial<Record<Afan, number>>;
+  objeto?: { id: string; n: number };
+  gente: number;
+  /** Probabilidad de que salga a la primera y cuánto alivia el problema, de 0 a 1. */
+  prueba: number; alivio: number;
+  idea: string; detalle: string; fallo: string; logrado: string; efecto: string; trae: string;
+}
+export interface IngenioDef { nota: string; problemas: ProblemaDef[]; inventos: InventoDef[] }
+
 export interface Epoca {
+  ingenio: IngenioDef;
   trato: TratoDef;
   aprender: AprenderDef;
   tribu: TribuDef;

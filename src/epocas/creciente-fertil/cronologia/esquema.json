@@ -275,6 +275,38 @@
     "principio": "Con esquinas se pueden añadir cuartos y poner vigas de igual largo."
   },
   {
+    "id": "pozo",
+    "nombre": "Pozo de agua",
+    "etapa": 3,
+    "fecha": [
+      -8600,
+      -8200
+    ],
+    "respaldo": {
+      "fuentes": [
+        "peltenburg-mylouthkia"
+      ],
+      "epoca": "PPNB antiguo de Chipre",
+      "region": "Kissonerga-Mylouthkia, Chipre",
+      "certeza": "demostrado",
+      "nota": "Tienen 8 o 9 metros, con huecos para manos y pies. Son de los más antiguos que se conocen."
+    },
+    "requiere": {
+      "tecnicas": [
+        "hueso-asta"
+      ],
+      "materiales": [
+        "agua",
+        "madera"
+      ],
+      "gente": 3
+    },
+    "produce": [
+      "agua-pozo"
+    ],
+    "principio": "Bajo tierra hay agua, más o menos a la altura del río más cercano."
+  },
+  {
     "id": "hilar",
     "nombre": "Hilar fibras y tejer sin telar",
     "etapa": 3,
@@ -477,6 +509,38 @@
     "principio": "Fermentar quita lactosa y conserva."
   },
   {
+    "id": "balsa-lluvia",
+    "nombre": "Balsa para la lluvia",
+    "etapa": 4,
+    "fecha": [
+      -6800,
+      -6000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "fujii-2010"
+      ],
+      "epoca": "PPNB final",
+      "region": "Wadi Abu Tulayha, sur de Jordania",
+      "certeza": "probable",
+      "nota": "Allí hay una cisterna grande y muretes que retienen la crecida. Que fueran los primeros es una interpretación de su excavador."
+    },
+    "requiere": {
+      "tecnicas": [
+        "cuna"
+      ],
+      "materiales": [
+        "arcilla",
+        "caliza"
+      ],
+      "gente": 4
+    },
+    "produce": [
+      "agua-guardada"
+    ],
+    "principio": "La arcilla pisada no deja pasar el agua."
+  },
+  {
     "id": "sellos",
     "nombre": "Sellos y precintos de barro",
     "etapa": 4,
@@ -544,6 +608,39 @@
     "principio": "Una serie de hilos tensa y otra que la cruza."
   },
   {
+    "id": "zanja",
+    "nombre": "Zanja que trae agua",
+    "etapa": 5,
+    "fecha": [
+      -6000,
+      -5000
+    ],
+    "respaldo": {
+      "fuentes": [
+        "gillmore-2009",
+        "helbaek-1972"
+      ],
+      "epoca": "Neolítico tardío",
+      "region": "Tepe Pardis y Choga Mami",
+      "certeza": "probable",
+      "nota": "En Tepe Pardis hay un cauce hecho a mano de 1 metro de ancho y 24 centímetros de hondo. Antes de eso no me consta ninguno."
+    },
+    "requiere": {
+      "tecnicas": [
+        "hueso-asta"
+      ],
+      "materiales": [
+        "agua",
+        "madera"
+      ],
+      "gente": 4
+    },
+    "produce": [
+      "agua-traida"
+    ],
+    "principio": "El agua va siempre cuesta abajo: basta con abrirle paso."
+  },
+  {
     "id": "riego",
     "nombre": "Canales de riego",
     "etapa": 5,
@@ -562,7 +659,8 @@
     "requiere": {
       "tecnicas": [
         "trigo-domestico",
-        "arrastre"
+        "arrastre",
+        "zanja"
       ],
       "materiales": [
         "agua",

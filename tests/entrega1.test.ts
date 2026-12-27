@@ -208,7 +208,7 @@ describe('lo que preguntan', () => {
       a.t.dejar([hachaDe(), ...Array.from({ length: 9 }, () => cat.simple('rama', 'madera-roble')), ...Array.from({ length: 3 }, () => cat.simple('fibra', 'fibra-vegetal'))]);
       const lobo = animal('lobo', a.t.campamento.x + 20, a.t.campamento.z);
       const antes = JSON.stringify([a.t.guardar(), a.g]);
-      (a.s as unknown as { preguntar(id: string, d: object): boolean }).preguntar(def.id, { quien: def.id === 'crecer' ? a.quien('teko') : p, otro: q, uno: r, objeto: 'cesta', fiera: lobo });
+      (a.s as unknown as { preguntar(id: string, d: object): boolean }).preguntar(def.id, { quien: def.id === 'crecer' ? a.quien('teko') : p, otro: q, uno: r, objeto: 'cesta', fiera: lobo, ...(def.id === 'invento' ? { inventos: [epoca.ingenio.inventos[2], epoca.ingenio.inventos[0]] } : {}) });
       const s = a.s.abierto!;
       const texto = a.s.responder(i === null ? null : def.respuestas[i].id);
       for (const x of [s.dice, texto, ...s.respuestas.flatMap((z) => [z.nombre, z.detalle]), ...p.recuerdos.map((z) => z.texto)]) expect(x, def.id).not.toMatch(/[{}]|undefined| {2}|^$/);

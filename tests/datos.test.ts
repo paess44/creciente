@@ -28,11 +28,11 @@ describe('rigor de los datos', () => {
 
 describe('tiempo', () => {
   const def = epoca.info.tiempo;
-  test('un día dura 20 minutos y un año 12 días', () => {
+  test('un día dura 10 minutos y un año 12 días', () => {
     const r = new Reloj(def, 0);
-    r.avanzar(20 * 60);
+    r.avanzar(10 * 60);
     expect(r.dias).toBeCloseTo(1);
-    r.avanzar(20 * 60 * 11);
+    r.avanzar(10 * 60 * 11);
     expect(r.anio).toBe(1);
   });
   test('el sol sale por el este, culmina al sur y de noche está bajo el horizonte', () => {

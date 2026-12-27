@@ -1,6 +1,7 @@
 import {
-  BufferAttribute, BufferGeometry, Group, Mesh, MeshLambertMaterial, Sphere, Vector3,
+  BufferAttribute, BufferGeometry, DataTexture, Group, LinearFilter, Mesh, MeshLambertMaterial, RedFormat, Sphere, UnsignedByteType, Vector2, Vector3,
 } from 'three';
+import type { Andares } from '../sim/mundo/andares';
 import { N, NIVEL_RAIZ, indicesParcela, ladoNivel, type DatosParcela } from '../sim/mundo/malla';
 import { claveParcela, seleccionar } from '../sim/mundo/parcelas';
 import type { Cuadrilla } from '../trabajador/cuadrilla';
@@ -49,8 +50,18 @@ const SUELO = `
     vec3 plano = cross( gx, gy );
     float roca = smoothstep( 0.16, 0.42, 1.0 - abs( plano.y ) / max( length( plano ), 1e-9 ) ) * ( 1.0 - 0.6 * verde );
     if ( roca > 0.0 && vViewPosition.z < 1400.0 ) diffuseColor.rgb *= 1.0 + ( textureLod( uGrano, vec2( ( q.x + q.y ) * 0.035, vMundo.y * 0.16 ), nivel - 3.4 ).g - 0.42 ) * 1.6 * roca * ( 1.0 - smoothstep( 300.0, 1400.0, vViewPosition.z ) );
+    // Senderos: tierra pisada, con el borde comido por la hierba.
+    vec2 s = ( q - uSendaO ) / 320.0;
+    if ( s.x > 0.0 && s.y > 0.0 && s.x < 1.0 && s.y < 1.0 ) {
+      float pisado = textureLod( uSendas, s, 0.0 ).r;
+      pisado = smoothstep( 0.12, 0.55, pisado + ( g.g - 0.42 ) * 0.5 * medio + ( m.b - 0.5 ) * 0.12 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.47, 0.335, 0.2 ) * ( 0.86 + 0.32 * t.g ), pisado * 0.8 );
+    }
     diffuseColor.rgb *= 0.8 + 0.4 * m.b;
   }`;
+
+/** Cuadros por lado del dibujo de los senderos; cada uno son 2,5 m. */
+const SENDAS = 128;
 
 interface Pieza { malla: Mesh; uso: number }
 
@@ -64,6 +75,8 @@ export class Terreno {
   private rangos: { value: Vector2Like }[] = [];
   private indice = new BufferAttribute(indicesParcela(), 1);
   private turno = 0;
+  private sendas = new DataTexture(new Uint8Array(SENDAS * SENDAS), SENDAS, SENDAS, RedFormat, UnsignedByteType);
+  private sendaO = { value: new Vector2(1e9, 1e9) };
   /** Parcelas que faltan para ver el entorno con todo el detalle. */
   faltan = 99;
   visibles = 0;
@@ -71,6 +84,8 @@ export class Terreno {
 
   constructor(private cuadrilla: Cuadrilla, detalle: number) {
     this.detalle = detalle;
+    this.sendas.magFilter = this.sendas.minFilter = LinearFilter;
+    this.sendas.unpackAlignment = 1;
     for (let n = 0; n <= NIVEL_RAIZ; n++) {
       const rango = { value: { x: 0, y: 1 } };
       this.rangos.push(rango);
@@ -81,6 +96,8 @@ export class Terreno {
         s.uniforms.uRango = rango;
         s.uniforms.uGrano = { value: texturaMundo() };
         s.uniforms.uSol = U.uSol;
+        s.uniforms.uSendas = { value: this.sendas };
+        s.uniforms.uSendaO = this.sendaO;
         s.vertexShader = s.vertexShader
           .replace('#include <common>', '#include <common>\nattribute float fundido;\nuniform vec3 uOjo;\nuniform vec3 uCentro;\nuniform vec2 uRango;\nvarying highp vec3 vMundo;')
           .replace('#include <begin_vertex>', `
@@ -98,7 +115,7 @@ export class Terreno {
           .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = pow( vColor.rgb, vec3( 2.2 ) );');
         // Los faldones (alfa 0) se iluminan como suelo llano para que no se distingan.
         s.fragmentShader = s.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying highp vec3 vMundo;\nuniform sampler2D uGrano;\nuniform vec3 uSol;')
+          .replace('#include <common>', '#include <common>\nvarying highp vec3 vMundo;\nuniform sampler2D uGrano;\nuniform vec3 uSol;\nuniform sampler2D uSendas;\nuniform vec2 uSendaO;')
           .replace('#include <color_fragment>', `#include <color_fragment>\n${SUELO}`)
           .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
           if ( vColor.a < 0.9985 ) normal = normalize( mat3( viewMatrix ) * vec3( 0.0, 1.0, 0.0 ) );`);
@@ -119,6 +136,18 @@ export class Terreno {
     const cambia = d < 1 !== this.detalle < 1;
     this.detalle = d;
     if (cambia) this.materiales.forEach((m) => this.grano(m));
+  }
+
+  /** Copia por dónde se ha pisado alrededor de casa. */
+  senderos(a: Andares, c: { x: number; z: number }): void {
+    const L = 320 / SENDAS, x0 = Math.floor(c.x / L - SENDAS / 2) * L, z0 = Math.floor(c.z / L - SENDAS / 2) * L, d = this.sendas.image.data as Uint8Array;
+    let cambia = this.sendaO.value.x !== x0 || this.sendaO.value.y !== z0;
+    this.sendaO.value.set(x0, z0);
+    for (let j = 0; j < SENDAS; j++) for (let i = 0; i < SENDAS; i++) {
+      const v = Math.min(255, Math.round(a.uso(x0 + (i + 0.5) * L, z0 + (j + 0.5) * L) * 255)), k = j * SENDAS + i;
+      if (Math.abs(d[k] - v) > 3) { d[k] = v; cambia = true; }
+    }
+    if (cambia) this.sendas.needsUpdate = true;
   }
 
   /** Decide qué se ve y pide lo que falta. Se llama unas pocas veces por segundo. */
@@ -190,6 +219,7 @@ export class Terreno {
   liberar(): void {
     for (const p of this.piezas.values()) p.malla.geometry.dispose();
     this.materiales.forEach((m) => m.dispose());
+    this.sendas.dispose();
   }
 }
 

@@ -1,5 +1,5 @@
 import type { Aprovechamiento } from '../datos/tipos';
-import { LUGARES } from '../lugares';
+import { LUGARES, type Lugar } from '../lugares';
 import { radioDe, type Blanco } from '../mundo/recursos';
 import { destreza, SABE } from './caracter';
 import type { Mana, Persona } from './persona';
@@ -17,6 +17,11 @@ export interface Cosa {
   opciones: Destino[];
 }
 
+/** Metros hasta un sitio. A una zanja se la toca en cualquier punto. */
+const lejosDe = (l: Lugar, x: number, z: number): number => (l.dato?.cauce ? Math.min(...l.dato.cauce.slice(1).map((b, i) => {
+  const a = l.dato!.cauce![i], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z);
+})) : Math.hypot(l.x - x, l.z - z));
 const lista = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] ?? '');
 /** Lo más que puede con una pieza una sola persona. */
 const SOLO = 65;
@@ -47,6 +52,34 @@ function deRecurso(t: Tribu, b: Blanco): Cosa {
   };
 }
 
+/** Lo que han discurrido ellos: cómo está y lo que da que hacer. */
+function deInvento(t: Tribu, l: Lugar): Cosa {
+  const d = l.dato ?? {}, aqui = { x: l.x, z: l.z }, b = t.ingenio.donde(l), op: Destino[] = [], de = d.quien ? ` Idea de ${d.quien}.` : '';
+  const beber = { que: 'agua' as const, ...b, verbo: 'Beber' };
+  let da = LUGARES[l.tipo].texto, r = LUGARES[l.tipo].radio + 0.4;
+  if (l.tipo === 'odres') { da = d.agua! >= 1 ? `Queda agua para ${Math.floor(d.agua!)} tragos` : 'Están vacíos'; op.push({ ...aqui, que: 'acarrear', verbo: 'Traer agua', mana: 'recoger' }); if (d.agua! >= 1) op.push(beber); }
+  else if (l.tipo === 'pozo') { da = `Unos ${String(d.hondo ?? 2).replace('.', ',')} metros de hondo.${de}`; op.push(beber); }
+  else if (l.tipo === 'balsa') { da = d.agua! > 0.65 ? 'Está llena' : d.agua! > 0.3 ? 'Tiene agua a medias' : d.agua! > 0.08 ? 'Queda poca agua' : 'Está seca hasta que llueva'; if (d.agua! > 0.08) op.push(beber); }
+  else if (l.tipo === 'zanja') {
+    const c = d.limpia ?? 1;
+    da = (c > 0.7 ? 'El agua corre limpia.' : c > 0.4 ? 'Empieza a llenarse de barro.' : c > 0.15 ? 'Se está cegando: hay que limpiarla.' : 'Cegada: no llega agua.') + de;
+    const m = d.cauce?.[Math.floor(d.cauce.length / 2)];
+    if (c > 0.15) op.push(beber);
+    if (m && c < 0.95) op[c < 0.5 ? 'unshift' : 'push']({ x: m[0], z: m[1], que: 'limpiar', verbo: 'Limpiar la zanja', mana: 'manos' });
+  } else if (l.tipo === 'huerto') {
+    const seco = (d.riego ?? 0) < 0.35;
+    da = d.fase === 'maduro' ? 'Maduro: hay que segarlo antes del verano' : d.fase === 'sembrado' ? `Creciendo.${seco ? ' Con agua cerca daría casi el doble.' : ' Le llega agua.'}` : 'La tierra espera. Se siembra en otoño o invierno, con grano';
+    if (d.fase === 'maduro') op.push({ ...aqui, que: 'segar', verbo: 'Segar', mana: 'recoger' });
+    else if (d.fase === 'tierra') op.push({ ...aqui, que: 'sembrar', verbo: 'Sembrar', mana: 'recoger', ...(t.ingenio.toca(l) ? {} : { falta: t.ingenio.estacion === 'otono' || t.ingenio.estacion === 'invierno' ? 'Hacen falta 8 puñados de grano en casa' : 'Ahora no es época: se siembra en otoño' }) });
+    r = 3.6;
+  } else if (l.tipo === 'trampas') { da = d.n ? `Hay ${d.n === 1 ? 'una liebre' : `${d.n} liebres`} en los lazos` : 'Hoy están vacíos. Mañana, quién sabe'; op.push({ ...aqui, que: 'revisar', verbo: 'Mirar los lazos', mana: 'cazar' }); }
+  else if (l.tipo === 'cantera') op.push({ ...aqui, que: 'sacar', verbo: 'Sacar piedra', mana: 'piedra' });
+  else if (l.tipo === 'tumba') da = d.quien ? `Aquí está ${d.quien}` : 'Alguien de la tribu';
+  else if (l.tipo === 'secadero' || l.tipo === 'lenera') da += de;
+  if (!op.length) op.push({ que: 'ir', x: l.x + LUGARES[l.tipo].radio + 1, z: l.z, verbo: l.tipo === 'tumba' ? 'Acercarse un rato' : 'Ir hasta allí', mana: 'rastrear' });
+  return { nombre: LUGARES[l.tipo].nombre, da, ...aqui, r, tipo: 'casa', opciones: op };
+}
+
 /** Qué hay donde se ha tocado. `margen`: metros que perdona el dedo. */
 export function cosaEn(t: Tribu, x: number, z: number, margen: number): Cosa {
   const { lugares, recursos } = t.w;
@@ -71,7 +104,7 @@ export function cosaEn(t: Tribu, x: number, z: number, margen: number): Cosa {
     return { b, hierba, n: b.distancia + (hierba ? m * 2 + 2 : 0) + (hay.length ? (hay.some((q) => !q.uso) ? 0 : 1) : 3) };
   }).filter((q) => !(q.hierba && q.b.distancia > 0.6)).sort((q, r) => q.n - r.n);
   const c = cosas[0];
-  const sitio = lugares.lista.map((q) => ({ q, d: Math.hypot(q.x - x, q.z - z) - (q.tipo === 'choza' ? 1.6 : 0.5) })).filter((q) => q.d < m).sort((q, r) => q.d - r.d)[0];
+  const sitio = lugares.lista.map((q) => ({ q, d: lejosDe(q, x, z) - (q.tipo === 'choza' ? 1.6 : q.tipo === 'huerto' ? 3 : q.tipo === 'balsa' ? 2 : 0.5) })).filter((q) => q.d < m).sort((q, r) => q.d - r.d)[0];
   // Lo que está más cerca del dedo gana.
   const l = sitio && !(c && !c.hierba && c.b.distancia < Math.max(0, sitio.d)) ? sitio.q : undefined;
   if (l) {
@@ -89,7 +122,8 @@ export function cosaEn(t: Tribu, x: number, z: number, margen: number): Cosa {
       }
       return { nombre: LUGARES[l.tipo].nombre, da: `Hay ${t.hay('comida')} raciones, ${t.hay('rama')} de leña, ${t.hay('fibra')} de fibra y ${t.hay('piedra')} piedras`, ...aqui, r: 0.9, tipo: 'cesto', opciones: op.length ? op.slice(0, 3) : [{ ...aqui, que: 'guardar', verbo: 'Guardar lo que lleva' }] };
     }
-    return { nombre: LUGARES[l.tipo].nombre, da: LUGARES[l.tipo].texto, ...aqui, r: 2.1, tipo: 'casa', opciones: [{ ...aqui, que: 'descansar', verbo: 'Descansar aquí' }] };
+    if (l.tipo === 'choza' || l.tipo === 'cama') return { nombre: LUGARES[l.tipo].nombre, da: LUGARES[l.tipo].texto, ...aqui, r: 2.1, tipo: 'casa', opciones: [{ ...aqui, que: 'descansar', verbo: 'Descansar aquí' }] };
+    return deInvento(t, l);
   }
   if (t.hondo(x, z) > 0.06) {
     const o = t.orilla(x, z, 30, true) ?? { x, z };

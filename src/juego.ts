@@ -29,6 +29,7 @@ import { CAPAS, listaElementos, Sembrador } from './sim/mundo/plantas';
 import { limitar, mezclar, normalizarAngulo, suave } from './sim/nucleo/mates';
 import { Personaje, SIN_ORDENES, estadoInicial, type Ordenes } from './sim/personaje/personaje';
 import { Reloj, direccionSol } from './sim/tiempo';
+import { Salto, type Cuanto } from './sim/salto';
 import { Aprende, aprendeNuevo, type Novedad } from './sim/aprende';
 import { Asuntos, asuntosNuevos, type Asunto } from './sim/tribu/asuntos';
 import type { Cosa } from './sim/tribu/cosas';
@@ -95,7 +96,10 @@ export class Juego {
   preguntando = false;
   elegidas: Persona[] = [];
   siguiendo: Persona | null = null;
-  /** 0 en pausa, 1 normal, 4 rápido. En pausa se puede mirar y encargar. */
+  /** Mientras se deja pasar el tiempo sin mirar. */
+  salto: Salto | null = null;
+  alSaltar: (s: Salto) => void = () => {};
+  /** 0 en pausa, 1 normal, 5 rápido. En pausa se puede mirar y encargar. */
   marcha = 1;
   readonly ritmo = new Ritmo();
   readonly catalogo: Catalogo;
@@ -232,6 +236,7 @@ export class Juego {
       libre: (x, z, r) => !plantas.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < r * r),
     }, { yo: { e: this.personaje.e, inv, cuerpo: this.vida.cuerpo.e }, guardada: partida?.tribu, centro });
     this.tribu.alSuceso = (s) => {
+      if (this.salto) { if (s.que === 'obra' || s.que === 'pedido') this.salto.notas.push({ dia: Math.floor(this.reloj.dias), texto: s.texto }); return; }
       if (s.que === 'herida') this.asuntos.herido(s.persona);
       this.aprende.pasa(s.que);
       if (s.que === 'pedido' && s.objeto) this.aprende.pasa(`hecho:${s.objeto}`);
@@ -252,7 +257,12 @@ export class Juego {
     }, social);
     // Los alrededores de casa los conoce todo el mundo.
     if (!partida) this.mapa.ver(this.tribu.campamento.x, this.tribu.campamento.z, 520);
-    this.sociedad.alSuceso = (s) => this.alSociedad(s);
+    this.sociedad.alSuceso = (s) => {
+      this.aprende.pasa(s.que);
+      if (!this.salto) { this.alSociedad(s); return; }
+      this.salto.oye(s);
+    };
+    this.tribu.ingenio.alSuceso = (s) => { this.sociedad.invento(s); this.aprende.pasa(s.que); };
     this.pueblos = new Pueblos(this.epoca, this.sociedad, this.solido, (x, z) => this.suelo.en(x, z), this.limite);
     this.gente = new Gente(this.tribu.personas, this.vitrina);
     this.vida.gente = () => this.tribu.intrusos();
@@ -264,7 +274,7 @@ export class Juego {
     };
     this.alta = new CamaraAlta(this.limite, (x, z) => Math.max(this.suelo.en(x, z), this.gen.agua(x, z, this.ag).nivel));
     this.faunaR = new FaunaRender(this.epoca.animales);
-    this.lugaresR = new LugaresRender(this.vitrina);
+    this.lugaresR = new LugaresRender(this.vitrina, (x, z) => this.suelo.en(x, z));
     this.pecesR = new PecesRender(this.epoca.peces);
     for (const o of inv.carga) for (const p of o.piezas) this.taller.visto(`material:${p.material}`);
     if (partida) Object.assign(this.camara, partida.camara);
@@ -542,10 +552,41 @@ export class Juego {
     const fuera = envejecer(inv.carga, dias, 1, this.catalogo);
     for (const o of fuera) this.mochila.sacar(claveDe(o), 0);
     for (const p of this.tribu.personas) if (p.inv !== inv) envejecer(p.inv.carga, dias, 1, this.catalogo);
-    const ahumada = this.sociedad.sabe('conserva') ? 0.45 : 1;
-    for (const l of this.vida.lugares.lista) if (l.guarda) fuera.push(...envejecer(l.guarda, dias, LUGARES[l.tipo].guarda!.ritmo * ahumada, this.catalogo));
+    // Ahumar y secar al aire conservan lo de casa.
+    const ahumada = (this.sociedad.sabe('conserva') ? 0.45 : 1) * (this.tribu.ingenio.tiene('secadero') ? 0.6 : 1);
+    for (const l of this.vida.lugares.lista) if (l.guarda) {
+      const q = envejecer(l.guarda, dias, LUGARES[l.tipo].guarda!.ritmo * ahumada, this.catalogo);
+      this.tribu.ingenio.pierde(q.length * 2);
+      fuera.push(...q);
+    }
     for (let i = this.faena.sueltos.length - 1; i >= 0; i--) if (envejecer([this.faena.sueltos[i].o], dias, 1.3, this.catalogo).length) this.faena.sueltos.splice(i, 1);
-    if (fuera.length) this.alSuceso({ tipo: 'pasada', objetos: fuera });
+    if (fuera.length && !this.salto) this.alSuceso({ tipo: 'pasada', objetos: fuera });
+  }
+
+  /** Deja pasar el tiempo sin mirarlo. Se para solo si ocurre algo gordo. */
+  saltar(cuanto: Cuanto): void {
+    if (this.salto || this.dentro) return;
+    this.siguiendo = null;
+    this.pausado = true;
+    this.salto = new Salto({ tribu: this.tribu, sociedad: this.sociedad, reloj: this.reloj, repasar: () => { this.vida.lugares.limpiar(); this.pasarComida(); } }, cuanto);
+    this.aprende.pasa('salto');
+  }
+  /** Se sigue contando desde donde se paró. */
+  seguirSalto(s: Salto): void {
+    const { hasta } = s;
+    this.saltar('anio');
+    if (this.salto) this.salto.hasta = Math.max(hasta, this.reloj.dias + 0.05);
+  }
+  /** Un poco de salto en cada fotograma: ni se cuelga ni va tan deprisa que no se lea nada. */
+  private pasarSalto(dt: number): void {
+    const s = this.salto!, tope = performance.now() + 12, meta = this.reloj.dias + dt * Math.max(0.55, (s.hasta - s.desde) / 7);
+    while (!s.acabado && this.reloj.dias < meta && performance.now() < tope) s.paso();
+    if (!s.acabado) return;
+    s.acabar();
+    this.salto = null;
+    this.vida.fauna.vaciar();
+    this.recursos.refrescar(this.centro.x, this.centro.z);
+    this.alSaltar(s);
   }
 
   /** Duerme hasta el amanecer. La interfaz pone el fundido. */
@@ -621,6 +662,7 @@ export class Juego {
     if (this.ritmo.medir(ms) && this.listo) this.redimensionar();
 
     const dentro = this.dentro;
+    if (this.salto && this.listo) this.pasarSalto(dt);
     if (!this.pausado && this.listo) {
       const marcha = dentro ? 1 : this.marcha;
       let giro = 0;
@@ -756,7 +798,9 @@ export class Juego {
     }
 
     this.cielo.cubrir(dentro ? 0 : this.alta.dist * 1.15);
-    this.cielo.actualizar(this.reloj, x, y, z);
+    // En un salto el sol no parpadea: se queda en la mañana y solo cambia con la estación.
+    this.cielo.actualizar(this.salto ? new Reloj(this.reloj.def, Math.floor(this.reloj.dias) + 0.34) : this.reloj, x, y, z);
+    if (this.cuadro % 90 === 2) this.terreno.senderos(this.tribu.andares, this.tribu.campamento);
     if (this.cuadro % 20 === 1) this.nubes.actualizar(this.reloj.dias);
     if (dentro) this.pintarManejada(x, y, z, this.pausado ? 0 : dt);
     const pasa = this.pausado ? 0 : dt * (dentro ? 1 : this.marcha);
@@ -770,7 +814,7 @@ export class Juego {
     this.lugaresR.volar(this.vida.proyectiles);
     const o = this.tribu.obra;
     if (this.obra?.lugar || !o) this.lugaresR.levantar(this.obra?.lugar ?? null, this.avanceObra);
-    else this.lugaresR.levantar({ ...o, hasta: 0 }, o.hecho / o.total);
+    else this.lugaresR.levantar({ ...o, hasta: 0, dato: { cauce: o.cauce, limpia: 1, fase: 'tierra', agua: 0 } }, o.hecho / o.total);
     this.pecesR.actualizar(this.vida.peces.vivos, this.vida.sedal, this.vida.entrePasos, U.uTiempo.value, this.figura.posicionMano(this.punta));
     this.sueltosR.actualizar(this.faena.sueltos);
     this.efectos.actualizar(this.pausado ? 0 : dt);

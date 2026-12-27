@@ -1,9 +1,11 @@
-import type { CaracterDef, Inventario, Objeto, PersonaDef, TipoLugar } from '../datos/tipos';
+import type { Afan, CaracterDef, Inventario, Objeto, PersonaDef, TipoLugar } from '../datos/tipos';
+import type { IngenioGuardado } from './ingenio';
 import type { EstadoCuerpo } from '../cuerpo';
 import type { Gesto } from '../faena';
 import type { EstadoPersonaje, Personaje } from '../personaje/personaje';
 
-export type Que = 'ir' | 'coger' | 'guardar' | 'agua' | 'fuego' | 'oficio' | 'comer' | 'descansar' | 'dormir' | 'charlar' | 'mirar' | 'corretear' | 'huir' | 'obra' | 'fiesta' | 'lazos' | 'util' | 'cazar' | 'pescar' | 'perderse' | 'buscar' | 'velar';
+export type Que = 'ir' | 'coger' | 'guardar' | 'agua' | 'fuego' | 'oficio' | 'comer' | 'descansar' | 'dormir' | 'charlar' | 'mirar' | 'corretear' | 'huir' | 'obra' | 'fiesta' | 'lazos' | 'util' | 'cazar' | 'pescar' | 'perderse' | 'buscar' | 'velar'
+  | 'acarrear' | 'limpiar' | 'sembrar' | 'segar' | 'revisar' | 'sacar';
 
 /** Lo que se le puede dar bien a alguien. */
 export type Mana = 'recoger' | 'talar' | 'piedra' | 'manos' | 'cazar' | 'rastrear';
@@ -50,6 +52,11 @@ export interface Tarea {
 
 export interface Recuerdo { dia: number; texto: string; /** Si le sentó bien (1) o mal (−1). */ gusto: number }
 
+/** Un sitio que alguien recuerda: `n` va de 0 (allí ya no queda) a 1 (había mucho). */
+export interface Sitio { a: Afan; x: number; z: number; n: number; dia: number }
+/** Le fallan las fuerzas o las heridas. `fin` es el día en que ya no se levanta, si no mejora antes. */
+export interface Achaque { de: 'edad' | 'fiebre'; dia: number; fin: number }
+
 export interface PersonaGuardada {
   id: string;
   e: EstadoPersonaje;
@@ -65,16 +72,23 @@ export interface PersonaGuardada {
   mano?: Objeto | null;
   /** Era pequeña y ya aprende con los mayores. */
   mayor?: boolean;
+  sabe?: Sitio[];
+  /** Día en que tenía los años de su ficha. */
+  desde?: number;
+  achaque?: Achaque | null;
 }
 /** Algo que se levanta entre varios. `hecho` y `total`, en segundos de trabajo de una persona. */
-export interface ObraTribu { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hecho: number; total: number }
+export interface ObraTribu { tipo: TipoLugar; x: number; y: number; z: number; giro: number; hecho: number; total: number; /** El invento que se levanta, por dónde va si es una zanja, cuántas veces ha salido mal y lo que hay que saber de él. */ ingenio?: string; cauce?: [number, number, number][]; fallos?: number; hondo?: number; quien?: string }
 export interface TribuGuardada {
   campamento: { x: number; z: number };
   personas: PersonaGuardada[];
   /** Quien se ha unido después de empezar, y quien se ha marchado. */
   nuevas?: PersonaDef[];
   idas?: string[];
+  /** Lo pisado alrededor de casa. */
+  senderos?: string;
   obra?: ObraTribu | null;
+  ingenio?: IngenioGuardado;
   pedidos?: Pedido[];
   /** Materiales y cosas que alguna vez han entrado en casa. */
   vistos?: string[];
@@ -95,6 +109,8 @@ export class Persona {
   dice = '';
   queda = 0;
   previa = { x: 0, y: 0, z: 0, rumbo: 0 };
+  /** Por dónde va: puntos, en cuál está y hacia dónde era. `no`: no hay paso. */
+  ruta: { x: number; z: number; l: [number, number][]; i: number; no: boolean; corta: boolean } | null = null;
   /** Rodeo en marcha cuando algo corta el paso. */
   rodeo = 0;
   lado = 1;
@@ -108,6 +124,12 @@ export class Persona {
   /** La herramienta que ha cogido del cesto para trabajar. */
   mano: Objeto | null = null;
   mayor = false;
+  /** Dónde ha visto cosas, y dónde ya no quedan. */
+  sabe: Sitio[] = [];
+  /** Lo último que ha sopesado, para poder contarlo. */
+  piensa: { porque: string; dudas: { texto: string; pero: string }[] } | null = null;
+  desde = 0;
+  achaque: Achaque | null = null;
   /** Segundos que le dura el no. */
   noQuiere = 0;
   /** Segundos hasta volver a mirar si hay peligro. */
@@ -123,13 +145,37 @@ export class Persona {
   }
 
   get e(): EstadoPersonaje { return this.mov.e; }
-  get menor(): boolean { return this.def.anios < 13 && !this.mayor; }
+  /** Lo que mide: quien es pequeño va creciendo. */
+  get talla(): number { const a = this.anios, t = this.def.aspecto.talla; return this.def.anios >= 16 || !this.edad ? t : a >= 17 ? 0.98 : Math.max(t, 0.45 + a * 0.031); }
+  cumplir(dias: number, anio: number): boolean { const e = Math.max(0, Math.floor((dias - this.desde) / anio)), si = e > this.edad; this.edad = e; return si; }
+  /** Años que tiene hoy. `edad` son los que han pasado desde que se le conoce. */
+  get anios(): number { return this.def.anios + this.edad; }
+  edad = 0;
+  get menor(): boolean { return this.anios < 13 && !this.mayor; }
+
+  /** Lo ligero que anda: cada cual a su paso, y con cansancio, carga o heridas, más despacio. */
+  get brio(): number {
+    const a = this.anios, edad = a < 13 ? 0.86 + a * 0.012 : a < 40 ? 1.04 : a < 55 ? 0.97 : 0.84;
+    return 1.28 * edad * (1 + (this.propio - 0.5) * 0.12) * (1 - Math.max(0, this.cansancio - 45) / 260) * (this.cuerpo.salud < 45 ? 0.75 : 1) * (this.brazos.length > 5 ? 0.92 : 1);
+  }
+  /** De 0 a 1, siempre el mismo para cada persona. */
+  get propio(): number {
+    let h = 7;
+    for (const c of this.def.id) h = (h * 31 + c.charCodeAt(0)) % 997;
+    return h / 997;
+  }
 
   fiarse(n: number): void { this.fe = Math.max(0, Math.min(100, this.fe + n)); }
   /** Guarda en la memoria algo que pasó por una decisión tuya. */
   acordarse(dia: number, texto: string, gusto: number): void {
     this.recuerdos.push({ dia, texto, gusto });
     if (this.recuerdos.length > 6) this.recuerdos.shift();
+  }
+  /** Apunta cómo está un sitio. Lo de muy cerca es el mismo sitio. */
+  anotar(a: Afan, x: number, z: number, n: number, dia: number): void {
+    this.sabe = this.sabe.filter((s) => s.a !== a || Math.hypot(s.x - x, s.z - z) > 14);
+    this.sabe.push({ a, x: Math.round(x), z: Math.round(z), n: Math.round(Math.min(1, n) * 100) / 100, dia: Math.round(dia * 10) / 10 });
+    if (this.sabe.length > 14) this.sabe.shift();
   }
   recordar(): void {
     const { x, y, z, rumbo } = this.e;
@@ -140,7 +186,7 @@ export class Persona {
     this.queda = segundos;
   }
   guardar(): PersonaGuardada {
-    return { id: this.def.id, e: { ...this.e }, inv: this.inv, cuerpo: this.cuerpo, cansancio: Math.round(this.cansancio), brazos: this.brazos, encargo: this.tarea?.pedida ? this.tarea : null, fe: Math.round(this.fe), practica: this.practica, recuerdos: this.recuerdos, mano: this.mano, mayor: this.mayor };
+    return { id: this.def.id, e: { ...this.e }, inv: this.inv, cuerpo: this.cuerpo, cansancio: Math.round(this.cansancio), brazos: this.brazos, encargo: this.tarea?.pedida ? this.tarea : null, fe: Math.round(this.fe), practica: this.practica, recuerdos: this.recuerdos, mano: this.mano, mayor: this.mayor, sabe: this.sabe, desde: this.desde, achaque: this.achaque };
   }
 }
 
@@ -172,6 +218,12 @@ export function haciendo(p: Persona): string {
     case 'perderse': return va ? 'Se ha alejado mucho' : 'No sabe volver';
     case 'buscar': return `Busca a ${t.nombre}`;
     case 'velar': return `Cuida de ${t.nombre}`;
+    case 'acarrear': return t.fase === 'vuelve' ? 'Trae agua en los odres' : 'Va a llenar los odres';
+    case 'limpiar': return va ? 'Va a limpiar la zanja' : 'Saca barro de la zanja';
+    case 'sembrar': return va ? 'Va al sembrado' : 'Siembra grano';
+    case 'segar': return t.fase === 'vuelve' ? 'Trae la cosecha' : va ? 'Va a segar' : 'Siega';
+    case 'revisar': return t.fase === 'vuelve' ? 'Trae lo que ha caído en los lazos' : va ? 'Va a mirar los lazos' : 'Vuelve a armar los lazos';
+    case 'sacar': return t.fase === 'vuelve' ? 'Trae piedra de la cantera' : va ? 'Va a la cantera' : 'Saca piedra';
     case 'huir': return 'Se pone a salvo junto al fuego';
   }
 }

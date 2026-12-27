@@ -25,7 +25,9 @@
       <div id="tiempo" role="group" aria-label="Paso del tiempo">
         <button data-v="0" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
         <button data-v="1" aria-label="Normal"><svg viewBox="0 0 24 24"><path d="M9 6l8 6-8 6z"/></svg></button>
-        <button data-v="4" aria-label="Rápido"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+        <button data-v="5" aria-label="Rápido"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+        <button id="b-salto" aria-label="Dejar pasar el tiempo"><svg viewBox="0 0 24 24"><path d="M3 17a9 9 0 0 1 18 0M12 3.500v2M4.500 7l1.500 1.500M19.500 7L18 8.500M2 20.500h20M8 17a4 4 0 0 1 8 0"/></svg></button>
+        <div id="elige-salto" hidden></div>
       </div>
       <button id="b-meta" aria-live="polite"></button>
       <button id="b-salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M7 12h13"/></svg><span>Salir</span></button>
@@ -82,6 +84,8 @@
     <div class="lista"><div class="rejilla"></div><div class="encargos"></div></div>
     <div class="derecha"><div class="ficha"></div><div class="pie"></div></div>
   </section>
+
+  <section id="salto" hidden role="status"><div class="corre"><h2></h2><p></p><div class="barra"><i></i></div><ul></ul></div><div class="hoja" hidden></div></section>
 
   <div id="velo" role="status"><p></p></div>
 

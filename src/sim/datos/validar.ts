@@ -1,3 +1,4 @@
+import { LUGARES } from '../lugares';
 import { BIOMAS, PARA, type Epoca, type Ficha } from './tipos';
 
 const CERTEZAS = ['demostrado', 'probable', 'hipotesis'];
@@ -111,6 +112,13 @@ export function validarEpoca(e: Epoca): string[] {
   for (const p of gente) if (!p.caracter || !caracteres.has(p.caracter)) errores.push(`tribu: ${p.id} no tiene carácter`);
   for (const c of e.trato.caracteres) if (!c.no.length || !c.manera.length || !c.hola.length) errores.push(`carácter ${c.id}: le faltan frases`);
   for (const a of e.trato.asuntos) if (a.respuestas.length < 2 || a.respuestas.length > 3 || !a.dice.length) errores.push(`asunto ${a.id}: tiene que preguntar algo con dos o tres respuestas`);
+  const males = new Set<string>(e.ingenio.problemas.map((p) => p.id));
+  for (const i of e.ingenio.inventos) {
+    if (!i.problemas.length || i.problemas.some((p) => !males.has(p))) errores.push(`invento ${i.id}: no arregla ningún problema conocido`);
+    if (!LUGARES[i.lugar]) errores.push(`invento ${i.id}: lugar desconocido ${i.lugar}`);
+    if (i.objeto && !objetos.has(i.objeto.id)) errores.push(`invento ${i.id}: objeto desconocido ${i.objeto.id}`);
+    if (!i.idea || !i.fallo || !i.logrado || !i.efecto || !i.trae) errores.push(`invento ${i.id}: le falta contar algo`);
+  }
   for (const p of e.trato.pedir) if (!e.tecnicas.some((t) => t.resultado.objeto === p.objeto)) errores.push(`pedir: nadie sabe hacer ${p.objeto}`);
   for (const id of e.tribu.oficios) {
     const t = e.tecnicas.find((q) => q.id === id);

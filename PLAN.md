@@ -6,8 +6,8 @@ Manda el cuarto documento del usuario: **un mundo cerrado que avanza solo**. Se 
 |---|---|---|
 | 1 | **El mapa real,** guardado versión 8 y pruebas | Hecho; falta medirlo en tu móvil |
 | 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Hecho y aprobado |
-| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste | Dentro de la entrega 2 |
-| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Repartida en cinco entregas, abajo. **La primera, hecha** |
+| 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste | Vecinos cerrados y edades, hechos; el motor de lejos, en la segunda parte de la entrega 2 |
+| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Repartida en cinco entregas, abajo. **La primera y media segunda, hechas** |
 | 4 | Tres ritmos, línea del tiempo, capas del mapa y el bloque 3 (menús, tareas, construir, marcas) | |
 | 5 | Nuevo aspecto (bloque 4): tres estilos y se elige | Adelantado porque lo pediste: suelo con textura y gente nueva. **Falta que elijas estilo** |
 
@@ -16,10 +16,27 @@ Manda el cuarto documento del usuario: **un mundo cerrado que avanza solo**. Se 
 Aprobadas. Cada una se prueba en el móvil antes de seguir.
 
 1. **Mandar y que te pregunten.** Tocar la cosa y va quien mejor lo hace; cámara nueva; tres botones (Tribu, Pedir, Mapa); se deja de entrar en la gente. Preguntas urgentes con el juego en pausa, carácter, confianza y negarse. Pedir qué herramienta y con qué. Guardado versión 9: antes de pasar tu partida, aviso y copia. **Hecha; falta que la pruebes.**
-2. **Un mundo que vive.** El motor conectado y la población cerrada; nacer, crecer y morir con aviso; saltos de tiempo que se paran si pasa algo; consejo de noche; la tribu elige quién habla por ella; al volver, un poco de tiempo ha pasado.
+2. **Un mundo que vive.** El motor conectado y la población cerrada; nacer, crecer y morir con aviso; saltos de tiempo que se paran si pasa algo; consejo de noche; la tribu elige quién habla por ella; al volver, un poco de tiempo ha pasado. **Primera parte hecha; falta que la pruebes.** Detalle abajo.
 3. **Familias y tratos.** Parejas, faltas y consejo, los cuatro pactos, exploraciones contadas y rumores.
 4. **Conflictos.** Agravios y señales, la pelea con tres órdenes, heridas que dejan marca, cautivos, paz, rencor y bandos.
 5. **Creencias y clanes.** Muertos, animales sagrados, fiestas y piedras; grupos hermanos; el poblado que levantan solos.
+
+## Entrega 2, primera parte. Gente que razona, inventos y tiempo
+
+- **Razonan.** Cada cual pesa lo que falta en casa, la luz que queda, lo lejos que está, quién va ya, su cansancio y su maña, y elige. En su tarjeta se lee por qué y qué ha descartado. Recuerdan dónde había cosas, no vuelven adonde se acabó y se lo cuentan al charlar. Beben antes de alejarse y guardan más en otoño.
+- **Se mueven.** Buscan por dónde rodear agua, cuestas, chozas y rocas; van en compañía si es lejos; lo muy pisado se vuelve sendero, se ve en el suelo y se anda más deprisa.
+- **Inventan por necesidad.** Seis problemas (agua, riego, comida, comida que se pasa, leña, piedra) suben y bajan solos. Cuando uno aprieta, alguien tiene una idea y te la cuenta con dos planes: el que más cuenta sale y el más ambicioso. Si no contestas, se deciden ellos. Puede fallar, y el fallo enseña. Diez inventos: odres, pozo, balsa, zanja, sembrado, lazos, secadero, granero, leñera y cantera. Cada uno pide su sitio (la zanja solo si el agua baja), su material y su gente, y trae otro trabajo.
+- **El sitio se gasta.** Cuanto más tiempo y más gente, más lejos hay que ir. Por eso se inventa, y por eso a veces conviene mudarse.
+- **Tiempo.** Un día dura diez minutos, la mitad que antes. Rápido, ×5. Saltos hasta mañana, una estación o un año, que se paran si nace, muere o enferma alguien, si algo se logra o si falta comida.
+- **Vida.** Cumplen años, crecen, nacen y mueren con días de aviso; se les entierra cerca. Quien llega sale de otra tribu, que lo pierde, y quien se va, llega a otra. La persona de partida no muere por ahora.
+- **Si no caben,** a los tres días levantan otra choza por su cuenta.
+- **Guardado 10,** con aviso y copia.
+
+Un año saltado y un año vivido dan resultados parecidos (prueba en `entrega2.test.ts`). Un año saltado cuesta unos 150 ms de cálculo.
+
+Medido igual que antes (mediana y p95 por fotograma, en ms, antes → ahora): campamento 8,9 y 11,1 → 11,4 y 14,0; en rápido 9,4 y 11,3 → 10,0 y 17,4; media distancia 7,6 y 9,9 → 7,9 y 10,4; de lejos 6,2 y 8,4 → 6,8 y 9,6. Los mismos triángulos. **Falta medirlo en un móvil de verdad.**
+
+**Segunda parte, sin hacer:** consejo de noche junto al fuego, elegir quién habla por ti, que pase un poco de tiempo al volver, el motor para las tierras lejanas y qué pasa si quedan muy pocos.
 
 ## Entrega 1. Mandar y que te pregunten
 

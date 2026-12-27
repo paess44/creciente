@@ -1377,5 +1377,102 @@
       "Lo que se seca al viento tarda en pudrirse."
     ],
     "coste": "Atrae ratones: ya vivían con la gente hace 15.000 años."
+  },
+  {
+    "id": "odres",
+    "nombre": "Odres para llevar agua",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin prueba directa encontrada",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "nota": "La piel no se conserva. En el sur de África sí hay cáscaras de huevo de avestruz usadas como cantimploras hace unos 60.000 años.",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "curtir",
+        "coser"
+      ],
+      "materiales": [
+        "agua"
+      ]
+    },
+    "produce": [
+      "agua-odre"
+    ],
+    "acciones": [
+      "coser",
+      "engrasar",
+      "colgar a la sombra"
+    ],
+    "principio": "La costura engrasada no deja salir el agua, y la que rezuma enfría la de dentro.",
+    "calidad": {
+      "mala": "Gotea",
+      "buena": "Llega medio lleno",
+      "excelente": "Agua fresca todo el día"
+    },
+    "fallos": [
+      "La costura se abre con el peso"
+    ],
+    "pistas": [
+      "Una tripa llena de agua no se vacía sola."
+    ],
+    "coste": "Pieles que ya no abrigan a nadie, y alguien que vaya a llenarlos."
+  },
+  {
+    "id": "lenera",
+    "nombre": "Leña seca a cubierto",
+    "etapa": 1,
+    "fecha": [
+      -10000,
+      -9600
+    ],
+    "yaSeSabia": true,
+    "respaldo": {
+      "fuentes": [],
+      "epoca": "Sin prueba directa encontrada",
+      "region": "Próximo Oriente",
+      "certeza": "hipotesis",
+      "nota": "Que la leña seca rinde más es física. No he encontrado un cobertizo de leña de entonces.",
+      "pendiente": true
+    },
+    "requiere": {
+      "tecnicas": [
+        "fuego",
+        "abrigo"
+      ],
+      "materiales": [
+        "madera",
+        "hierba"
+      ]
+    },
+    "produce": [
+      "lena-seca"
+    ],
+    "acciones": [
+      "apilar",
+      "tapar",
+      "esperar"
+    ],
+    "principio": "La leña verde gasta el fuego en secarse a sí misma.",
+    "calidad": {
+      "mala": "Sigue húmeda",
+      "buena": "Prende a la primera",
+      "excelente": "Dura toda la noche"
+    },
+    "fallos": [
+      "Se apila sobre el suelo mojado"
+    ],
+    "pistas": [
+      "La rama del fondo de la choza arde mejor que la recién cortada."
+    ],
+    "coste": "Ocupa sitio seco, y ahí se esconden las serpientes."
   }
 ]

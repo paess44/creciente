@@ -17,6 +17,7 @@ import { colorDe, GUIA, iconoObjeto, MARCAS, TRAZOS, trazo, VITALES } from './ui
 import { AltaUI } from './ui/alta';
 import { AsuntoUI } from './ui/asunto';
 import { PedirUI } from './ui/pedir';
+import { SaltoUI } from './ui/salto';
 import { TribuUI } from './ui/tribu';
 import { MapaUI } from './ui/mapa';
 import { Medidor } from './ui/medidor';
@@ -86,7 +87,7 @@ const tribuUI = new TribuUI({
   alAbrir: () => { alta.cerrar(); pedir.cerrar(); },
   guardar: () => guardar(),
   leyendo: () => alta.abiertaAhora,
-  ocupado: () => pregunta.abierta || pedir.abierto || ventana(),
+  ocupado: () => pregunta.abierta || pedir.abierto || saltoUI.abierto || ventana(),
 });
 const pedir = new PedirUI({
   avisar: (t, ms) => avisar(t, ms), suena,
@@ -98,10 +99,16 @@ const pregunta = new AsuntoUI({
   alAbrir: () => { alta.cerrar(); alta.entrada.soltarTodo(); tribuUI.cerrar(); pedir.cerrar(); $('mandos').classList.add('tapado'); },
   alCerrar: () => { $('mandos').classList.remove('tapado'); reanudar(); guardar(); },
 });
+const saltoUI = new SaltoUI({
+  suena, avisar: (t, ms) => avisar(t, ms),
+  alAbrir: () => { alta.cerrar(); alta.entrada.soltarTodo(); tribuUI.cerrar(); tribuUI.callar(); pedir.cerrar(); $('mandos').classList.add('tapado'); },
+  alCerrar: () => { $('mandos').classList.remove('tapado'); reanudar(); guardar(); },
+});
+$('zona-alta').addEventListener('pointerdown', () => saltoUI.recoger());
 /** Hay algo a toda pantalla que manda sobre lo demás. */
 const ventana = (): boolean => ['mapa', 'menu', 'dialogo', 'bolsa'].some((id) => !$(id).hidden) || $('velo').classList.contains('ver');
 /** El juego sigue, salvo que alguien espere respuesta. */
-function reanudar(): void { juego.pausado = tribuUI.tratando || pregunta.abierta; }
+function reanudar(): void { juego.pausado = tribuUI.tratando || pregunta.abierta || saltoUI.abierto; }
 alta.alSalir = () => { entrada.soltarTodo(); cerrarOpcionesAccion(); cerrarPaneles(); };
 
 /** Las partidas nuevas van en el mapa real; las de antes, en el suyo. */
@@ -129,6 +136,7 @@ async function arrancar(semilla: number, partida?: Partida): Promise<void> {
   juego.alSuceso = contar;
   alta.poner(juego);
   tribuUI.poner(juego);
+  saltoUI.poner(juego);
   pedir.poner(juego);
   pregunta.poner(juego);
   juego.ocupado = () => ({ ventana: ventana() || tribuUI.tratando || pregunta.abierta, mira: tribuUI.abierto || pedir.abierto || alta.abiertaAhora });
@@ -168,7 +176,8 @@ function avisarCambio(): void {
   const v = almacen.venia;
   if (!v) return;
   dialogo('Tu partida es de antes', [
-    'El juego ha cambiado: ahora mandas tocando las cosas, la tribu te pregunta y ya no se entra dentro de nadie. Tu gente, tu campamento y lo guardado siguen igual. Lo que cada cual llevaba encima pasa a los cestos.',
+    ...(v.version < 9 ? ['Ahora mandas tocando las cosas, la tribu te pregunta y ya no se entra dentro de nadie. Lo que cada cual llevaba encima pasa a los cestos.'] : []),
+    'La gente ahora cumple años: con el tiempo nace y muere gente, siempre con aviso. Tienen ideas cuando algo falta, y los días pasan el doble de deprisa. Tu gente, tu campamento y lo guardado siguen igual.',
     v.copiada ? 'Hay una copia de cómo estaba, por si quieres volver: Menú, Partida, Otras partidas.' : 'Aquí no cabe una copia automática. Guárdala en un archivo antes de seguir.',
   ], [
     { texto: 'Guardar en un archivo', hacer: () => { descargar(v.texto, 'creciente-antes'); return false; } },
@@ -830,7 +839,7 @@ function atenderConsejo(): void {
 $('consejo').onclick = atenderConsejo;
 function pintarUI(t: number): void {
   const e = juego.personaje.e;
-  const r = `Día ${juego.reloj.diaDelAnio} · ${juego.reloj.texto()}`;
+  const r = `${juego.reloj.anio ? `Año ${juego.reloj.anio + 1} · ` : ''}Día ${juego.reloj.diaDelAnio} · ${juego.reloj.texto()}`;
   if (r !== estadoUI.reloj) relojTexto.textContent = estadoUI.reloj = r;
   const a = juego.reloj.hora > 6 && juego.reloj.hora < 18 ? SOL : LUNA;
   if (a !== estadoUI.astro) $('astro').setAttribute('d', (estadoUI.astro = a));
@@ -856,6 +865,7 @@ function pintarUI(t: number): void {
   if (fuego && Math.random() < 0.12) sonido.crepita(1 - Math.hypot(fuego.x - oye.x, fuego.z - oye.z) / 12);
   alta.pintar(t);
   tribuUI.pintar(t);
+  saltoUI.pintar();
   pedir.cada(t);
   if (t - estadoUI.mini > 90) {
     estadoUI.mini = t;

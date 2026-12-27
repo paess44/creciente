@@ -433,6 +433,38 @@
         }
       ],
       "callado": "Espera un rato y se va arrastrando los pies."
+    },
+    {
+      "id": "invento",
+      "titulo": "Una idea",
+      "urge": false,
+      "dice": [
+        "{idea}"
+      ],
+      "respuestas": [
+        {
+          "id": "si",
+          "nombre": "{plan}",
+          "detalle": "{pide}",
+          "luego": "{quien} ya está marcando el sitio con un palo.",
+          "recuerdo": "Dijiste que sí a la idea de {quien}: {un}."
+        },
+        {
+          "id": "otra",
+          "nombre": "{plan2}",
+          "detalle": "{pide2}",
+          "luego": "{quien} se lo piensa. «También puede valer.»",
+          "recuerdo": "A {quien} le propusiste otra cosa: {un2}."
+        },
+        {
+          "id": "no",
+          "nombre": "Ahora no",
+          "detalle": "Seguiréis como hasta hoy",
+          "luego": "Se encoge de hombros. «Ya volveremos a hablar.»",
+          "recuerdo": "Dijiste que no a la idea de {quien}: {un}."
+        }
+      ],
+      "callado": "Nadie contesta. {quien} se queda mirando al suelo, pensando."
     }
   ],
   "pedir": [

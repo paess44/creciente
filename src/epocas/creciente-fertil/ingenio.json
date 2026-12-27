@@ -1,0 +1,286 @@
+{
+ "nota": "Los números de trabajo, material y suerte están pensados para jugar. Cada invento apunta a su ficha de la cronología, que dice qué se sabe de verdad y qué no.",
+ "problemas": [
+  {
+   "id": "agua",
+   "nombre": "El agua queda lejos",
+   "corto": "agua"
+  },
+  {
+   "id": "riego",
+   "nombre": "El sembrado pasa sed",
+   "corto": "riego"
+  },
+  {
+   "id": "comida",
+   "nombre": "La comida no llega",
+   "corto": "comida"
+  },
+  {
+   "id": "pasada",
+   "nombre": "La comida se echa a perder",
+   "corto": "guardar"
+  },
+  {
+   "id": "lena",
+   "nombre": "La leña no da abasto",
+   "corto": "leña"
+  },
+  {
+   "id": "piedra",
+   "nombre": "Falta piedra buena",
+   "corto": "piedra"
+  }
+ ],
+ "inventos": [
+  {
+   "id": "odres",
+   "ficha": "odres",
+   "nombre": "Odres para el agua",
+   "un": "unos odres",
+   "problemas": [
+    "agua"
+   ],
+   "lugar": "odres",
+   "trabajo": 90,
+   "material": {
+    "rama": 3,
+    "fibra": 4
+   },
+   "objeto": {
+    "id": "piel",
+    "n": 2
+   },
+   "gente": 2,
+   "prueba": 0.7,
+   "alivio": 0.55,
+   "idea": "Cada vez que tengo sed pierdo media mañana. ¿Y si cosemos pieles y traemos el agua aquí?",
+   "detalle": "Alguien los llenará cada día",
+   "fallo": "La costura se abre y se vacían por el camino. Hay que engrasarla.",
+   "logrado": "Los odres cuelgan junto al fuego, llenos.",
+   "efecto": "Se bebe en casa. Alguien tiene que ir a llenarlos.",
+   "trae": "Hay que llenarlos casi a diario."
+  },
+  {
+   "id": "zanja",
+   "ficha": "zanja",
+   "nombre": "Zanja de agua",
+   "un": "una zanja que traiga agua",
+   "problemas": [
+    "agua",
+    "riego"
+   ],
+   "lugar": "zanja",
+   "trabajo": 150,
+   "porMetro": 13,
+   "material": {
+    "rama": 6
+   },
+   "gente": 4,
+   "prueba": 0.4,
+   "alivio": 0.95,
+   "idea": "Mira el río: siempre va hacia abajo. Si le abrimos paso con palos, vendrá hasta aquí sin que nadie lo cargue.",
+   "detalle": "{metros} metros cavando entre varios",
+   "fallo": "El agua se para a medio camino: el fondo sube. Hay que cavar más hondo.",
+   "logrado": "El agua viene sola por la zanja. Los pequeños corren a su lado.",
+   "efecto": "Agua en casa sin cargarla, y riega el huerto.",
+   "trae": "El barro la va cegando: hay que limpiarla."
+  },
+  {
+   "id": "pozo",
+   "ficha": "pozo",
+   "nombre": "Pozo",
+   "un": "un pozo",
+   "problemas": [
+    "agua"
+   ],
+   "lugar": "pozo",
+   "trabajo": 110,
+   "porMetro": 75,
+   "material": {
+    "rama": 6,
+    "piedra": 5
+   },
+   "gente": 3,
+   "prueba": 0.5,
+   "alivio": 0.9,
+   "idea": "Donde cavé el hoyo, la tierra del fondo estaba mojada. Si seguimos bajando, ahí hay agua.",
+   "detalle": "Unos {metros} metros hacia abajo",
+   "fallo": "Se desmorona la pared antes de llegar. Hay que calzarla con piedras.",
+   "logrado": "Al fondo brilla el agua. Está fría y sabe a tierra.",
+   "efecto": "Agua junto a casa todo el año.",
+   "trae": "Un pozo no se lleva a cuestas: cuesta más mudarse."
+  },
+  {
+   "id": "balsa",
+   "ficha": "balsa-lluvia",
+   "nombre": "Balsa para la lluvia",
+   "un": "una balsa para la lluvia",
+   "problemas": [
+    "agua"
+   ],
+   "lugar": "balsa",
+   "trabajo": 330,
+   "material": {
+    "piedra": 6,
+    "fibra": 3
+   },
+   "gente": 4,
+   "prueba": 0.45,
+   "alivio": 0.6,
+   "idea": "Cuando llueve se hace un charco que dura días. ¿Y si lo hacemos más hondo y pisamos barro en el fondo?",
+   "detalle": "En verano se queda seca",
+   "fallo": "El agua se cuela por el fondo. Faltaba pisar más arcilla.",
+   "logrado": "La balsa aguanta el agua. Al amanecer vienen los pájaros.",
+   "efecto": "Guarda la lluvia del invierno cerca de casa.",
+   "trae": "En verano baja y cría barro."
+  },
+  {
+   "id": "trampas",
+   "ficha": "trampas",
+   "nombre": "Lazos en los pasos",
+   "un": "unos lazos",
+   "problemas": [
+    "comida"
+   ],
+   "lugar": "trampas",
+   "trabajo": 80,
+   "material": {
+    "rama": 4,
+    "fibra": 8
+   },
+   "gente": 2,
+   "prueba": 0.6,
+   "alivio": 0.45,
+   "idea": "Las liebres pasan siempre por el mismo sitio. Un cordel con un nudo podría esperar por nosotros.",
+   "detalle": "Cazan mientras se hace otra cosa",
+   "fallo": "El nudo no corre y se escapan. Hay que atarlo de otra forma.",
+   "logrado": "Primer lazo, primera liebre.",
+   "efecto": "Cada mañana puede haber alguna liebre.",
+   "trae": "Si no se recoge pronto, se la lleva un zorro."
+  },
+  {
+   "id": "huerto",
+   "ficha": "siembra",
+   "nombre": "Primer sembrado",
+   "un": "un sembrado",
+   "problemas": [
+    "comida"
+   ],
+   "lugar": "huerto",
+   "trabajo": 260,
+   "material": {
+    "rama": 4
+   },
+   "objeto": {
+    "id": "grano",
+    "n": 8
+   },
+   "gente": 3,
+   "prueba": 0.6,
+   "alivio": 0.8,
+   "idea": "Donde se nos cayó grano el año pasado hoy hay un corro verde. ¿Y si lo tiramos a propósito?",
+   "detalle": "Se siembra en otoño y se recoge en primavera",
+   "fallo": "Los pájaros se han comido casi todo. Había que taparlo con tierra.",
+   "logrado": "La tierra está limpia y abierta. Ahora toca esperar.",
+   "efecto": "Una cosecha cada primavera. Con agua cerca, casi el doble.",
+   "trae": "Ata a un sitio: el sembrado no se muda."
+  },
+  {
+   "id": "secadero",
+   "ficha": "guardar",
+   "nombre": "Secadero",
+   "un": "un secadero",
+   "problemas": [
+    "pasada"
+   ],
+   "lugar": "secadero",
+   "trabajo": 110,
+   "material": {
+    "rama": 10,
+    "fibra": 4
+   },
+   "gente": 2,
+   "prueba": 0.75,
+   "alivio": 0.7,
+   "idea": "La carne que quedó colgada al viento no huele mal. La del cesto, sí. Vamos a colgarla toda.",
+   "detalle": "Carne y pescado al aire",
+   "fallo": "Quedó a la sombra y se ha puesto verde. Le hace falta sol y viento.",
+   "logrado": "Tiras de carne al sol. Ya no hay prisa por comérsela.",
+   "efecto": "La carne y el pescado aguantan mucho más.",
+   "trae": "El olor llega lejos y no solo a la gente."
+  },
+  {
+   "id": "granero",
+   "ficha": "granero",
+   "nombre": "Granero en alto",
+   "un": "un granero",
+   "problemas": [
+    "pasada"
+   ],
+   "lugar": "granero",
+   "trabajo": 340,
+   "material": {
+    "rama": 16,
+    "fibra": 8,
+    "piedra": 4
+   },
+   "gente": 4,
+   "prueba": 0.55,
+   "alivio": 0.85,
+   "idea": "Lo del suelo se moja y lo muerden. Si lo subimos sobre piedras, pasará aire por debajo.",
+   "detalle": "Caben 220 kilos y dura mucho",
+   "fallo": "Una tabla tocaba el suelo y se ha mojado todo. Otra vez, más alto.",
+   "logrado": "El granero está en pie, con sitio para todo el invierno.",
+   "efecto": "Guarda mucho y casi nada se pasa.",
+   "trae": "Ahora hay algo que defender."
+  },
+  {
+   "id": "lenera",
+   "ficha": "lenera",
+   "nombre": "Leña a cubierto",
+   "un": "un cobertizo para la leña",
+   "problemas": [
+    "lena"
+   ],
+   "lugar": "lenera",
+   "trabajo": 100,
+   "material": {
+    "rama": 10,
+    "fibra": 5
+   },
+   "gente": 2,
+   "prueba": 0.8,
+   "alivio": 0.6,
+   "idea": "La rama que quedó dentro de la choza arde el doble que la verde. Vamos a guardarla toda a cubierto.",
+   "detalle": "Cada rama dura más",
+   "fallo": "Estaba sobre el suelo y ha cogido agua. Hay que levantarla.",
+   "logrado": "La leña está seca y a mano.",
+   "efecto": "El fuego gasta un tercio menos.",
+   "trae": "Hay que reponerla antes de quemarla."
+  },
+  {
+   "id": "cantera",
+   "ficha": "cantera",
+   "nombre": "Cantera pequeña",
+   "un": "una cantera",
+   "problemas": [
+    "piedra"
+   ],
+   "lugar": "cantera",
+   "trabajo": 170,
+   "material": {
+    "rama": 4
+   },
+   "gente": 3,
+   "prueba": 0.65,
+   "alivio": 0.8,
+   "idea": "Las buenas piedras asoman de la ladera. Si cavamos detrás, habrá más.",
+   "detalle": "Piedra sin andar buscándola",
+   "fallo": "Solo sale piedra podrida. Hay que ir más adentro.",
+   "logrado": "Detrás de la tierra hay sílex del bueno.",
+   "efecto": "Piedra siempre en el mismo sitio.",
+   "trae": "El agujero crece y se cae si nadie lo cuida."
+  }
+ ]
+}

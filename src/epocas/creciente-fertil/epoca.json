@@ -5,7 +5,7 @@
   "anioInicial": -10000,
   "region": "Próximo Oriente",
   "tiempo": {
-    "segundosPorDia": 1200,
+    "segundosPorDia": 600,
     "diasPorAnio": 12,
     "latitud": 37,
     "horaInicial": 0.33,

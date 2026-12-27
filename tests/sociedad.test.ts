@@ -178,7 +178,8 @@ describe('la tribu como sociedad', () => {
     const antes = a.s.bocas;
     // Sin mover a la tribu, los días pasan más deprisa.
     const dias = (n: number) => { for (let i = 0; i < n * 40; i++) { a.reloj.dias += 1 / 40; a.t.hoguera!.hasta = a.reloj.dias + 1; a.s.paso(1); } };
-    dias(8);
+    // Que nazca gente no quita que también llegue: se espera hasta ver las dos cosas.
+    for (let k = 0; k < 40 && !(a.t.guardar().nuevas!.length && a.s.bocas > antes + 1); k++) { dias(1); if (a.s.g.bebes.length > 1) a.s.g.bebes.pop(); }
     expect(a.s.bocas).toBeGreaterThan(antes + 1);
     expect(a.s.bocas).toBeLessThanOrEqual(TOPE);
     const g = JSON.parse(JSON.stringify(a.t.guardar()));

@@ -65,6 +65,14 @@ Cada vez que subas cambios se publica solo. Con cuenta gratuita el repositorio t
 3. Manda una expedición al oeste, hasta el mar, y otra al sur, al desierto.
 4. Abre el mapa al volver: lo que han visto tiene la forma real.
 
+## Qué probar en la entrega 2
+
+1. Toca a cualquiera: lee por qué hace lo que hace y qué ha descartado.
+2. Tribu → Hacer → Ideas: mira qué falta y di que prueben la zanja o el pozo. Ve a verlos cavar.
+3. El sol que sale, arriba: salta hasta mañana, luego una estación y luego un año. Fíjate en qué lo para.
+4. Mira el suelo entre el fuego y el agua a los pocos días: se marca el camino.
+5. Si tienen sembrado, toca la zanja cuando se ciegue y manda limpiarla.
+
 ## Qué probar en la vista desde fuera
 
 1. Mueve el territorio con un dedo, acerca con dos y gira con dos.

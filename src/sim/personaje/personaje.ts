@@ -58,6 +58,8 @@ export class Personaje {
   profundidad = 0;
   /** Velocidad vertical del último aterrizaje, se consume al animar. */
   impacto = 0;
+  /** Lo ligero que anda: 1 es lo normal. */
+  brio = 1;
   private ag: Agua = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   private soltado = 0;
   private salto = 0;
@@ -142,7 +144,7 @@ export class Personaje {
         else if (esprinta) vel = A.esprintar;
         else vel = fuerza < 0.62 ? A.andar * (0.45 + 0.9 * fuerza) : A.trotar * (0.55 + 0.45 * ((fuerza - 0.62) / 0.38));
         vel *= hacia > 0 ? 1 / (1 + 0.75 * hacia) : 1 / (1 + 0.25 * Math.max(0, -hacia - 0.4));
-        vel *= 1 - 0.52 * limitar(prof / A.vado, 0, 1);
+        vel *= (1 - 0.52 * limitar(prof / A.vado, 0, 1)) * this.brio;
       }
       gasto = esprinta ? A.gasto.esprintar * (1 + Math.max(0, hacia))
         : !mueve ? -A.recupera.parado : fuerza < 0.62 || e.agachado ? -A.recupera.andando : -A.recupera.trotando;

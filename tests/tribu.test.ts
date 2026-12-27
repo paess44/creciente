@@ -165,8 +165,9 @@ describe('la tribu', () => {
     const c = a.t.campamento;
     Object.assign(p.e, { x: c.x + 45, z: c.z, y: a.m.suelo.en(c.x + 45, c.z), modo: 'suelo' });
     a.animales.push({ def: epoca.animales.find((q) => q.caracter === 'caza')!, x: c.x + 55, z: c.z, estado: 'acecha' } as Animal);
-    a.pasar(25);
-    expect(lejos(p, a.t.hoguera!.x, a.t.hoguera!.z)).toBeLessThan(20);
+    let cerca = Infinity;
+    a.pasar(25, () => { cerca = Math.min(cerca, lejos(p, a.t.hoguera!.x, a.t.hoguera!.z)); });
+    expect(cerca).toBeLessThan(5);
   });
 
   test('a quien se maneja no se le cambia la tarea, y al soltarlo vuelve a lo suyo', () => {

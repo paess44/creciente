@@ -1,4 +1,4 @@
-import type { AsuntoDef, RespuestaDef } from '../datos/tipos';
+import type { AsuntoDef, InventoDef, RespuestaDef } from '../datos/tipos';
 import type { Animal } from '../fauna';
 import { destreza, practicar } from './caracter';
 import type { Persona } from './persona';
@@ -24,6 +24,8 @@ export interface Asunto {
   uno?: Persona;
   objeto?: string;
   fiera?: Animal;
+  /** Lo que proponen probar. */
+  inventos?: InventoDef[];
   dice: string;
   respuestas: (RespuestaDef & { nombre: string; detalle: string })[];
 }
@@ -33,7 +35,7 @@ const CADA = 290;
 /** Lo que se espera antes de otra urgente. */
 const RESPIRO = 75;
 /** Días que tarda en poder repetirse. */
-const DESCANSO: Record<string, number> = { voz: 1e9, herida: 0.15, fiebre: 1, fiera: 0.9, lena: 0.9, hambre: 1.2, pelea: 1.8, perdido: 3, idea: 0.8, crecer: 4 };
+const DESCANSO: Record<string, number> = { invento: 0.9, voz: 1e9, herida: 0.15, fiebre: 1, fiera: 0.9, lena: 0.9, hambre: 1.2, pelea: 1.8, perdido: 3, idea: 0.8, crecer: 4 };
 
 /** Lo que la tribu te pregunta. Todo sale de algo que pasa de verdad en el campamento. */
 export class Asuntos {
@@ -66,19 +68,22 @@ export class Asuntos {
     if (!this.heridas.includes(p)) this.heridas.push(p);
   }
 
-  private nombres(a: { quien: Persona; otro?: Persona; uno?: Persona; objeto?: string; fiera?: Animal }): (s: string) => string {
+  private nombres(a: { quien: Persona; otro?: Persona; uno?: Persona; objeto?: string; fiera?: Animal; inventos?: InventoDef[] }): (s: string) => string {
     const o = this.t.w.epoca.trato.pedir.find((q) => q.objeto === a.objeto);
     const r: Record<string, string> = {
       quien: a.quien.def.nombre, otro: a.otro?.def.nombre ?? '', uno: a.uno?.def.nombre ?? '', idea: (o?.para ?? '').toLowerCase(),
       fiera: a.fiera ? `Es un ${a.fiera.def.nombre.toLowerCase()}` : '', rastrea: this.rastreador([a.quien, a.otro])?.def.nombre ?? a.quien.def.nombre,
     };
+    const [i, j] = a.inventos ?? [];
+    if (i) Object.assign(r, { idea: i.idea, un: i.un, plan: `Probad con ${i.un}`, pide: this.t.ingenio.detalle(i.id) });
+    if (j) Object.assign(r, { un2: j.un, plan2: `Mejor ${j.un}`, pide2: this.t.ingenio.detalle(j.id) });
     return (s) => s.replace(/\{(\w+)\}/g, (_, k: string) => (k === 'cosa' ? o?.un ?? '' : r[k] ?? ''));
   }
   private rastreador(menos: (Persona | undefined)[] = []): Persona | undefined {
     return this.presentes().filter((p) => !p.menor && !menos.includes(p) && p.cuerpo.salud > 40).sort((a, b) => destreza(b, 'rastrear') - destreza(a, 'rastrear'))[0];
   }
 
-  private preguntar(id: string, d: { quien?: Persona; otro?: Persona; uno?: Persona; objeto?: string; fiera?: Animal }): boolean {
+  private preguntar(id: string, d: { quien?: Persona; otro?: Persona; uno?: Persona; objeto?: string; fiera?: Animal; inventos?: InventoDef[] }): boolean {
     if (!d.quien) return false;
     const def = this.def(id), a = { ...d, quien: d.quien }, n = this.nombres(a);
     const s = n(this.una(def.dice)!);
@@ -87,6 +92,7 @@ export class Asuntos {
     if (id === 'herida' && this.t.hay('fibra') < 2) respuestas = respuestas.filter((r) => r.id !== 'lavar');
     if (id === 'fiera' && this.t.hay('rama') < 5) respuestas = respuestas.filter((r) => r.id !== 'fuego');
     if (id === 'lena' && !this.vieja()) respuestas = respuestas.filter((r) => r.id !== 'mangos');
+    if (id === 'invento' && (d.inventos?.length ?? 0) < 2) respuestas = respuestas.filter((r) => r.id !== 'otra');
     // Quien habla se pone en pie; si dormía, se acaba de despertar.
     if (d.quien.dormida || d.quien.tarea?.que === 'dormir') this.t.liberar(d.quien);
     this.g.dia[id] = Math.round(this.dia * 100) / 100;
@@ -145,6 +151,9 @@ export class Asuntos {
     const { t } = this;
     if (t.esNoche || t.fiesta > this.dia) return;
     if (this.puede('voz')) { this.preguntar('voz', { quien: this.voz() }); return; }
+    // Una idea para arreglar algo que aprieta va antes que lo demás.
+    const q = this.puede('invento') ? t.ingenio.propuesta() : null;
+    if (q) { this.preguntar('invento', { quien: q.quien, inventos: q.inventos }); return; }
     const van: (() => boolean)[] = [];
     const mayores = this.presentes().filter((p) => !p.menor), crios = this.presentes().filter((p) => p.menor);
     const terca = mayores.filter((p) => p.caracter.terco >= 0.4);
@@ -152,7 +161,7 @@ export class Asuntos {
     if (this.puede('pelea') && util && terca.length && mayores.length > 2) van.push(() => { const uno = this.una(terca)!, otro = this.una(mayores.filter((p) => p !== uno))!; return this.preguntar('pelea', { quien: this.voz([uno, otro]), uno, otro, objeto: util.objeto }); });
     const ideas = t.pedidos.descubiertas().filter((q) => !t.hechas.has(t.pedidos.tecnica(q.objeto)!.id) && !t.pedidos.lista.some((p) => p.tecnica === t.pedidos.tecnica(q.objeto)!.id) && !t.pedidos.pega(q.objeto));
     if (this.puede('idea') && ideas.length) van.push(() => { const o = this.una(ideas)!; return this.preguntar('idea', { quien: t.pedidos.maestro(o.objeto), objeto: o.objeto }); });
-    const mayor = crios.filter((p) => p.def.anios >= 10)[0];
+    const mayor = crios.filter((p) => p.anios >= 10)[0];
     if (this.puede('crecer') && mayor && this.dia > 1.5) van.push(() => this.preguntar('crecer', { quien: mayor, uno: this.una(mayores) }));
     if (this.puede('perdido') && crios.length && t.w.reloj.hora < 16.5 && this.dia > 0.6) van.push(() => this.alejar(this.una(crios)!));
     this.una(van)?.();
@@ -192,7 +201,7 @@ export class Asuntos {
     let gusto = 1;
     switch (`${a.def.id}.${r.id}`) {
       case 'voz.ayuda': todos(4); break;
-      case 'voz.siempre': for (const p of gente) p.fiarse(p.caracter.miedo > 0.3 ? -2 : p.def.anios < 25 ? 7 : 3); break;
+      case 'voz.siempre': for (const p of gente) p.fiarse(p.caracter.miedo > 0.3 ? -2 : p.anios < 25 ? 7 : 3); break;
       case 'voz.vosotros': for (const p of gente) p.fiarse(p.caracter.terco >= 0.4 ? 8 : 1); break;
 
       case 'herida.lavar': t.sacar((o) => t.esDe(o, 'fibra'), 2); otro!.cuerpo.salud = Math.min(100, otro!.cuerpo.salud + 28); otro!.fiarse(8); quien.fiarse(3); this.cama(otro!, 40); break;
@@ -200,7 +209,7 @@ export class Asuntos {
       case 'herida.reposo': if (t.w.azar() < 0.65) this.g.fiebres.push({ id: otro!.def.id, dia: Math.round(this.dia * 100) / 100 }); otro!.fiarse(-2); gusto = -1; this.cama(otro!, 80); break;
 
       case 'fiebre.velar': t.empezar(quien, { que: 'velar', x: otro!.e.x + 0.9, z: otro!.e.z, cerca: 1.4, dura: 45, prisa: true, pedida: true, con: otro!.def.id, nombre: otro!.def.nombre, porque: 'Se lo has pedido' }); otro!.fiarse(9); quien.fiarse(2); this.cama(otro!, 90); break;
-      case 'fiebre.solo': otro!.cuerpo.salud = Math.max(22, otro!.cuerpo.salud - 16); otro!.fiarse(-10); quien.fiarse(-4); gusto = -1; this.cama(otro!, 110); break;
+      case 'fiebre.solo': otro!.cuerpo.salud = Math.max(22, otro!.cuerpo.salud - 16); otro!.fiarse(-10); quien.fiarse(-4); gusto = -1; this.cama(otro!, 110); if (!otro!.def.tu && t.w.azar() < 0.5) { otro!.achaque = { de: 'fiebre', dia: this.dia, fin: this.dia + 1.2 }; t.liberar(otro!); final += ' Respira mal. Esto puede acabar muy mal.'; } break;
 
       case 'fiera.fuego': t.avivar(5); this.fuera(a.fiera); todos(3); break;
       case 'fiera.gritar':
@@ -239,6 +248,14 @@ export class Asuntos {
         break;
       }
       case 'idea.ahora-no': quien.fiarse(-3); gusto = -1; break;
+
+      case 'invento.si': case 'invento.otra': {
+        const i = a.inventos![r.id === 'si' ? 0 : 1], no = t.ingenio.emprender(i.id, quien);
+        if (no) final = no;
+        quien.fiarse(r.id === 'si' ? 6 : 2);
+        break;
+      }
+      case 'invento.no': t.ingenio.aplazar(a.inventos!.map((i) => i.id)); quien.fiarse(-3); gusto = -1; break;
 
       case 'crecer.si': quien.mayor = true; quien.fiarse(12); practicar(quien, uno!.def.suele === 'comida' ? 'cazar' : uno!.def.suele === 'rama' ? 'talar' : uno!.def.suele === 'piedra' ? 'piedra' : 'manos', 8); uno!.fiarse(2); break;
       case 'crecer.poco': quien.fiarse(3); practicar(quien, 'manos', 5); break;

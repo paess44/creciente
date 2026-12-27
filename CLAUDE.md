@@ -49,6 +49,9 @@ npm run preview    sirve dist/ en la red local (puerto 4173)
 | `src/sim/tribu/` | `persona.ts` (cada una, con su física, mochila y cuerpo) y `tribu.ts` (campamento, qué decide cada cual, encargos y negativas) | Las doce primeras salen de `tribu.json` de la época; quien llega o nace se inventa con los nombres de `pueblos.json`. Con tests |
 | `src/sim/tribu/sociedad.ts`, `src/sim/mundo/caminos.ts` | Lo común: comida, ánimo, metas, quién llega o se va, salidas en grupo, trato con las otras tribus, fiesta y mudanza. `caminos.ts` busca por dónde llegar andando | Tribus, metas, rumores y hallazgos en `pueblos.json`. No funciona en la vista de antes. Con tests |
 | `src/sim/tribu/cosas.ts`, `caracter.ts`, `pedidos.ts`, `asuntos.ts` | Qué hay donde se toca y quién va; carácter, confianza, práctica y negarse; pedir una herramienta de principio a fin; las preguntas de la tribu | Textos, caracteres y situaciones en `trato.json`. Nunca pesa la etnia ni el aspecto. Con tests |
+| `src/sim/tribu/razon.ts`, `src/sim/mundo/andares.ts` | Qué hacer: lista de ideas con su peso, la elegida y por qué no las otras (`persona.piensa`), memoria de sitios. Por dónde ir: rutas en cuadros de 2,5 m, senderos y coste desde casa | Quien decide es siempre `pensar`/`escoger`; las urgencias (sed, sueño, miedo) van antes en `decidir`. Con tests |
+| `src/sim/tribu/ingenio.ts`, `parajes.ts` | De la necesidad al invento: mide problemas, reparte ideas, busca sitio, obra, fallo y mantenimiento | Datos en `ingenio.json`; cada invento lleva su `ficha` de la cronología. Nunca se mira la fecha. Mirar el terreno es caro: `estudiar()` lo hace a trozos |
+| `src/sim/salto.ts`, `src/ui/salto.ts` | Dejar pasar el tiempo: `Tribu.aLoLejos` cuenta por encima y se para con los sucesos `gran` | Saltar y vivir tienen que dar parecido: si se toca una economía, se toca la otra |
 | `src/sim/aprende.ts` | La guía de ahora: capítulos y pasos que se hacen jugando, avisos de primera vez y ayuda | Todo en `aprender.json`; la interfaz solo dice «ha pasado esto» con `pasa()` |
 | `src/ui/asunto.ts`, `src/ui/pedir.ts` | La pregunta abierta (para el juego) y la pantalla de pedir herramientas | Solo una cosa abierta a la vez (`main.ts`) |
 | `src/ui/tribu.ts`, `src/render/pueblos.ts` | Guía o meta a la vista, panel Tribu (con la ficha de cada cual), encuentros y noticias; campamentos de las otras tribus | El encuentro para el juego; todo lo demás no |
@@ -78,7 +81,7 @@ Decisiones que no hay que deshacer sin motivo:
 - De lejos la gente se dibuja hasta un tercio mayor (`Gente.aumento`) para que se la distinga; la física no cambia.
 - `Juego.dentro` es la persona que se lleva en la vista de antes. En el juego de ahora es siempre nadie: **no se entra en la gente** (lo pidió el usuario).
 - Las plantas y obstáculos se cargan alrededor de cada persona, detrás de lo que se ve: si no, atravesarían árboles lejos de la cámara.
-- La versión 6 del guardado añadió la tribu, la 7 la sociedad y el mapa de 12 km, la 8 qué mapa usa cada partida, y la 9 la confianza, los recuerdos, los encargos, las preguntas y la guía. Al abrir una de antes se avisa (`almacen.venia`). La que se deja al empezar otro mundo queda en `creciente.partida.apartada`. La partida anterior queda intacta en `creciente.partida.antes`; si ya había una de otra versión, pasa a `creciente.partida.antes.<versión>`.
+- La versión 6 del guardado añadió la tribu, la 7 la sociedad y el mapa de 12 km, la 8 qué mapa usa cada partida, y la 9 la confianza, los recuerdos, los encargos, las preguntas y la guía, y la 10 los años, la memoria, los senderos y los inventos (`lugar.dato`, `tribu.ingenio`). Al abrir una de antes se avisa (`almacen.venia`). La que se deja al empezar otro mundo queda en `creciente.partida.apartada`. La partida anterior queda intacta en `creciente.partida.antes`; si ya había una de otra versión, pasa a `creciente.partida.antes.<versión>`.
 - Hay dos mapas. `tierra: 'antigua'` es el inventado, de 12.288 m, y **no puede cambiar**: `tests/huella.json` guarda cómo era. `tierra: 'real'` es el Creciente Fértil, de 12.000 m, y lo usan las partidas nuevas. `epocaDe(id, tierra)` da la época con sus lugares ya puestos.
 - En el mapa real la geografía es fija y la semilla solo pone detalle. Donde no hay agua, el nivel es `SECO`: el Mar Muerto y Jericó están bajo el nivel del mar.
 - Los lugares con `desde` no existen para quien juega hasta ese año (`enUso`). Son oportunidades, nunca edificios que aparecen.
@@ -86,6 +89,8 @@ Decisiones que no hay que deshacer sin motivo:
 - La vista de antes (tercera persona) ya no sale en el menú; queda con `?vista-antes` en la dirección, para comparar, hasta que se quite.
 - Con una pregunta abierta el juego está parado (`juego.pausado`) pero la cámara se mueve (`juego.preguntando`). Al cerrar cualquier ventana se usa `reanudar()` de `main.ts`, que no sigue si alguien espera respuesta.
 - Pantalla de referencia: **798×275**, lo que queda dentro de la app de Claude. Nada se corta ahí y los botones miden 44 px o más.
+- Un día son 600 s (`segundosPorDia`): lo que dependa del día se escala con ese dato, nunca con un número fijo.
+- La gente que llega sale siempre de una tribu (`sociedad.gente(id)`), y la que se va, entra en otra. La edad es `p.anios`, no `p.def.anios`.
 - Norte = −Z, este = +X. Unidades en metros y segundos.
 
 ## Progresión (segundo documento del usuario)
