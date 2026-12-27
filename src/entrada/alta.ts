@@ -1,21 +1,29 @@
 import type { CamaraAlta } from '../camara/alta';
 
 type Dedo = { x: number; y: number; t: number };
-const TOQUE = { pixeles: 9, ms: 500 };
+const TOQUE = { pixeles: 9, ms: 500, doble: 300, cerca: 34 };
 
-/** Dedos en la vista desde fuera: uno desplaza, dos amplían y giran, un toque elige y, con «Varios», uno rodea. */
+interface Avisa {
+  tocar(x: number, y: number): void;
+  /** Dos toques seguidos en el mismo sitio. */
+  doble(x: number, y: number): void;
+  mover(): void;
+  /** Se ha acabado un gesto de cámara. */
+  fin(que: 'mueve' | 'zoom'): void;
+}
+
+/** Dedos en la vista desde fuera: uno desplaza, dos amplían y giran, un toque elige y dos seguidos acercan. */
 export class EntradaAlta {
-  /** Con esto puesto, un dedo rodea gente en vez de mover el mundo. */
-  rodeando = false;
-  lazo: { x: number; y: number }[] = [];
   private dedos = new Map<number, Dedo>();
   private inicio = { x: 0, y: 0, t: 0 };
+  private ultimo = { x: 0, y: 0, t: -1e9 };
   private movido = false;
+  private pellizca = false;
   private giro = 0;
   private gira = false;
   private teclas = new Set<string>();
 
-  constructor(private zona: HTMLElement, private cam: () => CamaraAlta, private avisa: { tocar(x: number, y: number): void; mover(): void; lazo(fin: boolean): void }) {
+  constructor(private zona: HTMLElement, private cam: () => CamaraAlta, private avisa: Avisa) {
     zona.addEventListener('pointerdown', this.abajo);
     zona.addEventListener('pointermove', this.mueve);
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) zona.addEventListener(t, this.arriba);
@@ -25,6 +33,7 @@ export class EntradaAlta {
       e.preventDefault();
       cam().pinzar(e.clientX, e.clientY, e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0014), 0);
       avisa.mover();
+      avisa.fin('zoom');
     }, { passive: false });
     addEventListener('keydown', (e) => { if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) this.teclas.add(e.code); });
     addEventListener('keyup', (e) => { this.teclas.delete(e.code); });
@@ -34,8 +43,6 @@ export class EntradaAlta {
   soltarTodo(): void {
     this.dedos.clear();
     this.teclas.clear();
-    this.lazo = [];
-    this.avisa.lazo(true);
   }
 
   /** Con teclado: flechas para moverse, Q y E para girar. */
@@ -57,17 +64,13 @@ export class EntradaAlta {
     this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
     if (this.dedos.size === 1) {
       this.inicio = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-      this.movido = false;
-      if (this.rodeando) this.lazo = [{ x: e.clientX, y: e.clientY }];
+      this.movido = this.pellizca = false;
       // Tocar para la inercia, como en cualquier mapa.
       this.cam().soltar();
     } else {
-      // El segundo dedo siempre es la cámara, también mientras se rodea.
-      this.movido = true;
+      this.movido = this.pellizca = true;
       this.giro = 0;
       this.gira = false;
-      this.lazo = [];
-      this.avisa.lazo(false);
     }
   };
 
@@ -81,13 +84,8 @@ export class EntradaAlta {
         if (Math.hypot(e.clientX - this.inicio.x, e.clientY - this.inicio.y) < TOQUE.pixeles) return;
         this.movido = true;
       }
-      if (this.rodeando) {
-        const u = this.lazo[this.lazo.length - 1];
-        if (u && Math.hypot(e.clientX - u.x, e.clientY - u.y) > 4) { this.lazo.push({ x: e.clientX, y: e.clientY }); this.avisa.lazo(false); }
-      } else {
-        this.cam().arrastrar(d.x, d.y, e.clientX, e.clientY, ms);
-        this.avisa.mover();
-      }
+      this.cam().arrastrar(d.x, d.y, e.clientX, e.clientY, ms);
+      this.avisa.mover();
       Object.assign(d, { x: e.clientX, y: e.clientY, t: e.timeStamp });
       return;
     }
@@ -101,14 +99,19 @@ export class EntradaAlta {
     this.giro += g;
     if (!this.gira && Math.abs(this.giro) > 0.14) this.gira = true;
     this.cam().pinzar((a0.x + b0.x) / 2, (a0.y + b0.y) / 2, (a1.x + b1.x) / 2, (a1.y + b1.y) / 2, l1 / l0, this.gira ? g : 0);
+    this.avisa.mover();
   };
 
   private arriba = (e: PointerEvent) => {
     if (!this.dedos.delete(e.pointerId) || this.dedos.size) return;
-    if (this.rodeando && this.lazo.length > 5) this.avisa.lazo(true);
-    else if (!this.movido && e.type === 'pointerup' && e.timeStamp - this.inicio.t < TOQUE.ms) this.avisa.tocar(e.clientX, e.clientY);
-    else if (this.movido && !this.rodeando) this.cam().soltar();
-    this.lazo = [];
-    if (this.rodeando) this.avisa.lazo(false);
+    if (!this.movido && e.type === 'pointerup' && e.timeStamp - this.inicio.t < TOQUE.ms) {
+      const u = this.ultimo;
+      const dos = e.timeStamp - u.t < TOQUE.doble && Math.hypot(e.clientX - u.x, e.clientY - u.y) < TOQUE.cerca;
+      this.ultimo = { x: e.clientX, y: e.clientY, t: dos ? -1e9 : e.timeStamp };
+      if (dos) this.avisa.doble(e.clientX, e.clientY); else this.avisa.tocar(e.clientX, e.clientY);
+    } else if (this.movido) {
+      this.cam().soltar();
+      this.avisa.fin(this.pellizca ? 'zoom' : 'mueve');
+    }
   };
 }

@@ -11,10 +11,12 @@ import type { Cazados } from '../sim/fauna';
 import { guiaVeterana, MAX_ELEGIDOS, type GuiaGuardada } from '../sim/consejero';
 import { LUGARES, type Lugar } from '../sim/lugares';
 import type { ObraTribu, TribuGuardada } from '../sim/tribu/persona';
+import { aprendeNuevo, type AprendeGuardado } from '../sim/aprende';
+import { asuntosNuevos, type AsuntosGuardados } from '../sim/tribu/asuntos';
 import { sociedadNueva, type Salida, type SociedadGuardada } from '../sim/tribu/sociedad';
 import type { PersonaDef } from '../sim/datos/tipos';
 
-export const VERSION = 8;
+export const VERSION = 9;
 
 export interface Partida {
   juego: 'creciente';
@@ -43,6 +45,12 @@ export interface Partida {
   tribu: TribuGuardada | null;
   /** Metas, ánimo, salidas y trato con otras tribus. */
   sociedad: SociedadGuardada;
+  /** Lo que la tribu ha preguntado y cuándo toca volver a preguntar. */
+  asuntos: AsuntosGuardados;
+  /** Por dónde va la guía. */
+  aprender: AprendeGuardado;
+  /** Viene de una versión en la que cada cual llevaba sus cosas encima. No se guarda. */
+  vieja?: boolean;
   segundosJugados: number;
   guardada: string;
 }
@@ -108,7 +116,11 @@ function tribu(v: any): TribuGuardada | null {
   const defs = lista(v.nuevas).filter((q): q is PersonaDef => typeof q?.id === 'string' && typeof q.nombre === 'string' && Number.isFinite(q.anios) && ['rama', 'comida', 'fibra', 'piedra'].includes(q.suele)
     && ['piel', 'pelo', 'ropa', 'ribete'].every((k) => COLOR.test(q.aspecto?.[k])) && ['corto', 'moño', 'largo'].includes(q.aspecto.peinado) && Number.isFinite(q.aspecto.panza) && Number.isFinite(q.aspecto.talla));
   const o = v.obra;
+  const dentro = (n: unknown, si: number) => (Number.isFinite(n) ? Math.max(0, Math.min(100, n as number)) : si);
+  const opcional = (l: unknown) => (Array.isArray(l) ? l.filter((x) => typeof x === 'string') : undefined);
   return {
+    ...(Array.isArray(v.pedidos) ? { pedidos: v.pedidos.filter((q: any) => Number.isInteger(q?.id) && typeof q.tecnica === 'string' && typeof q.quien === 'string').slice(0, 3).map((q: any) => ({ id: q.id, tecnica: q.tecnica, ...(typeof q.material === 'string' ? { material: q.material } : {}), quien: q.quien, fallos: dentro(q.fallos, 0) })) } : {}),
+    ...(opcional(v.vistos) ? { vistos: opcional(v.vistos) } : {}), ...(opcional(v.hechas) ? { hechas: opcional(v.hechas) } : {}),
     nuevas: defs.map((q) => ({ ...q, nombre: limpio(q.nombre) })), idas: lista(v.idas).filter((x) => typeof x === 'string'),
     obra: o?.tipo in LUGARES && [o.x, o.y, o.z, o.giro, o.hecho, o.total].every(Number.isFinite) ? (o as ObraTribu) : null,
     campamento: { x: c.x, z: c.z },
@@ -117,6 +129,10 @@ function tribu(v: any): TribuGuardada | null {
         return [{
           id: String(p.id), e: estado(p.e), inv: inventario(p.inv), cuerpo: cuerpo(p.cuerpo), cansancio: Math.max(0, Math.min(100, num(p.cansancio, 'cansancio'))),
           brazos: lista(p.brazos).filter(esObjeto), encargo: t(p.encargo),
+          ...(p.fe === undefined ? {} : {
+            fe: dentro(p.fe, 50), practica: Object.fromEntries(Object.entries(numeros(p.practica)).map(([k, n]) => [k, dentro(n, 0)])), mano: esObjeto(p.mano) ? p.mano : null, mayor: p.mayor === true,
+            recuerdos: lista(p.recuerdos).filter((q) => Number.isFinite(q?.dia) && typeof q.texto === 'string').slice(-6).map((q) => ({ dia: q.dia, texto: limpio(q.texto), gusto: q.gusto < 0 ? -1 : 1 })),
+          }),
         }];
       } catch { return []; }
     }),
@@ -143,6 +159,18 @@ function sociedad(v: any, dias: number): SociedadGuardada {
   };
 }
 
+function asuntos(v: any): AsuntosGuardados {
+  const r = asuntosNuevos();
+  return v && typeof v === 'object' ? {
+    falta: Number.isFinite(v.falta) ? Math.max(0, Math.min(600, v.falta)) : r.falta, dia: numeros(v.dia), contestadas: Number.isFinite(v.contestadas) ? v.contestadas : 0,
+    fiebres: lista(v.fiebres).filter((q) => typeof q?.id === 'string' && Number.isFinite(q.dia)).map((q) => ({ id: q.id, dia: q.dia })),
+  } : r;
+}
+function aprender(v: any): AprendeGuardado {
+  const t = (l: any) => lista(l).filter((x) => typeof x === 'string');
+  return v && typeof v === 'object' ? { activa: v.activa !== false, cuenta: numeros(v.cuenta), avisos: t(v.avisos), saltos: t(v.saltos) } : aprendeNuevo();
+}
+
 /** Lee y comprueba una partida. Lanza un error legible si el archivo no sirve. */
 export function deTexto(texto: string): Partida {
   let d: Record<string, any>;
@@ -163,6 +191,7 @@ export function deTexto(texto: string): Partida {
   // La versión 5 no tenía más gente: el campamento se funda al abrirla, junto a su refugio.
   // La versión 7 no decía en qué mapa se jugaba porque solo había uno: ahí se quedan.
   // La versión 6 no tenía metas, otras tribus ni salidas: se empieza por la primera meta, con lo que ya hay hecho.
+  // La versión 8 no tenía carácter, confianza, preguntas ni encargos de herramientas: todo el mundo empieza a medias de fiarse.
   const c = d.camara ?? {};
   return {
     juego: 'creciente',
@@ -186,6 +215,9 @@ export function deTexto(texto: string): Partida {
     guia: guia(d.guia),
     tribu: tribu(d.tribu),
     sociedad: sociedad(d.sociedad, num(d.dias, 'tiempo')),
+    asuntos: asuntos(d.asuntos),
+    aprender: aprender(d.aprender),
+    ...(d.version < 9 ? { vieja: true } : {}),
     segundosJugados: num(d.segundosJugados ?? 0, 'tiempo jugado'),
     guardada: String(d.guardada ?? ''),
   };

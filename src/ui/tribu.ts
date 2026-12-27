@@ -5,12 +5,14 @@ import { limitar } from '../sim/nucleo/mates';
 import { AMIGOS, comoVa, TOPE, type AccionEncuentro, type QueSalida, type Salida, type SucesoSociedad } from '../sim/tribu/sociedad';
 import type { Levantable } from '../sim/tribu/tribu';
 import { COSTE } from '../sim/tribu/tribu';
-import { caraDe } from './alta';
+import { destreza, SABE } from '../sim/tribu/caracter';
+import { haciendo, type Mana, type Persona } from '../sim/tribu/persona';
+import { cara, caraDe, fe } from './alta';
 import { trazo, TRAZOS } from './iconos';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-type Vista = 'metas' | 'hacer' | 'tribus' | 'diario' | 'explorar' | 'cazar' | 'levantar' | 'grupo' | 'mudar';
+type Vista = 'gente' | 'ficha' | 'guia' | 'metas' | 'hacer' | 'tribus' | 'diario' | 'explorar' | 'cazar' | 'levantar' | 'grupo' | 'mudar';
 export interface DestinoMapa { x: number; z: number; nombre: string; pueblo?: string }
 interface Plan { que: QueSalida; x: number; z: number; nombre: string; pueblo?: string; animal?: string; quienes: string[] }
 interface Enlaces {
@@ -19,8 +21,14 @@ interface Enlaces {
   /** Abre el mapa para señalar un sitio; con `null`, solo lo abre. */
   enMapa(titulo: string, alElegir: (d: DestinoMapa) => void): void;
   guardar(): void;
+  /** Enseña a alguien en el mundo. */
+  verA(p: Persona): void;
+  cuaderno(): void;
+  alAbrir(): void;
   /** Si hay algo abierto que no conviene tapar. */
   ocupado(): boolean;
+  /** Se está leyendo la tarjeta de algo: las noticias esperan. */
+  leyendo(): boolean;
 }
 
 const BANDERA = 'M6 21V4M6 5c4-2.500 8 2.500 13 0v8c-5 2.500-9-2.500-13 0';
@@ -30,6 +38,7 @@ const CHOZA = 'M12 4L3 20h18zM12 11l-3.500 9h7zM10 2.500l4 3M14 2.500l-4 3';
 const FIESTA = 'M12 3c3 4 5 6 5 9.500a5 5 0 0 1-10 0C7 10.500 8.500 9.500 9 7.500c1.500 1 2 2 2 3 1-2 1.500-4.500 1-7.500zM5 21h14';
 const MANOS = 'M3 12l4-5 5 2 5-2 4 5-4 4-3 3-3-2-4 1zM12 9l-3 4';
 const MUDA = 'M4 19l5-10 5 10zM14 12h7M18 8.500l3.500 3.500-3.500 3.500';
+const GUIAS = 'M12 3a9 9 0 1 0 .01 0M15.5 8.5l-2 5-5 2 2-5z';
 const HECHO = 'M5 12.500l4.500 4.500L19 7.500';
 
 /** Qué se puede hacer por cada tarea de una meta. */
@@ -47,7 +56,8 @@ const suerteDice = (s: number) => (s > 0.75 ? 'Casi seguro' : s > 0.55 ? 'Buenas
 /** Metas, acciones de la tribu, tratos con otras y lo que va pasando. */
 export class TribuUI {
   private juego!: Juego;
-  private vista: Vista = 'metas';
+  private vista: Vista = 'gente';
+  private quien = '';
   private plan: Plan | null = null;
   private nuevaCasa: DestinoMapa | null = null;
   private pintado = '';
@@ -62,7 +72,7 @@ export class TribuUI {
     $('a-tribu').onclick = () => { if (this.abierto) this.cerrar(); else this.abrir(this.plan ? 'hacer' : undefined); en.suena('toca'); };
     $('b-meta').onclick = () => {
       const s = this.encuentro();
-      if (s) this.hablar(s); else this.abrir('metas');
+      if (s) this.hablar(s); else this.abrir(this.juego.aprende.paso ? 'guia' : 'metas');
       en.suena('toca');
     };
     $('panel').onclick = (e) => {
@@ -84,15 +94,18 @@ export class TribuUI {
     this.cola = [];
     $('encuentro').hidden = true;
     $('noticia').hidden = true;
-    this.vista = 'metas';
+    this.vista = 'gente';
     this.cerrar();
     j.alSociedad = (s) => this.contar(s);
   }
 
   get abierto(): boolean { return !$('panel').hidden; }
   get tratando(): boolean { return !!this.trata; }
-  abrir(v: Vista = this.vista === 'grupo' ? 'hacer' : this.vista): void {
+  abrir(v: Vista = this.vista === 'grupo' ? 'hacer' : this.vista === 'guia' || this.vista === 'ficha' ? 'gente' : this.vista): void {
+    this.en.alAbrir();
     this.vista = v;
+    if (v === 'metas') this.juego.aprende.pasa('ve:metas');
+    if (v === 'ficha') this.juego.aprende.pasa('ficha');
     this.pintado = '';
     $('panel').hidden = false;
     $('mandos').classList.add('conpanel');
@@ -104,8 +117,13 @@ export class TribuUI {
     $('mandos').classList.remove('conpanel');
   }
 
+  ficha(p: Persona): void { this.quien = p.def.id; this.abrir('ficha'); }
+  /** Una noticia con su momento: espera a que se lea la anterior. */
+  noticia(titulo: string, texto: string, gran = false): void { this.cola.push({ titulo, texto, gran }); }
+
   // ── Lo que va pasando ──
   private contar(s: SucesoSociedad): void {
+    if (s.que === 'encuentro' || s.que === 'meta') this.juego.aprende.pasa(s.que);
     if (s.que === 'encuentro' && s.salida) {
       if (this.juego.mirandoDesdeFuera && !this.en.ocupado() && !this.trata) { this.dicho = s.texto; this.hablar(s.salida); return; }
       this.en.avisar(`${s.titulo}: habéis llegado. ${s.texto}`, 5000);
@@ -120,7 +138,7 @@ export class TribuUI {
   private noticias(t: number): void {
     const n = $('noticia');
     // Con el panel abierto las noticias esperan: taparían lo que se lee.
-    if (t < this.finNoticia || this.abierto || this.trata) return;
+    if (t < this.finNoticia || this.abierto || this.trata || this.en.ocupado() || this.en.leyendo()) return;
     const q = this.cola.shift();
     if (!q) { if (!n.hidden) n.hidden = true; return; }
     n.hidden = false;
@@ -148,8 +166,9 @@ export class TribuUI {
   }
   private pintarChip(): void {
     const { sociedad } = this.juego, e = this.encuentro(), m = sociedad.meta;
-    const q = sociedad.tareas().find((k) => !k.hecha);
+    const q = sociedad.tareas().find((k) => !k.hecha), g = this.juego.aprende.paso;
     const html = e ? `<i>${trazo(MANOS)}</i><span><small>Os esperan</small><b>${sociedad.pueblo(e.pueblo!).nombre}</b></span>`
+      : g ? `<i>${trazo(GUIAS)}</i><span><small>Guía: ${this.juego.aprende.capitulo!.nombre.toLowerCase()}</small><b>${g.haz}</b></span>${g.n > 1 ? `<em>${this.juego.aprende.van(g)}/${g.n}</em>` : ''}`
       : m && q ? `<i>${trazo(BANDERA)}</i><span><small>${m.nombre}</small><b>${q.texto}</b></span><em>${this.cuanto(q.hay)}/${q.n}</em>` : `<i>${trazo(BANDERA)}</i><span><small>Meta</small><b>${m ? m.nombre : 'La tribu más grande que se recuerda'}</b></span>`;
     if (html === this.chip) return;
     this.chip = html;
@@ -162,9 +181,9 @@ export class TribuUI {
 
   // ── Panel ──
   private pintarPanel(): void {
-    const v = this.vista, pie = v === 'explorar' || v === 'cazar' || v === 'levantar' || v === 'mudar' ? 'hacer' : v === 'grupo' ? 'hacer' : v;
+    const v = this.vista, pie = v === 'explorar' || v === 'cazar' || v === 'levantar' || v === 'mudar' ? 'hacer' : v === 'grupo' ? 'hacer' : v === 'ficha' ? 'gente' : v;
     for (const b of $('panel').querySelectorAll<HTMLElement>('header [data-a^="ver:"]')) b.classList.toggle('activo', b.dataset.a === `ver:${pie}`);
-    const html = { metas: () => this.metas(), hacer: () => this.hacer(), tribus: () => this.tribus(), diario: () => this.diario(), explorar: () => this.explorar(), cazar: () => this.cazar(), levantar: () => this.levantar(), mudar: () => this.mudar(), grupo: () => this.grupo() }[v]();
+    const html = { gente: () => this.gente(), ficha: () => this.fichaDe(), guia: () => this.guia(), metas: () => this.metas(), hacer: () => this.hacer(), tribus: () => this.tribus(), diario: () => this.diario(), explorar: () => this.explorar(), cazar: () => this.cazar(), levantar: () => this.levantar(), mudar: () => this.mudar(), grupo: () => this.grupo() }[v]();
     if (html === this.pintado) return;
     this.pintado = html;
     const c = $('panel').querySelector('.cuerpo')!, y = c.scrollTop;
@@ -174,8 +193,35 @@ export class TribuUI {
   private barra(k: number, color = '#ffc65a'): string {
     return `<u style="--k:${limitar(k, 0, 1).toFixed(3)};--c:${color}"></u>`;
   }
-  private atras(titulo: string): string {
-    return `<div class="miga"><button data-a="ver:hacer" aria-label="Atrás">${trazo('M14 5l-7 7 7 7')}</button><h3>${titulo}</h3></div>`;
+  private atras(titulo: string, a = 'hacer'): string {
+    return `<div class="miga"><button data-a="ver:${a}" aria-label="Atrás">${trazo('M14 5l-7 7 7 7')}</button><h3>${titulo}</h3></div>`;
+  }
+
+  // ── La gente ──
+  private gente(): string {
+    const { tribu } = this.juego;
+    return `<div class="lista-gente">${tribu.personas.map((p) => `<button data-a="ficha:${p.def.id}"><i>${cara(p)}</i><span><b>${p.def.nombre}</b><small>${haciendo(p)}</small></span><em class="fe f${p.fe >= 72 ? 3 : p.fe >= 48 ? 2 : p.fe >= 26 ? 1 : 0}"><i></i><i></i><i></i></em></button>`).join('')}</div><p><small>Los puntos dicen cuánto se fía cada cual de ti.</small></p>`;
+  }
+  private fichaDe(): string {
+    const { tribu, sociedad, epoca } = this.juego, p = tribu.personas.find((q) => q.def.id === this.quien);
+    if (!p) return this.gente();
+    const manas = (Object.keys(SABE) as Mana[]).map((m) => ({ m, n: destreza(p, m) })).sort((a, b) => b.n - a.n).slice(0, 3);
+    const hola = p.caracter.hola[(p.def.nombre.length + Math.floor(sociedad.g.diario.length)) % p.caracter.hola.length];
+    const def = epoca.info.tiempo;
+    return `${this.atras(p.def.nombre, 'gente')}<div class="persona"><i>${cara(p)}</i><div><p class="dicho">«${hola}»</p><small>${p.def.anios} años${p.menor ? '. Es una criatura todavía' : ''}. ${haciendo(p)}.</small></div><button data-a="mira:${p.def.id}">${trazo(TRAZOS.otear)}Ver</button></div>
+      <h4>${p.caracter.nombre}</h4><p>${p.caracter.texto}</p>
+      <h4>Confianza</h4><p>${fe(p)}</p>${this.barra(p.fe / 100, p.fe < 26 ? '#ff9f86' : p.fe < 48 ? '#ffc65a' : '#9cc25a')}
+      <h4>Lo que mejor se le da</h4><div class="manas">${manas.map((q) => `<div><b>${SABE[q.m].charAt(0).toUpperCase()}${SABE[q.m].slice(1)}</b>${this.barra(q.n, '#ffc65a')}</div>`).join('')}</div>
+      <h4>Lo que recuerda</h4>${[...p.recuerdos].reverse().map((r) => `<p class="${r.gusto < 0 ? 'mal' : 'bien'}">${r.texto} <small>Día ${((r.dia - 1) % def.diasPorAnio) + 1}</small></p>`).join('') || '<p>Todavía nada contigo.</p>'}`;
+  }
+
+  // ── La guía ──
+  private guia(): string {
+    const a = this.juego.aprende, ahora = a.paso;
+    if (!a.g.activa) return '<h3>Guía</h3><p>Está apagada. Lo que hagas se sigue contando.</p><button class="carta ancha" data-a="guia:pon"><span><b>Encender la guía</b></span></button>';
+    return `${ahora ? `<div class="meta"><small>${a.capitulo!.nombre}</small><h3>${ahora.haz}</h3><p>${ahora.texto}</p><div class="pie-guia"><button data-a="guia:salta">Saltar este paso</button><button data-a="guia:quita">Apagar la guía</button></div></div>` : '<div class="meta"><h3>Guía terminada</h3><p>Ya lo sabes todo. Si quieres repasar algo, en Menú, Guía.</p></div>'}
+      ${a.def.capitulos.map((c, i) => { const n = c.pasos.filter((p) => a.hecho(p)).length, abierto = c === a.capitulo; return `<h4>${i + 1}. ${c.nombre} <small>${n} de ${c.pasos.length}</small></h4>${abierto || n === c.pasos.length ? '' : `<p><small>${c.texto}</small></p>`}${abierto ? c.pasos.map((p) => `<div class="paso ${a.hecho(p) ? 'hecha' : ''} ${p === ahora ? 'ahora' : ''}"><i>${a.hecho(p) ? trazo(HECHO) : ''}</i><span>${p.haz}</span>${p.n > 1 ? `<em>${a.van(p)}/${p.n}</em>` : ''}</div>`).join('') : this.barra(n / c.pasos.length, '#9cc25a')}`; }).join('')}
+      <button class="carta ancha" data-a="cuaderno">${trazo('M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6')}<span><b>Cuaderno</b><small>Plantas, animales y piedras que habéis visto</small></span></button>`;
   }
 
   private metas(): string {
@@ -286,7 +332,11 @@ export class TribuUI {
     this.en.suena('toca');
     if (que === 'cerrar') this.cerrar();
     else if (que === 'ver') this.abrir(x as Vista);
-    else if (que === 'reparto') j.tribu.reparto[x as Afan] = Number(y);
+    else if (que === 'ficha') { this.quien = x; this.abrir('ficha'); }
+    else if (que === 'mira') { const p = j.tribu.personas.find((q) => q.def.id === x); if (p) { this.cerrar(); this.en.verA(p); } }
+    else if (que === 'cuaderno') { this.cerrar(); this.en.cuaderno(); }
+    else if (que === 'guia') { if (x === 'salta') j.aprende.saltar(); else j.aprende.g.activa = x === 'pon'; }
+    else if (que === 'reparto') { j.tribu.reparto[x as Afan] = Number(y); j.aprende.pasa('reparto'); }
     else if (que === 'va' && this.plan) { const { quienes } = this.plan; this.plan.quienes = quienes.includes(x) ? quienes.filter((q) => q !== x) : [...quienes, x]; }
     else if (que === 'rumor' || que === 'visita') {
       const p = j.epoca.vecinos.pueblos.find((q) => q.id === x);
@@ -300,12 +350,12 @@ export class TribuUI {
       if (typeof r === 'string') { this.en.avisar(r, 3600); this.en.suena('no'); this.abrir('hacer'); }
       else { this.cerrar(); j.verA(j.tribu.personas[0], 24); this.en.guardar(); }
     } else if (que === 'fiesta') { const no = s.celebrar(); if (no) this.en.avisar(no); else { this.cerrar(); j.alCampamento(); } }
-    else if (que === 'obra') { const no = j.tribu.levantar(x as Levantable); this.en.avisar(no ?? `Se ponen a levantar ${COSTE[x as Levantable].nombre}.`); if (!no) { this.cerrar(); j.alCampamento(); } }
+    else if (que === 'obra') { const no = j.tribu.levantar(x as Levantable); this.en.avisar(no ?? `Se ponen a levantar ${COSTE[x as Levantable].nombre}.`); if (!no) { j.aprende.pasa('obra'); this.cerrar(); j.alCampamento(); } }
     else if (que === 'salen' && this.plan) {
       const q = this.plan, r = s.salir(q.que, q.quienes, q);
-      if (typeof r === 'string') { this.en.avisar(r, 3600); this.en.suena('no'); } else { this.plan = null; this.cerrar(); this.en.guardar(); }
+      if (typeof r === 'string') { this.en.avisar(r, 3600); this.en.suena('no'); } else { j.aprende.pasa('salida'); this.plan = null; this.cerrar(); this.en.guardar(); }
     } else if (que === 'vuelve') { const q = sal(); if (q) s.volver(q); }
-    else if (que === 'sigue') { const q = sal(), p = q && s.de(q)[0]; if (p) { j.elegidas = [p]; j.verA(p, 16); this.cerrar(); } }
+    else if (que === 'sigue') { const q = sal(), p = q && s.de(q)[0]; if (p) { this.cerrar(); this.en.verA(p); } }
     else if (que === 'habla') { const q = sal(); if (q) this.hablar(q); }
     if (this.abierto) this.pintarPanel();
   }

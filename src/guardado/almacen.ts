@@ -54,14 +54,19 @@ export class Almacen {
   }
 
   /** Antes de abrir una partida con un formato nuevo se guarda aparte como estaba. */
+  /** Si la partida abierta era de otra versión: cuál y si se ha podido copiar. */
+  venia: { version: number; copiada: boolean; texto: string } | null = null;
   private copiar(texto: string): void {
+    this.venia = null;
     try {
       const v = texto ? JSON.parse(texto).version : VERSION;
       if (v >= VERSION) return;
+      this.venia = { version: v, copiada: false, texto };
       // Una copia de otra versión más vieja no se pisa: se le hace sitio aparte.
       const vieja = this.cajon.getItem(ANTES), w = vieja && JSON.parse(vieja).version;
       if (vieja && w !== v) this.cajon.setItem(`${ANTES}.${w}`, vieja);
       this.cajon.setItem(ANTES, texto);
+      this.venia!.copiada = true;
     } catch { /* sin sitio para la copia: la partida sigue en sus dos huecos hasta el primer guardado */ }
   }
   /** Copias de versiones anteriores, la más nueva primero. */

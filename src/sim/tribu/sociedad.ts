@@ -120,7 +120,7 @@ export class Sociedad {
   private contar(k: string, n = 1): void {
     this.g.cuenta[k] = (this.g.cuenta[k] ?? 0) + n;
   }
-  private apunta(texto: string): void {
+  apunta(texto: string): void {
     this.g.diario.unshift({ dia: Math.floor(this.w.reloj.dias), texto });
     this.g.diario.length = Math.min(this.g.diario.length, 40);
   }

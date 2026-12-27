@@ -179,7 +179,7 @@ export class Fauna {
     a.t = t;
   }
 
-  private espantar(a: Animal, q: { x: number; z: number }): void {
+  espantar(a: Animal, q: { x: number; z: number }): void {
     this.cambiar(a, 'huye', 4 + this.azar() * 2.5);
     a.meta = Math.atan2(a.x - q.x, a.z - q.z) + (this.azar() - 0.5) * 0.7;
   }

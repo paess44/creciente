@@ -1,0 +1,53 @@
+{
+  "capitulos": [
+    { "id": "mirar", "nombre": "Mirar y mandar", "texto": "No llevas a una persona: llevas a la tribu. Tocas lo que quieres y va quien mejor lo hace.", "pasos": [
+      { "id": "mover", "haz": "Arrastra el suelo", "texto": "Con un dedo mueves el mundo, como en un mapa.", "que": "mueve", "n": 1 },
+      { "id": "zoom", "haz": "Acércate y aléjate", "texto": "Con dos dedos acercas, alejas y giras. Dos toques seguidos también acercan.", "que": "zoom", "n": 1 },
+      { "id": "cosa", "haz": "Toca lo que señala la flecha", "texto": "Todo se puede tocar: árboles, piedras, animales, el fuego, el agua. Sale qué es y qué se puede hacer.", "senala": "cosa", "que": "cosa", "n": 1 },
+      { "id": "mandar", "haz": "Elige qué hacer con eso", "texto": "Va quien mejor lo hace, y te dice por qué. Con «Otra persona» eliges tú quién y cuánta gente.", "senala": "cosa", "que": "mandar", "n": 1 },
+      { "id": "persona", "haz": "Toca a alguien de la tribu", "texto": "Verás qué hace, cómo es y si se fía de ti. Con alguien elegido, lo que toques se lo pides a esa persona.", "senala": "gente", "que": "persona", "n": 1 },
+      { "id": "traer", "haz": "Manda tres recados más", "texto": "Leña, comida, fibra y piedras. Lo que traen va a los cestos, y de ahí come y trabaja todo el mundo.", "que": "mandar", "n": 4 }
+    ] },
+    { "id": "preguntas", "nombre": "Sus preguntas", "texto": "Oyen tu voz. Te preguntan, y lo que contestes cambia cuánto se fían de ti.", "pasos": [
+      { "id": "responde", "haz": "Contesta cuando te pregunten", "texto": "El juego se para mientras contestas. No hay respuesta buena para todo el mundo: cada cual es como es.", "que": "responde", "n": 1 },
+      { "id": "gente", "haz": "Mira cómo es alguien", "texto": "En Tribu está cada persona: su carácter, qué se le da bien y lo que recuerda de ti.", "senala": "a-tribu", "que": "ficha", "n": 1 },
+      { "id": "responde3", "haz": "Contesta tres preguntas", "texto": "Si se fían, casi nunca se niegan. Si no, dirán que no o lo harán a su manera.", "que": "responde", "n": 3 }
+    ] },
+    { "id": "herramientas", "nombre": "Herramientas", "texto": "Tú dices qué y con qué. Quien mejor lo hace la termina junto al fuego, a la vista.", "pasos": [
+      { "id": "pedir", "haz": "Abre Pedir", "texto": "Lo que lleva un ? aún no se conoce: aparece al traer a casa lo que le falta.", "senala": "a-pedir", "que": "abrePedir", "n": 1 },
+      { "id": "hacha", "haz": "Pide un hacha", "texto": "Elige la piedra. Unas cortan más y se rompen antes; otras aguantan.", "senala": "a-pedir", "que": "pide:hacha", "n": 1 },
+      { "id": "hecha", "haz": "Espera a ver el hacha hecha", "texto": "Reúnen lo que falta, tuercen el cordel y la montan. Puedes mirar otras cosas o ir más deprisa arriba a la izquierda.", "que": "hecho:hacha", "n": 1 },
+      { "id": "talar", "haz": "Manda talar un árbol", "texto": "Toca un árbol grande. Quien va pasa antes por el cesto a por el hacha, y luego la devuelve.", "que": "util", "n": 1 },
+      { "id": "lanza", "haz": "Pide una lanza", "texto": "Para cazar animales de tu tamaño y para pescar en la orilla.", "senala": "a-pedir", "que": "pide:lanza", "n": 1 },
+      { "id": "caza", "haz": "Manda cazar una gacela", "texto": "Toca al animal. Los grandes y los peligrosos piden un grupo: Tribu, Hacer, Cazar juntos.", "que": "caza", "n": 1 }
+    ] },
+    { "id": "tribu", "nombre": "La tribu", "texto": "Con comida, techo y buen ánimo viene más gente. Aquí se decide lo de todos.", "pasos": [
+      { "id": "metas", "haz": "Mira la meta de ahora", "texto": "Tribu, Metas: qué falta y qué puedes hacer para conseguirlo.", "senala": "a-tribu", "que": "ve:metas", "n": 1 },
+      { "id": "reparto", "haz": "Di qué importa más", "texto": "Tribu, Hacer: si marcas «Mucha» en comida, irán más a por ella sin que lo mandes.", "senala": "a-tribu", "que": "reparto", "n": 1 },
+      { "id": "obra", "haz": "Levanta una choza o un hoyo", "texto": "Tribu, Hacer, Levantar. La construyen entre varios con lo que hay en los cestos.", "senala": "a-tribu", "que": "obra", "n": 1 },
+      { "id": "grupo", "haz": "Manda un grupo a explorar", "texto": "Tribu, Hacer, Explorar. Eliges quién va y vuelven con lo que han visto.", "senala": "a-tribu", "que": "salida", "n": 1 }
+    ] },
+    { "id": "lejos", "nombre": "Más allá", "texto": "El mundo es grande y hay más gente en él.", "pasos": [
+      { "id": "mapa", "haz": "Abre el mapa", "texto": "Se dibuja con lo que ve cualquiera de los tuyos. Tocando dejas una marca.", "senala": "a-mapa", "que": "mapa", "n": 1 },
+      { "id": "encuentro", "haz": "Conoce a otra tribu", "texto": "Tribu, Tribus: se puede ir a buscarlas. Mejor con algo que les falte.", "senala": "a-tribu", "que": "encuentro", "n": 1 },
+      { "id": "nuevo", "haz": "Descubre algo que no sabíais hacer", "texto": "Trae pieles, hueso o grano, y en Pedir se destapará lo que se hace con ello.", "que": "nuevo", "n": 1 },
+      { "id": "meta", "haz": "Cumple una meta", "texto": "A partir de aquí la tribu ya es cosa tuya.", "senala": "a-tribu", "que": "meta", "n": 1 }
+    ] }
+  ],
+  "avisos": [
+    { "que": "no", "titulo": "Alguien se ha negado", "texto": "Pasa si no se fía de ti, si es peligroso o si no va con su carácter. Puedes insistir: irá, pero se fiará menos." },
+    { "que": "manera", "titulo": "Lo hace a su manera", "texto": "Va, pero no como querías: trae menos o tarda más. Con más confianza pasa menos." },
+    { "que": "falta", "titulo": "Falta la herramienta", "texto": "Toca la opción y se abrirá Pedir con esa herramienta elegida." },
+    { "que": "herida", "titulo": "Han herido a alguien", "texto": "Te preguntarán qué hacer. Una herida sin curar puede acabar en fiebre." },
+    { "que": "rompe", "titulo": "Se ha roto una herramienta", "texto": "Todas se gastan. Las piedras que más cortan son las que antes se rompen. Pide otra antes de que haga falta." },
+    { "que": "noche", "titulo": "Se hace de noche", "texto": "Vuelven junto al fuego y duermen. Sin leña pasan frío y se acercan animales. Toca el fuego para mandar echarle." },
+    { "que": "sinPedido", "titulo": "No encuentran lo que falta", "texto": "Por aquí no hay de eso. Prueba con otra piedra, o manda a explorar más lejos." }
+  ],
+  "ayuda": [
+    { "titulo": "Mover la cámara", "puntos": ["Un dedo: mover", "Dos dedos: acercar, alejar y girar", "Dos toques seguidos: acercarse ahí", "Casa: vuelve al campamento cuando estás lejos"] },
+    { "titulo": "Mandar", "puntos": ["Toca una cosa y elige qué hacer", "El botón grande dice quién va y por qué", "«Otra persona» cambia quién va y cuántos", "Toca primero a alguien para pedírselo a esa persona", "Toca otra vez a alguien que ya ha salido y dale a «A lo suyo» para que lo deje"] },
+    { "titulo": "Que se fíen de ti", "puntos": ["Sube al contestar a lo que preguntan y cuando sale bien", "Baja si les hieren haciendo lo que pediste, si insistes o si no contestas", "Con poca confianza dicen que no más a menudo"] },
+    { "titulo": "Herramientas", "puntos": ["Hacha: talar", "Lanza: cazar y pescar", "Cuchillo: cortar cañas y despiezar mejor", "Cesta: traer más en cada viaje", "Se gastan y se rompen; quien mejor las hace, las hace mejores"] },
+    { "titulo": "Si van mal las cosas", "puntos": ["Poca comida: Tribu, Hacer, y marca comida como «Mucha»", "Poca leña: toca el fuego y manda a tres", "Mal ánimo: chozas para todos, comida variada y alguna fiesta", "Nada cerca: Tribu, Hacer, Mudarse"] }
+  ]
+}

@@ -1,6 +1,6 @@
 import { cuerpoSano, type EstadoCuerpo } from '../cuerpo';
 import { inventarioVacio } from '../datos/inventario';
-import type { Afan, Epoca, Inventario, Objeto, PersonaDef, TecnicaDef } from '../datos/tipos';
+import type { Afan, Aprovechamiento, Epoca, Inventario, Objeto, PersonaDef, TecnicaDef, Uso } from '../datos/tipos';
 import type { Animal, Intruso } from '../fauna';
 import type { GestoTipo, Labor } from '../faena';
 import { FUEGO_MAX, LUGARES, type Lugar, type Lugares } from '../lugares';
@@ -8,23 +8,32 @@ import type { Agua } from '../mundo/generador';
 import type { Entorno } from '../mundo/obstaculos';
 import type { Blanco, Recursos } from '../mundo/recursos';
 import { acercarAngulo, limitar } from '../nucleo/mates';
-import { masaDe, Mochila, type Catalogo } from '../objetos/mochila';
+import { claveDe, masaDe, Mochila, type Catalogo } from '../objetos/mochila';
 import { duraDe, laborDe, Taller } from '../objetos/taller';
 import { estadoInicial, Personaje, SIN_ORDENES, type EstadoPersonaje } from '../personaje/personaje';
 import type { Reloj } from '../tiempo';
-import { Persona, type ObraTribu, type PersonaGuardada, type Tarea, type TribuGuardada } from './persona';
+import { caracterDe, destreza, ganasDeNegarse, practicar } from './caracter';
+import { cosaEn } from './cosas';
+import { Pedidos } from './pedidos';
+import { Persona, type Mana, type ObraTribu, type PersonaGuardada, type Tarea, type TribuGuardada } from './persona';
 
 type Punto = { x: number; z: number };
 
 export interface SucesoTribu {
-  que: 'hecho' | 'no' | 'noLlega' | 'herida' | 'peligro' | 'obra';
+  que: 'hecho' | 'no' | 'noLlega' | 'herida' | 'peligro' | 'obra' | 'manera' | 'rompe' | 'pedido' | 'sinPedido' | 'nuevo';
   persona: Persona;
   texto: string;
+  /** Lo que se le había pedido, si ha dicho que no y vale la pena insistir. */
+  insistir?: Destino;
+  /** Lo que se ha terminado, si era un encargo. */
+  objeto?: string;
 }
+/** Lo que se ve y se oye al trabajar con herramientas. */
+export type Faenando = { que: 'golpe'; x: number; y: number; z: number; color: string; blanco: Blanco } | { que: 'cae'; blanco: Blanco; rumbo: number } | { que: 'da'; animal: Animal };
 
 /** Algo que se le puede encargar a alguien al tocar el mundo. */
 export interface Destino {
-  que: 'ir' | 'coger' | 'agua' | 'fuego' | 'guardar' | 'descansar' | 'mirar';
+  que: 'ir' | 'coger' | 'agua' | 'fuego' | 'guardar' | 'descansar' | 'mirar' | 'util' | 'cazar' | 'pescar';
   x: number; z: number;
   /** Lo que se lee al tocar: «Coger bellotas». */
   verbo: string;
@@ -32,7 +41,20 @@ export interface Destino {
   objetos?: string[];
   /** Por qué ahora no puede hacerlo nadie. */
   falta?: string;
+  /** La herramienta que arreglaría esa falta. */
+  pide?: string;
   peligro?: string;
+  /** Qué hay que saber hacer para esto. */
+  mana?: Mana;
+  /** De 0 a 1. */
+  riesgo?: number;
+  /** Ejemplar y manera de aprovecharlo. */
+  clave?: string;
+  accion?: string;
+  /** Metros que hay del centro a su borde. */
+  radio?: number;
+  animal?: number;
+  material?: string;
 }
 
 export interface MundoTribu {
@@ -45,6 +67,11 @@ export interface MundoTribu {
   limite: number;
   /** Los animales que hay cerca, para no meterse donde no conviene. */
   animales: () => Animal[];
+  /** Le dan un golpe a un animal. Devuelve si ha muerto. */
+  golpear?: (a: Animal, dano: number, desde: Punto) => boolean;
+  /** Se llevan lo que queda de un animal. */
+  retirar?: (a: Animal) => void;
+  espantar?: (a: Animal, desde: Punto) => void;
   azar: () => number;
   /** Si no crece nada a esa distancia. Solo hace falta al fundar el campamento. */
   libre?: (x: number, z: number, r: number) => boolean;
@@ -80,6 +107,11 @@ export class Tribu {
   /** A quien se maneja directamente: no decide por su cuenta. */
   dentro: Persona | null = null;
   alSuceso: (s: SucesoTribu) => void = () => {};
+  alFaenar: (f: Faenando) => void = () => {};
+  readonly pedidos: Pedidos;
+  /** Materiales y cosas que alguna vez han entrado en casa, y técnicas que ya han salido bien. */
+  readonly vistos: Set<string>;
+  readonly hechas: Set<string>;
   private ag: Agua = { nivel: 0, corrienteX: 0, corrienteZ: 0 };
   private turno = 0;
   private ultimoDia = -1;
@@ -95,7 +127,7 @@ export class Tribu {
   private nuevas: PersonaDef[];
   private idas: string[];
 
-  constructor(private w: MundoTribu, d: { yo: { e: EstadoPersonaje; inv: Inventario; cuerpo: EstadoCuerpo }; guardada?: TribuGuardada | null; centro: Punto }) {
+  constructor(readonly w: MundoTribu, d: { yo: { e: EstadoPersonaje; inv: Inventario; cuerpo: EstadoCuerpo }; guardada?: TribuGuardada | null; centro: Punto }) {
     const { epoca, entorno, limite } = w;
     const g = d.guardada;
     this.campamento = g ? { ...g.campamento } : this.fundar(d.centro);
@@ -114,17 +146,22 @@ export class Tribu {
       };
       const e = def.tu ? d.yo.e : s?.e ?? nueva();
       const p = new Persona(def, new Personaje(e, entorno, limite), def.tu ? d.yo.inv : s?.inv ?? inventarioVacio(),
-        def.tu ? d.yo.cuerpo : s?.cuerpo ?? { ...cuerpoSano(), agua: 60 + w.azar() * 35, comida: 60 + w.azar() * 35 }, s?.cansancio ?? w.azar() * 25, s?.brazos ?? []);
+        def.tu ? d.yo.cuerpo : s?.cuerpo ?? { ...cuerpoSano(), agua: 60 + w.azar() * 35, comida: 60 + w.azar() * 35 }, s?.cansancio ?? w.azar() * 25, s?.brazos ?? [], caracterDe(def, epoca));
+      Object.assign(p, { fe: s?.fe ?? 50, practica: s?.practica ?? {}, recuerdos: s?.recuerdos ?? [], mano: s?.mano ?? null, mayor: !!s?.mayor });
       p.tarea = s?.encargo ?? null;
       p.lado = i % 2 ? 1 : -1;
       this.personas.push(p);
     });
+    this.vistos = new Set(g?.vistos ?? epoca.tribu.oficios.flatMap((id) => epoca.tecnicas.find((t) => t.id === id)!.piezas.map((p) => p.objeto)));
+    this.hechas = new Set(g?.hechas ?? epoca.tribu.oficios);
+    this.pedidos = new Pedidos(this, g?.pedidos ?? []);
     if (!g) this.mantener();
+    for (const l of this.almacenes) for (const o of l.guarda!) this.ver(o);
     this.ultimoDia = Math.floor(w.reloj.dias);
   }
 
   guardar(): TribuGuardada {
-    return { campamento: this.campamento, personas: this.personas.map((p) => p.guardar()), nuevas: this.nuevas, idas: this.idas, obra: this.obra };
+    return { campamento: this.campamento, personas: this.personas.map((p) => p.guardar()), nuevas: this.nuevas, idas: this.idas, obra: this.obra, pedidos: this.pedidos.lista, vistos: [...this.vistos], hechas: [...this.hechas] };
   }
   get tu(): Persona {
     return this.personas.find((p) => p.def.tu)!;
@@ -134,7 +171,7 @@ export class Tribu {
   sumar(def: PersonaDef, x: number, z: number): Persona {
     const c = this.campamento;
     const e = estadoInicial(x, this.suelo(x, z), z, Math.atan2(c.x - x, c.z - z));
-    const p = new Persona(def, new Personaje(e, this.w.entorno, this.w.limite), inventarioVacio(), { ...cuerpoSano(), agua: 70, comida: 60 }, 20, []);
+    const p = new Persona(def, new Personaje(e, this.w.entorno, this.w.limite), inventarioVacio(), { ...cuerpoSano(), agua: 70, comida: 60 }, 20, [], caracterDe(def, this.w.epoca));
     p.lado = this.personas.length % 2 ? 1 : -1;
     this.nuevas.push(def);
     this.personas.push(p);
@@ -145,17 +182,17 @@ export class Tribu {
   quitar(p: Persona): void {
     const i = this.personas.indexOf(p);
     if (i < 0 || p.def.tu || p === this.dentro) return;
-    this.dejar([...p.inv.carga, ...p.brazos]);
+    this.dejar([...p.inv.carga, ...p.brazos, ...(p.mano ? [p.mano] : [])]);
     this.personas.splice(i, 1);
     const k = this.nuevas.indexOf(p.def);
     if (k >= 0) this.nuevas.splice(k, 1); else this.idas.push(p.def.id);
   }
 
   // ── El campamento ──
-  private suelo(x: number, z: number): number {
+  suelo(x: number, z: number): number {
     return this.w.entorno.apoyo(x, z, 1e4);
   }
-  private hondo(x: number, z: number): number {
+  hondo(x: number, z: number): number {
     return this.w.entorno.agua(x, z, this.ag).nivel - this.suelo(x, z);
   }
   /** Lo que cambia la altura en un círculo; infinito si hay agua. */
@@ -276,14 +313,64 @@ export class Tribu {
     return cosas.filter((o) => {
       const l = this.almacenes.find((q) => this.cabe(q, o));
       l?.guarda!.push(o);
+      if (l) this.ver(o);
       return !l;
     });
+  }
+  /** Apunta que algo ya se conoce. Avisa de lo que se puede hacer desde ahora. */
+  ver(o: Objeto): void {
+    for (const q of o.piezas) this.vistos.add(`material:${q.material}`);
+    if (this.vistos.has(o.def)) return;
+    const antes = this.pedidos?.descubiertas().length ?? 0;
+    this.vistos.add(o.def);
+    const ahora = this.pedidos?.descubiertas() ?? [];
+    if (ahora.length > antes && this.personas.length) this.alSuceso({ que: 'nuevo', persona: this.tu, texto: `Ya sabéis de qué se hace: ${ahora[ahora.length - 1].un}.` });
+  }
+  /** Lo que alguien llevaba encima pasa a los cestos: ahora las cosas son de todos. */
+  vaciarBolsas(): void {
+    for (const p of this.personas) {
+      if (p === this.dentro || !p.inv.carga.length) continue;
+      const puesto = p.inv.puesto, mio = (o: Objeto) => !!puesto && claveDe(o) === puesto;
+      const fuera = p.inv.carga.filter((o) => !mio(o));
+      const quedan = [...p.inv.carga.filter(mio), ...this.dejar(fuera)];
+      p.inv.carga.splice(0, p.inv.carga.length, ...quedan);
+      if (!quedan.some((o) => claveDe(o) === p.inv.mano)) p.inv.mano = null;
+      p.inv.barra = p.inv.barra.map((k) => (k && quedan.some((o) => claveDe(o) === k) ? k : null));
+    }
+  }
+  /** Lo mejor que hay guardado para un trabajo, y dónde está. */
+  util(nota: (o: Objeto) => number): { l: Lugar; o: Objeto } | undefined {
+    let mejor: { l: Lugar; o: Objeto; n: number } | undefined;
+    for (const l of this.almacenes) for (const o of l.guarda!) {
+      const n = nota(o);
+      if (n > 0 && (!mejor || n > mejor.n)) mejor = { l, o, n };
+    }
+    return mejor;
+  }
+  /** Para tumbar un árbol no basta el filo: hace falta algo que también pegue fuerte. */
+  notaDe(a: { uso?: Uso; quita?: boolean; aguante?: number }): (o: Objeto) => number {
+    const { catalogo: c } = this.w;
+    return (o) => {
+      const n = c.eficacia(o, a.uso!);
+      return n < 0.5 || (a.uso === 'cortar' && a.quita && a.aguante! >= 8 && c.eficacia(o, 'picar') < 0.8) ? 0 : n;
+    };
+  }
+  /** Cuánto se trae de una vez: las cestas se notan. */
+  private get carga(): number {
+    const n = this.almacenes.reduce((s, l) => s + l.guarda!.filter((o) => this.w.catalogo.objetos.get(o.def)?.contenedor).length, 0);
+    return n > this.personas.filter((p) => p.tarea?.que === 'coger').length ? 1.6 : 1;
   }
   /** Saca del almacén hasta `n` cosas que cumplan algo. */
   sacar(vale: (o: Objeto) => boolean, n: number): Objeto[] {
     const r: Objeto[] = [];
     for (const l of this.almacenes) for (let i = l.guarda!.length - 1; i >= 0 && r.length < n; i--) if (vale(l.guarda![i])) r.push(...l.guarda!.splice(i, 1));
     return r;
+  }
+  /** Echa al fuego leña de los cestos. */
+  avivar(n: number): void { this.arder(this.tomar('rama', n).reduce((s, o) => s + (this.w.catalogo.objetos.get(o.def)!.combustible ?? 0), 0) * this.rinde); }
+  arder(dias: number): void {
+    const f = this.hoguera, hoy = this.w.reloj.dias;
+    if (f) f.hasta = Math.min(hoy + FUEGO_MAX, Math.max(f.hasta, hoy) + dias);
   }
   /** Raciones que da algo de comer. Lo crudo se asa al momento si hay fuego. */
   racion(o: Objeto): number {
@@ -351,7 +438,7 @@ export class Tribu {
     const c = this.campamento;
     return this.w.lugares.lista.filter((l) => l.guarda && Math.hypot(l.x - c.x, l.z - c.z) < CASA);
   }
-  private esDe(o: Objeto, a: keyof typeof RESERVA): boolean {
+  esDe(o: Objeto, a: keyof typeof RESERVA): boolean {
     return this.sirve(o.def, a);
   }
   private sirve(def: string, a: keyof typeof RESERVA): boolean {
@@ -361,11 +448,13 @@ export class Tribu {
     if (a === 'rama') return !!d.combustible;
     return d.forma === (a === 'fibra' ? 'haz' : 'piedra');
   }
+  /** Qué cosas valen para algo. */
+  queSirve(a: Afan): string[] { return this.w.epoca.objetos.filter((o) => this.sirve(o.id, a)).map((o) => o.id); }
   hay(a: keyof typeof RESERVA): number {
     if (a === 'comida') return this.raciones();
     return this.almacenes.reduce((n, l) => n + l.guarda!.filter((o) => this.esDe(o, a)).length, 0);
   }
-  private cabe(l: Lugar, o: Objeto): boolean {
+  cabe(l: Lugar, o: Objeto): boolean {
     const c = LUGARES[l.tipo].guarda!;
     let kg = masaDe(o), litros = this.w.catalogo.objetos.get(o.def)!.volumenL;
     for (const q of l.guarda!) { kg += masaDe(q); litros += this.w.catalogo.objetos.get(q.def)!.volumenL; }
@@ -382,10 +471,12 @@ export class Tribu {
   paso(dt: number): void {
     this.turno++;
     if (Math.floor(this.w.reloj.dias) !== this.ultimoDia) this.mantener();
+    if (this.turno % 20 === 0) this.pedidos.repasar();
     let decide = true;
     for (let i = 0; i < this.personas.length; i++) {
       const p = this.personas[(i + this.turno) % this.personas.length];
       p.queda = Math.max(0, p.queda - dt);
+      p.noQuiere = Math.max(0, p.noQuiere - dt);
       if (p === this.dentro || p.viaje) continue;
       p.recordar();
       this.sentir(p, dt);
@@ -421,7 +512,7 @@ export class Tribu {
     if (p.vigila > 0) return;
     p.vigila = 0.5 + this.w.azar() * 0.3;
     const { x, z } = p.e;
-    if (p.tarea?.que === 'huir' || this.w.lugares.protege(x, z, 8)) return;
+    if (p.tarea?.que === 'huir' || p.tarea?.que === 'perderse' || this.w.lugares.protege(x, z, 8)) return;
     const a = this.fiera(x, z, 20);
     if (!a || !(a.estado === 'acecha' || a.estado === 'avisa' || a.estado === 'embiste')) return;
     const f = this.hoguera ?? { ...this.campamento };
@@ -433,7 +524,7 @@ export class Tribu {
     if (!this.personas.some((q) => q !== p && q.tarea?.que === 'huir' && q.queda > 0)) p.decir(`¡${a.def.nombre}!`, 4);
     if (pedida) this.alSuceso({ que: 'peligro', persona: p, texto: `${p.def.nombre} deja el encargo: hay peligro (${a.def.nombre.toLowerCase()}).` });
   }
-  private fiera(x: number, z: number, r: number): Animal | undefined {
+  fiera(x: number, z: number, r: number): Animal | undefined {
     return this.w.animales().find((a) => a.estado !== 'muerto' && a.def.caracter !== 'huye' && Math.hypot(a.x - x, a.z - z) < Math.max(r, (a.def.enfado ?? 0) * 1.2));
   }
 
@@ -441,36 +532,43 @@ export class Tribu {
   intrusos(): (Intruso & { quien: Persona })[] {
     return this.personas.filter((p) => p !== this.dentro && !p.viaje).map((p) => {
       const e = p.e, f = this.w.lugares.protege(e.x, e.z);
-      return { quien: p, x: e.x, y: e.y, z: e.z, velocidad: Math.hypot(e.vx, e.vz), agachado: p.dormida, aSalvo: e.modo === 'nadar' || e.modo === 'trepar', fuego: f && { x: f.x, z: f.z } };
+      return { quien: p, x: e.x, y: e.y, z: e.z, velocidad: Math.hypot(e.vx, e.vz), agachado: p.dormida || e.agachado, aSalvo: e.modo === 'nadar' || e.modo === 'trepar', fuego: f && { x: f.x, z: f.z } };
     });
   }
   /** Le han embestido o mordido. En esta prueba nadie muere: se retira a curarse. */
   herir(p: Persona, a: Animal): void {
     p.cuerpo.salud = Math.max(15, p.cuerpo.salud - a.def.dano * 0.6);
     p.vigila = 0;
+    if (p.tarea?.pedida) {
+      p.fiarse(-7);
+      p.acordarse(Math.floor(this.w.reloj.dias) + 1, `A ${p.def.nombre} le hirieron haciendo algo que le pediste.`, -1);
+    }
     this.alSuceso({ que: 'herida', persona: p, texto: `${a.def.nombre}: ha herido a ${p.def.nombre}.` });
   }
 
   // ── Decidir ──
-  private empezar(p: Persona, t: Omit<Tarea, 'fase' | 't' | 'pedida'> & { pedida?: boolean }): Tarea {
+  empezar(p: Persona, t: Omit<Tarea, 'fase' | 't' | 'pedida'> & { pedida?: boolean }): Tarea {
     p.gesto = null;
     p.dormida = false;
     p.rodeo = 0;
     p.atasco = { t: 0, d: Infinity, veces: 0 };
     if (p.e.modo === 'descansar') p.e.modo = 'suelo';
+    p.e.agachado = false;
     return (p.tarea = { fase: 'va', t: 0, pedida: false, ...t });
   }
-  private terminar(p: Persona, texto?: string): void {
+  terminar(p: Persona, texto?: string): void {
     const t = p.tarea;
     p.tarea = null;
     p.gesto = null;
+    p.e.agachado = false;
+    if (t?.pedida && !t.pedido) p.fiarse(0.6);
     if (t?.pedida && texto) {
       p.decir(texto, 4);
       this.alSuceso({ que: 'hecho', persona: p, texto: `${p.def.nombre}: ${texto}` });
     }
   }
   /** Su sitio alrededor del fuego. */
-  private asiento(p: Persona, r = 2.5): Punto {
+  asiento(p: Persona, r = 2.5): Punto {
     const f = this.hoguera ?? this.campamento;
     const i = this.personas.indexOf(p), n = this.personas.length;
     const g = (i / n) * 6.28 + 0.3;
@@ -493,10 +591,11 @@ export class Tribu {
     const s = this.asiento(p);
     if (this.fiesta > reloj.dias) return this.aLaFiesta(p);
     // Lo que ya lleva encima, primero a su sitio.
-    if (p.brazos.length) {
+    if (p.brazos.length || p.mano) {
       const l = this.dondeGuardar(p);
       if (l) return this.empezar(p, { que: 'guardar', ...l, cerca: 1.1, dura: 1, prisa: false, porque: 'Lleva los brazos ocupados' });
       p.brazos.length = 0;
+      p.mano = null;
     }
     const f = this.hoguera;
     if (f && !p.menor && f.hasta - reloj.dias < (this.esNoche ? 0.05 : this.hora > 16 ? 0.62 : 0.26) && this.hay('rama') && !this.personas.some((q) => q.tarea?.que === 'fuego')) {
@@ -562,9 +661,9 @@ export class Tribu {
       && t.piezas.every((q) => todo.filter((o) => o.def === q.objeto).length >= t.piezas.filter((r) => r.objeto === q.objeto).reduce((n, r) => n + r.cuantos, 0)));
   }
 
-  private buscar(p: Persona, a: keyof typeof RESERVA, porque: string): Tarea | null {
+  buscar(p: Persona, a: keyof typeof RESERVA, porque: string): Tarea | null {
     if (!this.almacenes.some((l) => this.hueco(l) > 0.06)) return null;
-    const objetos = this.w.epoca.objetos.filter((o) => this.sirve(o.id, a)).map((o) => o.id);
+    const objetos = this.queSirve(a);
     const c = this.campamento;
     const g = this.w.azar() * 6.28, r = 12 + this.w.azar() * (p.menor ? 20 : 50);
     const s = this.fuente(c.x + Math.sin(g) * r, c.z + Math.cos(g) * r, p.menor ? 40 : 70, objetos, c);
@@ -586,14 +685,14 @@ export class Tribu {
     return 1 - Math.max(kg / c.kg, litros / c.litros);
   }
   /** Lo más cercano que da alguno de esos objetos con las manos y al que se llega sin nadar. */
-  private fuente(x: number, z: number, radio: number, objetos: string[], desde: Punto): Punto | undefined {
+  fuente(x: number, z: number, radio: number, objetos: string[], desde: Punto, material?: string): Punto | undefined {
     const cogidas = this.personas.filter((p) => p.tarea?.que === 'coger').map((p) => p.tarea!);
     let tanteos = 0;
-    return this.w.recursos.masCercano(x, z, radio, (a) => !a.uso && a.da.some((d) => objetos.includes(d.objeto)),
+    return this.w.recursos.masCercano(x, z, radio, (a) => !a.uso && a.da.some((d) => objetos.includes(d.objeto) && (!material || d.material === material)),
       (px, pz) => !cogidas.some((t) => Math.hypot(t.x - px, t.z - pz) < 1.2) && ++tanteos < 60 && this.seLlega(desde, { x: px, z: pz }));
   }
   /** Si se llega andando en línea recta sin agua honda ni paredes. */
-  private seLlega(a: Punto, b: Punto): boolean {
+  seLlega(a: Punto, b: Punto): boolean {
     const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 4);
     let antes = this.suelo(a.x, a.z);
     for (let i = 1; i <= n; i++) {
@@ -605,11 +704,11 @@ export class Tribu {
     return true;
   }
   /** El agua más cercana a un punto. */
-  orilla(x: number, z: number, radio = 260): Punto | undefined {
+  orilla(x: number, z: number, radio = 260, salada = false): Punto | undefined {
     for (let r = 0; r < radio; r += r < 40 ? 3 : 7) for (let k = 0; k < (r ? 16 : 1); k++) {
       const g = (k / 16) * 6.28 + r;
       const px = x + Math.sin(g) * r, pz = z + Math.cos(g) * r;
-      if (Math.max(Math.abs(px), Math.abs(pz)) > this.w.limite || this.hondo(px, pz) < 0.06 || this.ag.salada) continue;
+      if (Math.max(Math.abs(px), Math.abs(pz)) > this.w.limite || this.hondo(px, pz) < 0.06 || (this.ag.salada && !salada)) continue;
       // Desde dentro del agua se vuelve hacia quien viene hasta que apenas moja.
       let q = { x: px, z: pz };
       for (let s = 0; s < 14 && this.hondo(q.x, q.z) > 0.12; s++) q = { x: q.x - Math.sin(g) * 0.5, z: q.z - Math.cos(g) * 0.5 };
@@ -617,13 +716,13 @@ export class Tribu {
     }
     return undefined;
   }
-  private dondeGuardar(p: Persona): Punto | undefined {
-    const l = this.almacenes.filter((q) => this.cabe(q, p.brazos[0])).sort((a, b) => Math.hypot(a.x - p.e.x, a.z - p.e.z) - Math.hypot(b.x - p.e.x, b.z - p.e.z))[0];
+  dondeGuardar(p: Persona): Punto | undefined {
+    const l = this.almacenes.filter((q) => this.cabe(q, p.brazos[0] ?? p.mano!)).sort((a, b) => Math.hypot(a.x - p.e.x, a.z - p.e.z) - Math.hypot(b.x - p.e.x, b.z - p.e.z))[0];
     return l && { x: l.x, z: l.z };
   }
 
   // ── Hacer ──
-  private gesto(p: Persona, tipo: GestoTipo, dura: number, labor?: Labor): void {
+  gesto(p: Persona, tipo: GestoTipo, dura: number, labor?: Labor): void {
     p.gesto = { tipo, t: 0, dura, labor };
   }
 
@@ -648,8 +747,10 @@ export class Tribu {
         this.terminar(p);
         return;
       }
-      if (!llega) return;
+      if (!llega) { if (t.que === 'cazar') this.rastrear(p, t); return; }
       t.t = 0;
+      if (t.luego && !this.tomarUtil(p, t)) return;
+      if (t.que === 'buscar' && !this.encuentra(p, t)) return;
       if (t.fase === 'vuelve') this.entregar(p, t);
       else {
         t.fase = 'hace';
@@ -661,6 +762,8 @@ export class Tribu {
       const antes = p.gesto.t;
       p.gesto.t += dt / p.gesto.dura;
       if (p.gesto.tipo === 'coger' && t.que === 'coger' && antes < 0.5 && p.gesto.t >= 0.5) this.recoger(p, t);
+      if (['util', 'cazar'].includes(t.que) && antes < 0.5 && p.gesto.t >= 0.5) this.golpe(p, t);
+      if (!p.gesto) return;
       if (p.gesto.t >= 1) p.gesto = p.gesto.labor && t.t < t.dura ? { ...p.gesto, t: 0 } : null;
     }
     const mira = t.que === 'charlar' ? this.personas.find((q) => q.def.id === t.con)?.e : t.que === 'mirar' ? t : ['descansar', 'comer', 'oficio', 'huir'].includes(t.que) ? this.hoguera : undefined;
@@ -678,6 +781,12 @@ export class Tribu {
     if (t.que === 'fiesta') {
       if (this.fiesta < this.w.reloj.dias) { this.terminar(p); return; }
       this.bailar(p, dt);
+      return;
+    }
+    if (t.que === 'util' || t.que === 'cazar') {
+      e.rumbo = acercarAngulo(e.rumbo, Math.atan2(t.x - e.x, t.z - e.z), 7, dt);
+      this.quieta(p, dt);
+      if (!p.gesto) this.faenar(p, t);
       return;
     }
     this.quieta(p, dt);
@@ -708,6 +817,134 @@ export class Tribu {
     e.rumbo = acercarAngulo(e.rumbo, g + (Math.PI / 2) * s, 6, dt);
   }
 
+  // ── Trabajar con herramientas ──
+  /** Ha llegado al cesto: coge la herramienta y sigue hacia el trabajo. */
+  private tomarUtil(p: Persona, t: Tarea): boolean {
+    const u = t.que === 'util' ? this.util(this.notaDe(this.manera(t) ?? {})) : t.que === 'cazar' ? this.util(this.notaLanza) : this.util(this.notaPesca);
+    if (!u) { this.terminar(p, t.que === 'util' ? 'ya no queda herramienta para eso.' : t.que === 'cazar' ? 'ya no queda ninguna lanza.' : 'ya no queda con qué pescar.'); return false; }
+    u.l.guarda!.splice(u.l.guarda!.indexOf(u.o), 1);
+    if (p.mano) this.dejar([p.mano]);
+    p.mano = u.o;
+    Object.assign(t, t.luego, { t: 0, cerca: t.quedan ?? 1.2 });
+    t.quedan = undefined;
+    t.luego = undefined;
+    p.atasco = { t: 0, d: Infinity, veces: 0 };
+    return false;
+  }
+  notaLanza = (o: Objeto): number => (this.w.catalogo.eficacia(o, 'clavar') > 0.6 ? this.w.catalogo.eficacia(o, 'clavar') : 0);
+  notaPesca = (o: Objeto): number => (this.w.catalogo.objetos.get(o.def)?.pesca ? 5 : this.notaLanza(o) / 2);
+  private manera(t: Tarea): Aprovechamiento | undefined {
+    const e = this.w.epoca;
+    return [...e.flora, ...e.rocas, ...e.sueltos, ...e.lejanas].find((x) => x.id === t.material)?.aprovechar?.find((a) => a.id === t.accion);
+  }
+  private ejemplar(p: Persona, t: Tarea): Blanco | undefined {
+    return this.w.recursos.alAlcance(p.e.x, p.e.y, p.e.z, 3.5).find((b) => b.clave === t.clave);
+  }
+  /** Sigue dando golpes, o acaba si ya no queda nada que sacar. */
+  private faenar(p: Persona, t: Tarea): void {
+    if (t.que === 'util') {
+      const b = this.ejemplar(p, t), a = b?.elemento.aprovechar?.find((q) => q.id === t.accion);
+      if (p.mano && b && a && this.w.recursos.disponible(b.clave, a) && (t.quedan ?? 0) < 3) {
+        t.aguante ??= a.aguante! * (a.quita ? Math.max(0.6, b.escala) : 1);
+        this.gesto(p, 'golpe', 0.62);
+        return;
+      }
+      this.volverCon(p, t, `aquí ya no queda ${t.nombre}.`);
+      return;
+    }
+    const a = this.w.animales().find((q) => q.id === t.animal);
+    if (!a) { this.volverCon(p, t, 'se me ha escapado.'); return; }
+    if (a.estado === 'muerto') {
+      if (Math.hypot(a.x - p.e.x, a.z - p.e.z) > 2.4) { Object.assign(t, { x: a.x, z: a.z, cerca: 1.6, fase: 'va', t: 0 }); return; }
+      this.gesto(p, 'fabricar', 3.4, 'raspar');
+      return;
+    }
+    if ((t.quedan ?? 0) >= 4 || Math.hypot(a.x - p.e.x, a.z - p.e.z) > 17) { Object.assign(t, { fase: 'va', t: 0 }); if ((t.quedan ?? 0) >= 4) this.volverCon(p, t, 'se me ha escapado.'); return; }
+    this.gesto(p, 'lanzar', 0.6);
+  }
+  private golpe(p: Persona, t: Tarea): void {
+    const { catalogo: cat, epoca } = this.w;
+    const gasta = () => {
+      const o = p.mano;
+      if (!o) return;
+      o.desgaste += cat.gastoPorGolpe(o);
+      if (o.desgaste < 1) return;
+      p.mano = null;
+      const palo = o.piezas.find((q) => q.rol === 'mango');
+      if (palo) p.brazos.push(cat.simple('rama', palo.material));
+      this.alSuceso({ que: 'rompe', persona: p, texto: `A ${p.def.nombre} se le ha roto: ${cat.nombre(o).toLowerCase()}.` });
+    };
+    if (t.que === 'util') {
+      const b = this.ejemplar(p, t), a = b?.elemento.aprovechar?.find((q) => q.id === t.accion);
+      if (!b || !a || !p.mano) return;
+      const m: Mana = a.uso === 'picar' ? 'piedra' : 'talar', d = Math.hypot(b.x - p.e.x, b.z - p.e.z) || 1, k = Math.max(0, d - b.distancia) / d;
+      t.aguante! -= cat.eficacia(p.mano, a.uso!) * (0.7 + 0.6 * destreza(p, m));
+      this.alFaenar({ que: 'golpe', x: b.x + (p.e.x - b.x) * k, y: p.e.y + 0.7, z: b.z + (p.e.z - b.z) * k, color: cat.materiales.get(a.da[0].material)!.color, blanco: b });
+      gasta();
+      if (t.aguante! > 0) return;
+      t.aguante = undefined;
+      t.quedan = (t.quedan ?? 0) + 1;
+      practicar(p, m);
+      const fuera = this.w.recursos.aprovechar(b, a);
+      const escala = a.quita ? limitar(b.escala, 0.5, 1.4) : 1;
+      for (const q of a.da) for (let i = Math.max(1, Math.round((q.min + (q.max - q.min) * this.w.azar()) * escala)); i > 0; i--) p.brazos.push(cat.simple(q.objeto, q.material));
+      if (fuera) { this.alFaenar({ que: 'cae', blanco: b, rumbo: Math.atan2(b.x - p.e.x, b.z - p.e.z) }); this.volverCon(p, t, ''); }
+      return;
+    }
+    const a = this.w.animales().find((q) => q.id === t.animal);
+    if (!a) return;
+    if (a.estado === 'muerto') {
+      for (const d of a.def.da) for (let i = Math.round(d.min + (d.max - d.min) * this.w.azar()); i > 0; i--) p.brazos.push(cat.simple(d.objeto, d.material));
+      this.w.retirar?.(a);
+      practicar(p, 'cazar', 2);
+      this.volverCon(p, t, '');
+      return;
+    }
+    t.quedan = (t.quedan ?? 0) + 1;
+    if (!p.mano) return;
+    const m = destreza(p, 'cazar');
+    practicar(p, 'cazar', 0.4);
+    if (this.w.azar() < 0.34 + 0.55 * m) {
+      this.alFaenar({ que: 'da', animal: a });
+      this.w.golpear?.(a, cat.golpe(p.mano) * epoca.objetos.find((o) => o.id === p.mano!.def)!.lanzable!.dano * (0.8 + 0.5 * m), p.e);
+    } else this.w.espantar?.(a, p.e);
+    gasta();
+  }
+  /** Va detrás de la pieza, agachado cuando está cerca. */
+  private rastrear(p: Persona, t: Tarea): void {
+    if (t.fase !== 'va' || t.luego) return;
+    const a = this.w.animales().find((q) => q.id === t.animal);
+    if (!a || t.t > 95 || Math.hypot(a.x - this.campamento.x, a.z - this.campamento.z) > 330) { this.volverCon(p, t, 'se me ha escapado.'); return; }
+    t.x = a.x;
+    t.z = a.z;
+    const d = Math.hypot(a.x - p.e.x, a.z - p.e.z);
+    t.cerca = a.estado === 'muerto' ? 1.6 : 9.5;
+    p.e.agachado = a.estado !== 'muerto' && a.estado !== 'huye' && d < 34 && p.e.modo === 'suelo';
+  }
+  /** De vuelta al cesto con lo que lleve; si no lleva nada, lo dice. */
+  private volverCon(p: Persona, t: Tarea, nada: string): void {
+    p.e.agachado = false;
+    const l = this.dondeGuardar(p) ?? this.almacenes[0];
+    if (!l || (!p.brazos.length && !p.mano)) { this.terminar(p, nada || 'ya está.'); return; }
+    if (!p.brazos.length && nada) { this.terminar(p, nada); return; }
+    p.gesto = null;
+    Object.assign(t, { x: l.x, z: l.z, cerca: 1.4, fase: 'vuelve', t: 0 });
+    p.atasco = { t: 0, d: Infinity, veces: 0 };
+  }
+  /** Ha llegado hasta quien buscaba, si no se ha movido. Vuelven juntos. */
+  private encuentra(p: Persona, t: Tarea): boolean {
+    const q = this.personas.find((o) => o.def.id === t.con);
+    if (!q || q.tarea?.que !== 'perderse') { this.terminar(p, 'ya está en casa.'); return false; }
+    if (Math.hypot(q.e.x - p.e.x, q.e.z - p.e.z) > 5) { Object.assign(t, { x: q.e.x, z: q.e.z }); return false; }
+    practicar(p, 'rastrear', 2);
+    const c = this.campamento;
+    this.empezar(q, { que: 'ir', x: c.x + 2, z: c.z + 2, cerca: 2.5, dura: 2, prisa: true, porque: `Vuelve a casa con ${p.def.nombre}` });
+    q.decir('¡Estoy aquí!', 5);
+    this.empezar(p, { que: 'ir', x: c.x - 2, z: c.z + 2, cerca: 2.5, dura: 2, prisa: false, porque: `Trae de vuelta a ${q.def.nombre}` });
+    this.alSuceso({ que: 'hecho', persona: p, texto: `${p.def.nombre} ha encontrado a ${q.def.nombre}. Vuelven a casa.` });
+    return false;
+  }
+
   private quieta(p: Persona, dt: number): void {
     const e = p.e;
     // Sentada o tumbada no hace falta física; de pie, solo hasta frenar.
@@ -726,28 +963,30 @@ export class Tribu {
       e.rumbo = Math.atan2(c.x - e.x, c.z - e.z);
     }
     if (['coger', 'agua', 'guardar', 'fuego'].includes(t.que)) this.gesto(p, 'coger', t.que === 'coger' ? 1.3 : 0.9);
+    if (t.que === 'pescar' || t.que === 'velar' || t.que === 'perderse') e.modo = 'descansar';
     if (t.que === 'comer') { this.gesto(p, 'comer', 1.6); t.quedan = this.gastar(COMIDA); }
     if (t.que === 'oficio') this.gesto(p, 'fabricar', 5, laborDe(this.w.epoca.tecnicas.find((q) => q.id === t.tecnica)!, this.w.epoca));
   }
 
-  private blanco(x: number, z: number, y: number, alcance: number, objetos: string[]): { b: Blanco; a: NonNullable<Blanco['elemento']['aprovechar']>[number] } | undefined {
+  private blanco(x: number, z: number, y: number, alcance: number, objetos: string[], material?: string): { b: Blanco; a: NonNullable<Blanco['elemento']['aprovechar']>[number] } | undefined {
     for (const b of this.w.recursos.alAlcance(x, y, z, alcance).sort((q, r) => q.distancia - r.distancia)) {
-      const a = b.elemento.aprovechar!.find((q) => !q.uso && q.da.some((d) => objetos.includes(d.objeto)) && this.w.recursos.disponible(b.clave, q));
+      const a = b.elemento.aprovechar!.find((q) => !q.uso && q.da.some((d) => objetos.includes(d.objeto) && (!material || d.material === material)) && this.w.recursos.disponible(b.clave, q));
       if (a) return { b, a };
     }
     return undefined;
   }
   private recoger(p: Persona, t: Tarea): void {
-    const q = this.blanco(p.e.x, p.e.z, p.e.y, 2.2, t.objetos!);
+    const q = this.blanco(p.e.x, p.e.z, p.e.y, 2.2, t.objetos!, t.material);
     if (!q) return;
     this.w.recursos.aprovechar(q.b, q.a);
     for (const d of q.a.da) for (let i = Math.round(d.min + (d.max - d.min) * this.w.azar()); i > 0; i--) p.brazos.push(this.w.catalogo.simple(d.objeto, d.material));
     t.quedan!--;
+    practicar(p, 'recoger', 0.3);
   }
   /** Más de lo mismo sin alejarse, o de vuelta con lo que haya. */
   private rematar(p: Persona, t: Tarea): void {
     if (t.que === 'coger') {
-      const s = t.quedan! > 0 && p.brazos.length < 14 ? this.fuente(p.e.x, p.e.z, 22, t.objetos!, p.e) : undefined;
+      const s = t.quedan! > 0 && p.brazos.length < 14 * this.carga ? this.fuente(p.e.x, p.e.z, 22, t.objetos!, p.e, t.material) : undefined;
       if (s) { Object.assign(t, s, { fase: 'va', t: 0 }); p.atasco = { t: 0, d: Infinity, veces: 0 }; return; }
       if (!p.brazos.length) {
         this.terminar(p, `aquí ya no queda ${t.nombre}.`);
@@ -768,6 +1007,24 @@ export class Tribu {
       p.atasco = { t: 0, d: Infinity, veces: 0 };
       return;
     }
+    if (t.que === 'pescar') {
+      const n = Math.floor(this.w.azar() * 2.2 + destreza(p, 'rastrear') * 2.4 + (this.w.catalogo.objetos.get(p.mano?.def ?? '')?.pesca ? 1 : 0));
+      for (let i = 0; i < n; i++) p.brazos.push(this.w.catalogo.simple('pescado', 'pescado'));
+      practicar(p, 'rastrear');
+      p.e.modo = 'suelo';
+      this.volverCon(p, t, 'hoy no pican.');
+      return;
+    }
+    if (t.que === 'velar') {
+      const q = this.personas.find((o) => o.def.id === t.con);
+      if (q) q.cuerpo.salud = Math.min(100, q.cuerpo.salud + 24);
+    }
+    if (t.que === 'perderse') {
+      p.cuerpo.salud = Math.max(20, p.cuerpo.salud - 8);
+      p.cansancio = Math.min(100, p.cansancio + 30);
+      p.e.modo = 'suelo';
+      this.alSuceso({ que: 'hecho', persona: p, texto: `${p.def.nombre} ha encontrado el camino a casa, con frío y mucho miedo.` });
+    }
     if (t.que === 'fuego') {
       const f = this.hoguera;
       p.brazos.push(...this.tomar('rama', 4));
@@ -778,7 +1035,7 @@ export class Tribu {
     if (t.que === 'guardar') { this.entregar(p, t); return; }
     if (t.que === 'agua') p.cuerpo.agua = 100;
     if (t.que === 'comer') p.cuerpo.comida = Math.min(100, p.cuerpo.comida + 28 * Math.min(COMIDA, t.quedan ?? 0));
-    if (t.que === 'oficio') this.fabricar(t.tecnica!);
+    if (t.que === 'oficio') this.fabricar(t.tecnica!, p, t);
     if (p.e.modo === 'descansar') p.e.modo = 'suelo';
     const fin: Partial<Record<Tarea['que'], string>> = { ir: 'no veo nada raro por aquí.', agua: 'ya he bebido.', descansar: 'ya estoy mejor.', mirar: `ya sé algo más: ${t.nombre}.` };
     this.terminar(p, fin[t.que]);
@@ -796,13 +1053,15 @@ export class Tribu {
       }
     } else for (const l of this.almacenes) {
       if (Math.hypot(l.x - p.e.x, l.z - p.e.z) > 3) continue;
-      while (p.brazos.length && this.cabe(l, p.brazos[0])) l.guarda!.push(p.brazos.shift()!);
+      while (p.brazos.length && this.cabe(l, p.brazos[0])) { this.ver(p.brazos[0]); l.guarda!.push(p.brazos.shift()!); }
+      // Una herramienta siempre encuentra hueco.
+      if (p.mano) { l.guarda!.push(p.mano); p.mano = null; }
     }
     this.terminar(p, t.alFuego || t.que === 'fuego' ? 'el fuego está cuidado.' : `${t.nombre ?? 'todo'}, al cesto.`);
   }
 
   /** Con lo del almacén y las mismas reglas que al fabricar en persona. */
-  private fabricar(id: string): void {
+  private fabricar(id: string, p?: Persona, tarea?: Tarea): void {
     const t = this.w.epoca.tecnicas.find((q) => q.id === id)!;
     const l = this.almacenes;
     if (!l.length) return;
@@ -810,8 +1069,25 @@ export class Tribu {
     m.aMano = l.map((q) => q.guarda!);
     const taller = new Taller(this.w.epoca, m, { vistos: [], hechas: [id], ensayos: [] });
     const e = taller.sugerir(t);
+    // Con qué se quiere hecho, y de mango lo más duro que haya.
+    const principal = t.piezas.find((q) => q.rol === 'cabeza') ?? t.piezas[0];
+    if (tarea?.material) e[principal.rol] = taller.candidatos(t, principal.rol).find((q) => q.objetos[0].piezas[0].material === tarea.material)?.clave ?? e[principal.rol];
+    const palo = t.piezas.find((q) => q.rol === 'mango');
+    if (palo) e.mango = taller.candidatos(t, 'mango').filter((q) => q.objetos.length >= palo.cuantos).sort((a, b) => (m.cat.materiales.get(b.objetos[0].piezas[0].material)!.tenacidad ?? 0) - (m.cat.materiales.get(a.objetos[0].piezas[0].material)!.tenacidad ?? 0))[0]?.clave ?? e.mango;
     if (!taller.alcanza(t, e)) return;
-    for (const o of taller.intentar(t, e)?.objetos ?? []) l.find((q) => this.cabe(q, o))?.guarda!.push(o);
+    const r = taller.intentar(t, e, true);
+    if (!r?.bien) return;
+    this.hechas.add(id);
+    const mana: Mana = laborDe(t, this.w.epoca) === 'picar' ? 'piedra' : 'manos';
+    // Unas manos con maña hacen cosas que duran; unas torpes, no tanto.
+    const d = p ? destreza(p, mana) : 0.6, tosco = limitar(0.42 - d * 0.6 + (this.w.azar() - 0.5) * 0.08, 0, 0.3);
+    for (const o of r.objetos) {
+      if (this.w.catalogo.objetos.get(o.def)!.vida) o.desgaste = tosco;
+      this.ver(o);
+      (l.find((q) => this.cabe(q, o)) ?? l[0]).guarda!.push(o);
+    }
+    if (p) practicar(p, mana, t.piezas.length);
+    if (p && tarea?.pedido) this.pedidos.hecho(tarea, p, r.objetos, tosco);
   }
 
   /** Un paso hacia el punto. Devuelve si ha llegado, o null si se rinde. */
@@ -870,35 +1146,9 @@ export class Tribu {
   }
 
   // ── Encargos ──
-  /** Qué se puede pedir al tocar un punto del mundo. `margen`: metros que perdona el dedo. */
+  /** Lo primero que se puede pedir al tocar un punto del mundo. `margen`: metros que perdona el dedo. */
   interpretar(x: number, z: number, margen: number): Destino {
-    const { lugares, recursos, catalogo } = this.w;
-    const m = Math.max(1, margen);
-    const a = this.w.animales().filter((q) => q.estado !== 'muerto').map((q) => ({ q, d: Math.hypot(q.x - x, q.z - z) - q.def.forma.largo * 0.5 })).filter((q) => q.d < m + 0.6).sort((q, r) => q.d - r.d)[0]?.q;
-    if (a) return { que: 'mirar', x: a.x, z: a.z, verbo: `Observar: ${a.def.nombre.toLowerCase()}`, nombre: a.def.nombre.toLowerCase(), peligro: a.def.caracter === 'huye' ? undefined : a.def.nombre.toLowerCase() };
-    const cosas = recursos.alAlcance(x, this.suelo(x, z), z, Math.min(6, m)).map((b) => {
-      const aps = b.elemento.aprovechar!.filter((q) => recursos.disponible(b.clave, q));
-      return { b, mano: aps.find((q) => !q.uso), util: aps.find((q) => q.uso) };
-    }).filter((q) => q.mano || q.util);
-    // Antes lo que destaca que la hierba, que está por todas partes.
-    const nota = (q: (typeof cosas)[number]) => q.b.distancia + (q.b.elemento.modelo === 'hierba' ? m * 2 + 2 : 0) + (q.mano ? 0 : 1);
-    const c = cosas.sort((q, r) => nota(q) - nota(r))[0];
-    const sitio = lugares.lista.map((q) => ({ q, d: Math.hypot(q.x - x, q.z - z) - (q.tipo === 'choza' ? 1.6 : 0.5) })).filter((q) => q.d < m).sort((q, r) => q.d - r.d)[0];
-    // Lo que está más cerca del dedo gana.
-    const l = sitio && !(c && c.b.elemento.modelo !== 'hierba' && c.b.distancia < Math.max(0, sitio.d)) ? sitio.q : undefined;
-    if (l?.tipo === 'hoguera') return { que: 'fuego', x: l.x, z: l.z, verbo: 'Cuidar el fuego' };
-    if (l?.guarda) return { que: 'guardar', x: l.x, z: l.z, verbo: 'Guardar lo que lleva' };
-    if (l) return { que: 'descansar', x: l.x, z: l.z, verbo: 'Descansar aquí' };
-    if (this.hondo(x, z) > 0.06 && !this.ag.salada) {
-      const o = this.orilla(x, z, 30);
-      return { que: 'agua', ...(o ?? { x, z }), verbo: 'Beber' };
-    }
-    if (c?.mano && !(c.b.elemento.modelo === 'hierba' && c.b.distancia > 0.6)) {
-      const o = catalogo.objetos.get(c.mano.da[0].objeto)!;
-      return { que: 'coger', x: c.b.x, z: c.b.z, verbo: c.mano.verbo, nombre: o.nombre.toLowerCase(), objetos: [o.id] };
-    }
-    if (c && !c.mano && c.b.distancia < 1.5) return { que: 'ir', x: c.b.x, z: c.b.z, verbo: c.util!.verbo, falta: `${c.util!.verbo} pide una buena herramienta. Si alguien la lleva, entra tú y hazlo.` };
-    return { que: 'ir', x, z, verbo: 'Ir aquí' };
+    return cosaEn(this, x, z, margen).opciones[0];
   }
 
   /** Por qué no quiere, o null si va. */
@@ -909,6 +1159,8 @@ export class Tribu {
     const reposo = d.que === 'descansar' || d.que === 'agua';
     if (Math.max(Math.abs(d.x), Math.abs(d.z)) > this.w.limite) return 'Más allá no conocemos nada.';
     if (d.falta) return d.falta;
+    if (p.tarea?.que === 'perderse') return 'No sé dónde estoy…';
+    if (p.menor && (d.que === 'util' || d.que === 'cazar')) return 'Eso es cosa de mayores. Todavía no me dejan.';
     if (p.cuerpo.salud < 35 && !(d.que === 'descansar')) return 'Me duele todo. Deja que se me curen las heridas.';
     if (p.cansancio > 86 && !reposo) return 'No puedo con mi alma. Déjame descansar un rato.';
     if (d.peligro) return `Ni hablar, eso es peligroso: ${d.peligro}.`;
@@ -921,19 +1173,33 @@ export class Tribu {
     return null;
   }
 
-  encargar(p: Persona, d: Destino, orden = 0, total = 1): boolean {
+  /** `insiste`: va aunque no quiera, y no le gusta. `suyo`: lo ha decidido la propia tribu. */
+  encargar(p: Persona, d: Destino, orden = 0, total = 1, modo?: 'insiste' | 'suyo'): boolean {
     const no = this.pega(p, d);
     if (no) {
       p.decir(no, 6);
       this.alSuceso({ que: 'no', persona: p, texto: `${p.def.nombre}: ${no}` });
       return false;
     }
+    const una = (l: string[]) => l[Math.floor(this.w.azar() * l.length)];
+    const reposo = d.que === 'descansar' || d.que === 'agua';
+    if (modo === 'insiste') { p.fiarse(-3 - p.caracter.terco * 2); p.noQuiere = 0; }
+    else if (!modo && !reposo && (p.noQuiere > 0 || this.w.azar() < ganasDeNegarse(p, d.riesgo ?? 0))) {
+      p.noQuiere = 40;
+      const t = una(p.caracter.no);
+      p.decir(t, 7);
+      this.alSuceso({ que: 'no', persona: p, texto: `${p.def.nombre}: ${t}`, insistir: d });
+      return false;
+    }
+    // A veces va, pero lo hace como le parece.
+    const manera = !modo && total === 1 && (d.que === 'coger' || d.que === 'ir') && p.fe < 80 && this.w.azar() < p.caracter.terco * 0.16;
     // En grupo no se amontonan: cada cual a su sitio alrededor del punto.
     const g = orden * 2.4, r = total > 1 ? 0.7 + Math.sqrt(orden) * 0.75 : 0;
     const x = d.x + Math.sin(g) * r, z = d.z + Math.cos(g) * r;
     const base = { prisa: false, pedida: true, porque: 'Se lo has pedido' };
     p.dice = '';
     p.queda = 0;
+    if (d.que === 'util' || d.que === 'cazar' || d.que === 'pescar') return this.conUtil(p, d, orden, total, base);
     if (d.que === 'coger') this.empezar(p, { ...base, que: 'coger', ...(orden ? this.fuente(d.x, d.z, 25, d.objetos!, d) ?? d : { x: d.x, z: d.z }), cerca: 1.1, dura: 1.3, objetos: d.objetos, quedan: p.menor ? 3 : 6, nombre: d.nombre });
     else if (d.que === 'fuego') {
       const l = this.almacenes.find((q) => q.guarda!.some((o) => this.esDe(o, 'rama')));
@@ -951,6 +1217,30 @@ export class Tribu {
       this.empezar(p, { ...base, que: 'mirar', x: d.x + Math.sin(q) * 26, z: d.z + Math.cos(q) * 26, cerca: 2, dura: 16, nombre: d.nombre });
     }
     else this.empezar(p, { ...base, que: d.que, x: d.que === 'guardar' ? d.x : x, z: d.que === 'guardar' ? d.z : z, cerca: d.que === 'agua' ? 1 : d.que === 'guardar' ? 1.2 : 0.6, dura: d.que === 'ir' ? 24 : d.que === 'agua' ? 3 : d.que === 'guardar' ? 0.9 : 50 });
+    if (manera && p.tarea) {
+      const t: Tarea = p.tarea;
+      t.manera = true;
+      if (t.quedan) t.quedan = Math.ceil(t.quedan / 2);
+      const dice = una(p.caracter.manera);
+      p.decir(dice, 6);
+      this.alSuceso({ que: 'manera', persona: p, texto: `${p.def.nombre}: ${dice}` });
+    }
+    return true;
+  }
+  /** Primero al cesto a por la herramienta y luego al trabajo. */
+  private conUtil(p: Persona, d: Destino, orden: number, total: number, base: { prisa: boolean; pedida: boolean; porque: string }): boolean {
+    const a = d.que === 'util' ? this.manera({ material: d.material, accion: d.accion } as Tarea) : undefined;
+    const u = this.util(d.que === 'util' ? this.notaDe(a ?? {}) : d.que === 'cazar' ? this.notaLanza : this.notaPesca);
+    const sinFilo = d.que === 'cazar' && d.accion === 'despiezar';
+    if (!u && !sinFilo) {
+      const no = d.que === 'util' ? 'No quedan herramientas para tanta gente.' : d.que === 'cazar' ? 'No quedan lanzas.' : 'No queda con qué pescar.';
+      if (!orden) { p.decir(no, 5); this.alSuceso({ que: 'no', persona: p, texto: `${p.def.nombre}: ${no}` }); }
+      return false;
+    }
+    const g = orden * 2.4, r = total > 1 && d.que === 'pescar' ? 1 + orden : 0;
+    const luego = { x: d.x + Math.sin(g) * r, z: d.z + Math.cos(g) * r };
+    const cerca = d.que === 'util' ? 1.25 + (d.radio ?? 0) : d.que === 'cazar' ? 9.5 : 1;
+    this.empezar(p, { ...base, que: d.que as 'util', x: u ? u.l.x : d.x, z: u ? u.l.z : d.z, cerca: u ? 1.2 : 1.6, dura: d.que === 'pescar' ? 26 : 1e9, nombre: d.nombre, clave: d.clave, accion: d.accion, material: d.material, animal: d.animal, ...(u ? { luego, quedan: cerca } : {}) });
     return true;
   }
   /** Que vuelva a lo suyo. */
@@ -959,6 +1249,7 @@ export class Tribu {
     p.tarea = null;
     p.gesto = null;
     p.dormida = false;
+    p.e.agachado = false;
     if (p.e.modo === 'descansar') p.e.modo = 'suelo';
   }
 

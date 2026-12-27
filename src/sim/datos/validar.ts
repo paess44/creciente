@@ -104,6 +104,14 @@ export function validarEpoca(e: Epoca): string[] {
   const gente = e.tribu.personas;
   if (new Set(gente.map((p) => p.id)).size < gente.length) errores.push('tribu: persona repetida');
   if (gente.filter((p) => p.tu).length !== 1) errores.push('tribu: tiene que haber una sola persona de partida');
+  const pasos = e.aprender.capitulos.flatMap((c) => c.pasos);
+  if (new Set(pasos.map((p) => p.id)).size !== pasos.length) errores.push('aprender: pasos repetidos');
+  for (const p of pasos) { const o = p.que.split(':')[1]; if ((p.que.startsWith('pide:') || p.que.startsWith('hecho:')) && !e.trato.pedir.some((q) => q.objeto === o)) errores.push(`aprender ${p.id}: no se puede pedir ${o}`); }
+  const caracteres = new Set(e.trato.caracteres.map((c) => c.id));
+  for (const p of gente) if (!p.caracter || !caracteres.has(p.caracter)) errores.push(`tribu: ${p.id} no tiene carácter`);
+  for (const c of e.trato.caracteres) if (!c.no.length || !c.manera.length || !c.hola.length) errores.push(`carácter ${c.id}: le faltan frases`);
+  for (const a of e.trato.asuntos) if (a.respuestas.length < 2 || a.respuestas.length > 3 || !a.dice.length) errores.push(`asunto ${a.id}: tiene que preguntar algo con dos o tres respuestas`);
+  for (const p of e.trato.pedir) if (!e.tecnicas.some((t) => t.resultado.objeto === p.objeto)) errores.push(`pedir: nadie sabe hacer ${p.objeto}`);
   for (const id of e.tribu.oficios) {
     const t = e.tecnicas.find((q) => q.id === id);
     if (!t?.resultado.objeto || t.cerca) errores.push(`tribu: ${id} no se puede hacer sentado en el campamento`);

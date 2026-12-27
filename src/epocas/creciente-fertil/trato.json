@@ -1,0 +1,500 @@
+{
+  "nota": "Los caracteres, lo que dicen y las situaciones son inventados para jugar. Lo que hay detrás (heridas, fieras, hambre, criaturas que se alejan, quién usa qué) son problemas corrientes de cualquier grupo que vive de la caza y la recolección. Que se quemaran las heridas entonces no está demostrado.",
+  "caracteres": [
+    {
+      "id": "prudente",
+      "nombre": "Prudente",
+      "texto": "Mira dos veces antes de dar un paso. Lo peligroso le cuesta.",
+      "miedo": 0.6,
+      "terco": 0.2,
+      "no": [
+        "No lo veo claro. Mejor que no.",
+        "¿Y si sale mal? Hoy no.",
+        "Me da mala espina."
+      ],
+      "manera": [
+        "Voy, pero traigo poco y vuelvo pronto."
+      ],
+      "hola": [
+        "Aquí, con los ojos bien abiertos.",
+        "He contado los cestos dos veces.",
+        "Anoche oí algo ahí fuera."
+      ]
+    },
+    {
+      "id": "valiente",
+      "nombre": "Valiente",
+      "texto": "Se apunta a lo difícil y a veces se hace daño.",
+      "miedo": -0.5,
+      "terco": 0.4,
+      "no": [
+        "Eso es para otros. Dame algo de verdad.",
+        "Me aburre. Que vaya alguien más."
+      ],
+      "manera": [
+        "Voy, pero a mi aire."
+      ],
+      "hola": [
+        "¿Salimos hoy a por algo grande?",
+        "Esta cicatriz tiene su historia.",
+        "Yo no le tengo miedo al río."
+      ]
+    },
+    {
+      "id": "cabezota",
+      "nombre": "Cabezota",
+      "texto": "Escucha, asiente y luego lo hace como siempre.",
+      "miedo": 0,
+      "terco": 1,
+      "no": [
+        "No.",
+        "Siempre se ha hecho de otra forma.",
+        "Dilo tú las veces que quieras."
+      ],
+      "manera": [
+        "Lo hago. Pero como yo sé."
+      ],
+      "hola": [
+        "Llevo haciéndolo así toda la vida.",
+        "Ya lo decía mi madre.",
+        "Si me lo vas a discutir, mejor siéntate."
+      ]
+    },
+    {
+      "id": "alegre",
+      "nombre": "Alegre",
+      "texto": "Levanta el ánimo a quien tenga al lado.",
+      "miedo": 0.1,
+      "terco": 0.1,
+      "no": [
+        "Uf, hoy no me sale.",
+        "Luego, luego. De verdad."
+      ],
+      "manera": [
+        "Voy, y a la vuelta me siento un rato."
+      ],
+      "hola": [
+        "¡Qué bien huele hoy el fuego!",
+        "¿Te sabes la del jabalí y la vieja?",
+        "Hoy me he reído tanto que me duele la tripa."
+      ]
+    },
+    {
+      "id": "impaciente",
+      "nombre": "Impaciente",
+      "texto": "Lo quiere todo ya. Empieza enseguida y se cansa enseguida.",
+      "miedo": -0.1,
+      "terco": 0.6,
+      "no": [
+        "No puedo estar en todo.",
+        "Eso es muy lento. Otra cosa."
+      ],
+      "manera": [
+        "Voy corriendo, pero la mitad."
+      ],
+      "hola": [
+        "¿Y ahora qué? ¿Qué toca?",
+        "Llevamos mucho rato sentados.",
+        "Venga, venga, que se va el sol."
+      ]
+    },
+    {
+      "id": "paciente",
+      "nombre": "Paciente",
+      "texto": "No se da prisa y casi nunca se queja.",
+      "miedo": 0.2,
+      "terco": 0.1,
+      "no": [
+        "Hoy no. Mañana lo hablamos.",
+        "Déjame acabar lo mío."
+      ],
+      "manera": [
+        "Lo haré despacio, un poco cada vez."
+      ],
+      "hola": [
+        "Todo llega.",
+        "El cordel bueno no se tuerce con prisa.",
+        "Mira cómo cambia la luz en el agua."
+      ]
+    }
+  ],
+  "asuntos": [
+    {
+      "id": "voz",
+      "titulo": "Alguien pregunta quién eres",
+      "urge": false,
+      "dice": [
+        "Llevo días oyéndote. Los demás también, aunque se callen. ¿Quién eres?"
+      ],
+      "respuestas": [
+        {
+          "id": "ayuda",
+          "nombre": "Quiero ayudaros",
+          "detalle": "Sencillo y claro",
+          "luego": "Asiente despacio. «Entonces veremos cómo ayudas.»",
+          "recuerdo": "Te preguntó quién eras y dijiste que querías ayudar."
+        },
+        {
+          "id": "siempre",
+          "nombre": "Os veo desde siempre",
+          "detalle": "Impresiona, y asusta un poco",
+          "luego": "Se queda mirando al cielo. Hay quien baja la voz.",
+          "recuerdo": "Te preguntó quién eras y dijiste que los ves desde siempre."
+        },
+        {
+          "id": "vosotros",
+          "nombre": "Escuchad y decidid",
+          "detalle": "A quien es cabezota le gusta",
+          "luego": "Se ríe. «Eso sí lo entiendo.»",
+          "recuerdo": "Te preguntó quién eras y dijiste que decidieran ellos."
+        }
+      ],
+      "callado": "Nadie contesta. Se encoge de hombros y vuelve a lo suyo."
+    },
+    {
+      "id": "herida",
+      "titulo": "Una herida",
+      "urge": true,
+      "dice": [
+        "{otro} tiene un corte feo y no para de sangrar. ¿Qué hago?",
+        "Mira cómo viene {otro}. Esa herida está abierta. ¿Qué hacemos?"
+      ],
+      "respuestas": [
+        {
+          "id": "lavar",
+          "nombre": "Lavar y vendar",
+          "detalle": "Gasta 2 de fibra. Cura bien",
+          "luego": "Lavan la herida con agua del río y la atan con hierba limpia.",
+          "recuerdo": "Mandaste lavar la herida de {otro}."
+        },
+        {
+          "id": "quemar",
+          "nombre": "Quemar la herida",
+          "detalle": "Duele, pero cierra ya",
+          "luego": "Un palo del fuego y un grito que se oye en todo el valle. Ha dejado de sangrar.",
+          "recuerdo": "Mandaste quemar la herida de {otro}."
+        },
+        {
+          "id": "reposo",
+          "nombre": "Que descanse y ya",
+          "detalle": "No cuesta nada. Puede ir a peor",
+          "luego": "Se tumba junto al fuego. A ver mañana.",
+          "recuerdo": "Dejaste la herida de {otro} sin curar."
+        }
+      ],
+      "callado": "Se la aprieta con la mano y se tumba. Nadie ha dicho qué hacer."
+    },
+    {
+      "id": "fiebre",
+      "titulo": "Le ha subido la fiebre",
+      "urge": true,
+      "dice": [
+        "{otro} arde. Es la herida de aquel día, que no se curó. ¿Quién se queda a su lado?"
+      ],
+      "respuestas": [
+        {
+          "id": "velar",
+          "nombre": "Quédate tú a su lado",
+          "detalle": "Quien pregunta deja lo demás",
+          "luego": "Le moja la frente hasta que baja el calor.",
+          "recuerdo": "Hiciste que {quien} velara la fiebre de {otro}."
+        },
+        {
+          "id": "solo",
+          "nombre": "Hay mucho que hacer",
+          "detalle": "Tardará más en levantarse",
+          "luego": "Le dejan agua cerca y vuelven al trabajo.",
+          "recuerdo": "Dejaste a {otro} a solas con la fiebre."
+        }
+      ],
+      "callado": "Nadie decide nada. Le dejan agua cerca."
+    },
+    {
+      "id": "fiera",
+      "titulo": "Algo ronda el campamento",
+      "urge": true,
+      "dice": [
+        "Hay ojos ahí fuera. {fiera}. ¡Dinos algo!",
+        "{fiera}, y muy cerca. ¿Qué hacemos?"
+      ],
+      "respuestas": [
+        {
+          "id": "fuego",
+          "nombre": "Avivar el fuego",
+          "detalle": "Gasta 5 de leña. Lo más seguro",
+          "luego": "Las llamas suben y lo de fuera se aparta.",
+          "recuerdo": "Avivasteis el fuego contra una fiera."
+        },
+        {
+          "id": "gritar",
+          "nombre": "Gritar todos a una",
+          "detalle": "No cuesta nada. Puede no bastar",
+          "luego": "Un griterío que hace temblar los cestos.",
+          "recuerdo": "Gritasteis juntos para echar a una fiera."
+        },
+        {
+          "id": "callar",
+          "nombre": "Quietos y en silencio",
+          "detalle": "Puede llevarse la carne",
+          "luego": "Nadie respira.",
+          "recuerdo": "Os quedasteis quietos mientras rondaba una fiera."
+        }
+      ],
+      "callado": "Cada cual hace lo que puede. Al final se aleja."
+    },
+    {
+      "id": "lena",
+      "titulo": "El fuego se muere",
+      "urge": true,
+      "dice": [
+        "No queda leña y el fuego se apaga. ¿Qué hacemos?"
+      ],
+      "respuestas": [
+        {
+          "id": "salir",
+          "nombre": "Salir ya a por leña",
+          "detalle": "Van dos, cerca de casa",
+          "luego": "Salen dos, pegados el uno al otro.",
+          "recuerdo": "Mandaste salir a por leña con el fuego casi muerto."
+        },
+        {
+          "id": "mangos",
+          "nombre": "Quemar algo viejo",
+          "detalle": "Se pierde la herramienta más gastada",
+          "luego": "Cruje el mango en las brasas. Da para un rato.",
+          "recuerdo": "Mandaste quemar una herramienta vieja para salvar el fuego."
+        },
+        {
+          "id": "frio",
+          "nombre": "Juntarse y aguantar",
+          "detalle": "Dormirán mal",
+          "luego": "Se aprietan bajo las pieles. Será una noche larga.",
+          "recuerdo": "Pasasteis frío por falta de leña."
+        }
+      ],
+      "callado": "Nadie dice nada. Se juntan y aguantan el frío."
+    },
+    {
+      "id": "hambre",
+      "titulo": "Queda poca comida",
+      "urge": true,
+      "dice": [
+        "He mirado en los cestos. No llega para todos. ¿Quién come?"
+      ],
+      "respuestas": [
+        {
+          "id": "pequenos",
+          "nombre": "Primero los pequeños",
+          "detalle": "Los mayores se cansarán antes",
+          "luego": "Los pequeños comen. Los demás miran al fuego.",
+          "recuerdo": "Diste de comer primero a los pequeños."
+        },
+        {
+          "id": "iguales",
+          "nombre": "Un poco cada uno",
+          "detalle": "Nadie se llena, nadie protesta",
+          "luego": "Se reparte a puñados iguales.",
+          "recuerdo": "Repartiste la comida por igual."
+        },
+        {
+          "id": "todos",
+          "nombre": "Todos a buscar comida",
+          "detalle": "Se deja lo demás",
+          "luego": "Cogen los cestos y salen casi todos.",
+          "recuerdo": "Mandaste a todos a buscar comida."
+        }
+      ],
+      "callado": "Cada cual coge lo que puede. Hay malas caras."
+    },
+    {
+      "id": "pelea",
+      "titulo": "Dos que no se entienden",
+      "urge": false,
+      "dice": [
+        "{uno} y {otro} están a gritos por {cosa}. Dinos tú de quién es."
+      ],
+      "respuestas": [
+        {
+          "id": "uno",
+          "nombre": "Que lo use {uno}",
+          "detalle": "{otro} se acordará",
+          "luego": "{uno} lo coge. {otro} se va sin decir nada.",
+          "recuerdo": "Diste la razón a {uno} en su riña con {otro}."
+        },
+        {
+          "id": "otro",
+          "nombre": "Que lo use {otro}",
+          "detalle": "{uno} se acordará",
+          "luego": "{otro} lo coge. {uno} se va sin decir nada.",
+          "recuerdo": "Diste la razón a {otro} en su riña con {uno}."
+        },
+        {
+          "id": "ambos",
+          "nombre": "Es de todos",
+          "detalle": "A quien es cabezota no le gusta",
+          "luego": "Lo dejan en el cesto. Al rato ya se hablan.",
+          "recuerdo": "En la riña de {uno} y {otro} dijiste que las cosas son de todos."
+        }
+      ],
+      "callado": "Siguen a voces hasta que se cansan. No se hablan en todo el día."
+    },
+    {
+      "id": "perdido",
+      "titulo": "Falta alguien pequeño",
+      "urge": true,
+      "dice": [
+        "No encuentro a {otro}. Estaba aquí hace un momento. ¡Dime qué hago!"
+      ],
+      "respuestas": [
+        {
+          "id": "buscar",
+          "nombre": "Que salga a buscar",
+          "detalle": "Va {rastrea}: es quien mejor rastrea",
+          "luego": "{rastrea} mira el suelo y echa a andar.",
+          "recuerdo": "Mandaste buscar a {otro} cuando se perdió."
+        },
+        {
+          "id": "llamar",
+          "nombre": "Llamar a gritos",
+          "detalle": "Puede que no oiga",
+          "luego": "Gritan su nombre hacia los árboles.",
+          "recuerdo": "Llamasteis a gritos a {otro} cuando se perdió."
+        },
+        {
+          "id": "esperar",
+          "nombre": "Ya volverá",
+          "detalle": "Hay quien no te lo perdonará",
+          "luego": "Se queda mirando a los árboles con los puños cerrados.",
+          "recuerdo": "Cuando se perdió {otro} dijiste que ya volvería."
+        }
+      ],
+      "callado": "Nadie contesta, y sale por su cuenta a mirar."
+    },
+    {
+      "id": "idea",
+      "titulo": "Una idea",
+      "urge": false,
+      "dice": [
+        "Se me ha ocurrido hacer {cosa}: {idea}. ¿Lo pruebo?"
+      ],
+      "respuestas": [
+        {
+          "id": "prueba",
+          "nombre": "Pruébalo",
+          "detalle": "Reunirá lo que falte y lo hará",
+          "luego": "Ya va mirando qué necesita.",
+          "recuerdo": "Dejaste que {quien} probara su idea: {cosa}."
+        },
+        {
+          "id": "ensena",
+          "nombre": "Hazlo con más gente",
+          "detalle": "Aprenden más, tarda más",
+          "luego": "Llama a dos para que miren cómo se hace.",
+          "recuerdo": "Pediste a {quien} que enseñara a hacer {cosa}."
+        },
+        {
+          "id": "ahora-no",
+          "nombre": "Ahora no",
+          "detalle": "Hay cosas más urgentes",
+          "luego": "«Bueno. Otro día.»",
+          "recuerdo": "Dijiste a {quien} que su idea podía esperar."
+        }
+      ],
+      "callado": "Se queda con la idea dando vueltas."
+    },
+    {
+      "id": "crecer",
+      "titulo": "Quiere hacer lo de los mayores",
+      "urge": false,
+      "dice": [
+        "Ya tengo edad. Quiero ir con {uno} y aprender."
+      ],
+      "respuestas": [
+        {
+          "id": "si",
+          "nombre": "Ve y aprende",
+          "detalle": "Se hará más útil. Algún golpe se llevará",
+          "luego": "Sale corriendo detrás de {uno}.",
+          "recuerdo": "Dejaste que {quien} aprendiera con {uno}."
+        },
+        {
+          "id": "poco",
+          "nombre": "Mira, pero no toques",
+          "detalle": "Aprende menos y sin riesgo",
+          "luego": "Se sienta al lado, muy cerca, con los ojos muy abiertos.",
+          "recuerdo": "Dejaste que {quien} mirara cómo trabaja {uno}."
+        },
+        {
+          "id": "no",
+          "nombre": "Todavía no",
+          "detalle": "Se enfadará",
+          "luego": "Da una patada a una piedra y se va.",
+          "recuerdo": "Dijiste a {quien} que aún no tenía edad."
+        }
+      ],
+      "callado": "Espera un rato y se va arrastrando los pies."
+    }
+  ],
+  "pedir": [
+    {
+      "objeto": "hacha",
+      "para": "Para talar árboles",
+      "un": "un hacha",
+      "el": "el hacha"
+    },
+    {
+      "objeto": "cuchillo",
+      "para": "Para cortar carne, hierba y ramas",
+      "un": "un cuchillo",
+      "el": "el cuchillo"
+    },
+    {
+      "objeto": "lanza",
+      "para": "Para cazar, pescar y defenderse",
+      "un": "una lanza",
+      "el": "la lanza"
+    },
+    {
+      "objeto": "cesta",
+      "para": "Para traer más de una vez",
+      "un": "una cesta",
+      "el": "la cesta"
+    },
+    {
+      "objeto": "cordel",
+      "para": "Para atar casi todo",
+      "un": "cordel",
+      "el": "el cordel"
+    },
+    {
+      "objeto": "sedal",
+      "para": "Para pescar desde la orilla",
+      "un": "un sedal",
+      "el": "el sedal"
+    },
+    {
+      "objeto": "capa",
+      "para": "Para pasar menos frío",
+      "un": "una capa",
+      "el": "la capa"
+    },
+    {
+      "objeto": "zurron",
+      "para": "Para llevar cosas al hombro",
+      "un": "un zurrón",
+      "el": "el zurrón"
+    },
+    {
+      "objeto": "odre",
+      "para": "Para llevar agua lejos",
+      "un": "un odre",
+      "el": "el odre"
+    },
+    {
+      "objeto": "torta",
+      "para": "Para comer mejor el grano",
+      "un": "tortas de grano",
+      "el": "las tortas"
+    }
+  ]
+}

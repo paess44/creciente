@@ -19,7 +19,6 @@
     <div id="zona"><div class="aro"></div><div class="pomo"></div></div>
     <div id="zona-alta"></div>
     <div id="rotulos" aria-hidden="true"></div>
-    <svg id="lazo" aria-hidden="true"><path id="trazo"/></svg>
     <div id="estado">
       <button id="b-mapa" aria-label="Abrir el mapa"><canvas id="mini"></canvas></button>
       <div id="reloj"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="astro"/></svg><span></span></div>
@@ -38,16 +37,15 @@
     </div>
     <div id="pista" role="status" hidden></div>
     <div id="ordenes">
-      <button id="a-tribu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5c4-2.500 8 2.500 13 0v8c-5 2.500-9-2.500-13 0"/></svg>Tribu</button>
-      <button id="a-campamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5L4 19h16zM12 12l-3 7h6z"/></svg>Casa</button>
-      <button id="a-gente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0 .01 0M3 19c0-4 2.500-6 6-6s6 2 6 6M16.500 8a2.300 2.300 0 1 0 .01 0M17 13.500c2.500 0 4 1.700 4 4.500"/></svg>Gente</button>
-      <button id="a-varios"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-dasharray="3.500 3.500" d="M12 4c5 0 9 3 9 8s-4 8-9 8-9-3-9-8 4-8 9-8z"/><path d="M9 12h.01M15 12h.01"/></svg>Varios</button>
+      <button id="a-tribu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0 .01 0M3 19c0-4 2.500-6 6-6s6 2 6 6M16.500 8a2.300 2.300 0 1 0 .01 0M17 13.500c2.500 0 4 1.700 4 4.500"/></svg>Tribu</button>
+      <button id="a-pedir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500"/></svg>Pedir</button>
+      <button id="a-mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</button>
+      <button id="a-casa" class="chico" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5L4 19h16zM12 12l-3 7h6z"/></svg>Casa</button>
     </div>
     <div id="tarjeta" hidden></div>
-    <div id="gente" hidden></div>
     <button id="noticia" hidden><b></b><span></span></button>
     <section id="panel" hidden>
-      <header><button data-a="ver:metas">Metas</button><button data-a="ver:hacer">Hacer</button><button data-a="ver:tribus">Tribus</button><button data-a="ver:diario">Diario</button><button data-a="cerrar" class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+      <header><button data-a="ver:gente">Gente</button><button data-a="ver:metas">Metas</button><button data-a="ver:hacer">Hacer</button><button data-a="ver:tribus">Tribus</button><button data-a="ver:diario">Diario</button><button data-a="cerrar" class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
       <div class="cuerpo"></div>
     </section>
     <button id="consejo" hidden><i></i><span></span><em></em></button>
@@ -79,6 +77,12 @@
     <div class="cuerpo"><div class="lista"></div><div class="ficha"></div></div>
   </section>
 
+  <section id="pedir" hidden>
+    <header><h2>Pedir</h2><button data-a="cerrar" class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="lista"><div class="rejilla"></div><div class="encargos"></div></div>
+    <div class="derecha"><div class="ficha"></div><div class="pie"></div></div>
+  </section>
+
   <div id="velo" role="status"><p></p></div>
 
   <section id="mapa" hidden>
@@ -102,55 +106,65 @@
 
   <section id="menu" hidden>
     <div class="hoja">
-      <header><h2>Pausa</h2><button id="b-seguir" class="principal">Seguir</button></header>
-      <div class="columnas">
-        <div>
-          <h3>Vista</h3>
-          <div class="grupo" id="o-vista" role="group" aria-label="Vista">
-            <button data-v="alta">La tribu desde fuera</button><button data-v="persona">La de antes</button>
-          </div>
-          <h3>Controles</h3>
-          <label>Sensibilidad de la cámara<input id="o-sensibilidad" type="range" min="0.4" max="2.2" step="0.1"></label>
-          <label>Tamaño de los botones<input id="o-tamano" type="range" min="0.8" max="1.4" step="0.05"></label>
-          <label class="si">Zurdo<input id="o-zurdo" type="checkbox"></label>
-          <label class="si">La cámara me sigue sola<input id="o-seguir" type="checkbox"></label>
-          <label class="si">Invertir arriba y abajo<input id="o-invertirY" type="checkbox"></label>
-          <h3>Guía</h3>
-          <label class="si">Avisos y pasos<input id="g-activa" type="checkbox"></label>
-          <button id="g-saltar"></button>
+      <header><div class="pestanas" role="tablist"><button data-p="partida">Partida</button><button data-p="guia">Guía</button><button data-p="mandos">Mandos</button><button data-p="imagen">Imagen</button></div><button id="b-seguir" class="principal">Seguir</button></header>
+      <div class="pagina" data-p="partida">
+        <p id="guardado"></p>
+        <div class="rejilla">
+          <button id="b-exportar">Guardar copia</button>
+          <button id="b-importar">Abrir una copia</button>
+          <button id="b-nueva2">Mundo nuevo</button>
+          <button id="b-antes" hidden>Otras partidas</button>
         </div>
-        <div>
-          <h3>Imagen</h3>
-          <div class="grupo" id="o-calidad" role="group" aria-label="Calidad gráfica">
-            <button data-v="baja">Baja</button><button data-v="media">Media</button><button data-v="alta">Alta</button>
+        <button id="b-pantalla" class="suelto">Pantalla completa</button>
+        <p id="sin-pantalla" hidden>Aquí el navegador no permite la pantalla completa. Abre el enlace en Chrome o instala el juego.</p>
+      </div>
+      <div class="pagina" data-p="guia" hidden>
+        <div class="columnas">
+          <div>
+            <label class="si">Guía y consejos<input id="g-activa" type="checkbox"></label>
+            <p id="g-voy"></p>
+            <div class="rejilla"><button id="g-ver">Ver los pasos</button><button id="g-saltar">Saltar este paso</button><button id="g-repetir">Empezar de nuevo</button><button id="g-cuaderno">Cuaderno</button></div>
           </div>
-          <h3>Aspecto de la gente</h3>
-          <div class="grupo" id="o-estilo" role="group" aria-label="Aspecto de la gente">
-            <button data-v="redondos">Redondos</button><button data-v="tallados">Tallados</button><button data-v="curtidos">Curtidos</button>
-          </div>
-          <label class="si">Sonido<input id="o-sonido" type="checkbox"></label>
-          <button id="b-medir">Medir cómo va en este móvil</button>
-          <label class="si">Panel de depuración<input id="o-depuracion" type="checkbox"></label>
-          <button id="b-pantalla">Pantalla completa</button>
-          <p id="sin-pantalla" hidden>Aquí el navegador no la permite. Abre el enlace en Chrome o instala el juego.</p>
-          <h3>Partida</h3>
-          <div class="rejilla">
-            <button id="b-exportar">Exportar</button>
-            <button id="b-importar">Importar</button>
-            <button id="b-nueva2">Mundo nuevo</button>
-            <button id="b-antes" hidden>Otras partidas</button>
-          </div>
-          <p id="guardado"></p>
+          <div id="g-ayuda"></div>
         </div>
-        <div id="taller" hidden>
-          <h3>Depurar</h3>
-          <label>Hora<input id="d-hora" type="range" min="0" max="0.999" step="0.005"></label>
-          <div class="rejilla" id="d-viajes"></div>
+      </div>
+      <div class="pagina" data-p="mandos" hidden>
+        <div class="columnas">
+          <div>
+            <label>Tamaño de los botones<input id="o-tamano" type="range" min="0.8" max="1.4" step="0.05"></label>
+            <label class="si">Zurdo: botones a la derecha<input id="o-zurdo" type="checkbox"></label>
+            <label class="si">Sonido<input id="o-sonido" type="checkbox"></label>
+          </div>
+          <ul class="gestos"><li><b>Un dedo</b> mueve el mundo</li><li><b>Dos dedos</b> acercan, alejan y giran</li><li><b>Un toque</b> elige una cosa o a alguien</li><li><b>Dos toques</b> acercan ahí</li></ul>
+        </div>
+      </div>
+      <div class="pagina" data-p="imagen" hidden>
+        <div class="columnas">
+          <div>
+            <h3>Calidad</h3>
+            <div class="grupo" id="o-calidad" role="group" aria-label="Calidad gráfica">
+              <button data-v="baja">Baja</button><button data-v="media">Media</button><button data-v="alta">Alta</button>
+            </div>
+            <button id="b-medir" class="suelto">Medir cómo va en este móvil</button>
+          </div>
+          <div>
+            <h3>Aspecto de la gente</h3>
+            <div class="grupo" id="o-estilo" role="group" aria-label="Aspecto de la gente">
+              <button data-v="redondos">Redondos</button><button data-v="tallados">Tallados</button><button data-v="curtidos">Curtidos</button>
+            </div>
+            <label class="si">Panel de depuración<input id="o-depuracion" type="checkbox"></label>
+          </div>
+          <div id="taller" hidden>
+            <h3>Depurar</h3>
+            <label>Hora<input id="d-hora" type="range" min="0" max="0.999" step="0.005"></label>
+            <div class="rejilla" id="d-viajes"></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+  <section id="asunto" hidden><div class="hoja"></div></section>
   <section id="encuentro" hidden><div class="hoja"></div></section>
   <section id="dialogo" hidden><div class="hoja"></div></section>
   <section id="girar"><div><svg viewBox="0 0 48 48"><rect x="6" y="15" width="36" height="20" rx="4"/><path d="M14 10c5-5 15-5 20 0M34 5v5h-5"/></svg><p>Gira el móvil: se juega en horizontal.</p><button id="b-girar" class="principal">Pantalla completa</button><br>

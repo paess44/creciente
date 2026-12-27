@@ -29,9 +29,12 @@ import { CAPAS, listaElementos, Sembrador } from './sim/mundo/plantas';
 import { limitar, mezclar, normalizarAngulo, suave } from './sim/nucleo/mates';
 import { Personaje, SIN_ORDENES, estadoInicial, type Ordenes } from './sim/personaje/personaje';
 import { Reloj, direccionSol } from './sim/tiempo';
+import { Aprende, aprendeNuevo, type Novedad } from './sim/aprende';
+import { Asuntos, asuntosNuevos, type Asunto } from './sim/tribu/asuntos';
+import type { Cosa } from './sim/tribu/cosas';
 import type { Persona } from './sim/tribu/persona';
 import { Sociedad, sociedadNueva, type SucesoSociedad } from './sim/tribu/sociedad';
-import { Tribu, type SucesoTribu } from './sim/tribu/tribu';
+import { Tribu, type Faenando, type SucesoTribu } from './sim/tribu/tribu';
 import { AguaRender } from './render/agua';
 import { CALIDADES } from './render/calidad';
 import { Cielo } from './render/cielo';
@@ -77,6 +80,19 @@ export class Juego {
   readonly sociedad: Sociedad;
   alTribu: (s: SucesoTribu) => void = () => {};
   alSociedad: (s: SucesoSociedad) => void = () => {};
+  /** Lo que la tribu pregunta y la guía. */
+  readonly asuntos: Asuntos;
+  readonly aprende: Aprende;
+  alPreguntar: (a: Asunto) => void = () => {};
+  alAprender: (n: Novedad) => void = () => {};
+  /** Golpes, árboles que caen y demás ruido del trabajo de la gente, con los metros que hay hasta la cámara. */
+  alFaenar: (f: Faenando, lejos: number) => void = () => {};
+  /** Si hay una ventana abierta que no deja preguntar, o el jugador está a medias de algo. */
+  ocupado: () => { ventana: boolean; mira: boolean } = () => ({ ventana: false, mira: false });
+  /** Lo que se ha tocado y está señalado. */
+  tocada: Cosa | null = null;
+  /** En pausa por una pregunta la cámara sí se mueve: va a buscar a quien habla. */
+  preguntando = false;
   elegidas: Persona[] = [];
   siguiendo: Persona | null = null;
   /** 0 en pausa, 1 normal, 4 rápido. En pausa se puede mirar y encargar. */
@@ -117,6 +133,7 @@ export class Juego {
   /** De 0 (dentro de alguien) a 1 (fuera). */
   private fuera = 1;
   private turnoMira = 0;
+  private eraNoche = false;
   private qa = new Quaternion();
   private qb = new Quaternion();
   private vitrina: Vitrina;
@@ -192,6 +209,7 @@ export class Juego {
     for (const g of partida?.tribu?.personas ?? []) {
       g.inv.carga = g.inv.carga.filter(conocido);
       g.brazos = g.brazos.filter(conocido);
+      if (g.mano && !conocido(g.mano)) g.mano = null;
     }
     const fuego = lugares.filter((l) => l.tipo === 'hoguera').pop();
     const centro = this.vida.refugio ?? fuego ?? i;
@@ -210,9 +228,21 @@ export class Juego {
     this.tribu = new Tribu({
       epoca: this.epoca, entorno: this.solido, reloj: this.reloj, lugares: this.vida.lugares, recursos: this.recursos, catalogo: this.catalogo,
       limite: this.limite, animales: () => this.vida.fauna.vivos, azar: Math.random,
+      golpear: (a, d, q) => this.vida.fauna.herir(a, d, q), retirar: (a) => this.vida.fauna.quitar(a), espantar: (a, q) => this.vida.fauna.espantar(a, q),
       libre: (x, z, r) => !plantas.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < r * r),
     }, { yo: { e: this.personaje.e, inv, cuerpo: this.vida.cuerpo.e }, guardada: partida?.tribu, centro });
-    this.tribu.alSuceso = (s) => this.alTribu(s);
+    this.tribu.alSuceso = (s) => {
+      if (s.que === 'herida') this.asuntos.herido(s.persona);
+      this.aprende.pasa(s.que);
+      if (s.que === 'pedido' && s.objeto) this.aprende.pasa(`hecho:${s.objeto}`);
+      this.alTribu(s);
+    };
+    this.tribu.alFaenar = (f) => this.faenan(f);
+    if (partida?.tribu && partida.vieja) this.tribu.vaciarBolsas();
+    this.aprende = new Aprende(epoca.aprender, partida?.aprender ?? aprendeNuevo(), (n) => this.alAprender(n));
+    this.asuntos = new Asuntos(this.tribu, partida?.asuntos ?? asuntosNuevos());
+    this.asuntos.alPreguntar = (a) => { this.preguntando = true; this.alPreguntar(a); };
+    this.asuntos.alApuntar = (t) => this.sociedad.apunta(t);
     const social = partida?.sociedad ?? sociedadNueva(this.reloj.dias);
     for (const s of social.salidas) s.carga = s.carga.filter(conocido);
     this.sociedad = new Sociedad({
@@ -304,6 +334,22 @@ export class Juego {
     this.siguiendo = null;
     if (yaMismo) this.alta.colocar(c.x, c.z, 17);
     else this.alta.volar(c.x, c.z, 17);
+  }
+  /** Lleva la cámara a quien habla y lo deja en la mitad de arriba, encima del cuadro de la pregunta. */
+  enfocar(p: Persona): void {
+    const a = this.alta;
+    this.siguiendo = null;
+    // Quien pregunta mira a quien le escucha.
+    p.e.rumbo = p.previa.rumbo = a.yaw + Math.PI;
+    a.volar(p.e.x - Math.sin(a.yaw) * 5.6, p.e.z - Math.cos(a.yaw) * 5.6, 8.5);
+  }
+  private faenan(f: Faenando): void {
+    const q = f.que === 'da' ? f.animal : f.que === 'golpe' ? f : f.blanco;
+    if (f.que === 'golpe') this.efectos.golpe(f.x, f.y, f.z, f.color);
+    else if (f.que === 'cae') this.efectos.caer(f.blanco, f.blanco.elemento, f.rumbo);
+    else this.efectos.golpe(f.animal.x, f.animal.y + 0.6, f.animal.z, f.animal.def.forma.lomo, 9, 0.3);
+    const c = this.centro;
+    this.alFaenar(f, Math.hypot(q.x - c.x, q.z - c.z) + this.alta.dist * 0.6);
   }
   verA(p: Persona, dist = 13): void {
     this.siguiendo = p;
@@ -525,12 +571,20 @@ export class Juego {
     this.recursos.refrescar(c.x, c.z);
     this.vida.lugares.limpiar();
     this.pasarComida();
+    for (const v of this.tribu.vistos) if (v.startsWith('material:')) this.taller.visto(v);
     // Lo que descubre cualquiera lo sabe toda la tribu. Se pregunta a una persona cada vez.
     const otra = this.tribu.personas[this.turnoMira++ % this.tribu.personas.length];
     if (otra !== this.dentro) {
       this.mapa.ver(otra.e.x, otra.e.z, 130 + limitar(otra.e.y, 0, 300));
       const h = otra.viaje ? undefined : this.llegaA(otra.e.x, otra.e.z);
       if (h) this.alSuceso({ tipo: 'aviso', texto: `${otra.def.nombre} ha encontrado un lugar: ${h}.` });
+      // El cuaderno es de todos: lo que ve cualquiera queda apuntado.
+      const { e } = otra;
+      if (!this.guiada && !otra.dormida) {
+        for (const a of this.vida.fauna.vivos) if (Math.hypot(a.x - e.x, a.z - e.z) < 34 && this.taller.visto(`animal:${a.def.id}`)) this.alSuceso({ tipo: 'apunta', nombre: a.def.nombre });
+        for (const p of this.vida.peces.vivos) if (Math.hypot(p.x - e.x, p.z - e.z) < 7) this.taller.visto(`pez:${p.def.id}`);
+        for (const b of this.recursos.alAlcance(e.x, e.y, e.z, 2.5)) if ('cientifico' in b.elemento) this.taller.visto(`planta:${b.elemento.id}`);
+      }
     }
     if (!this.dentro) return;
     const e = this.personaje.e;
@@ -627,7 +681,14 @@ export class Juego {
       }
       this.alta.actualizar(dt, this.siguiendo && Gente.sitio(this.siguiendo, this.entreGente));
       this.fuera = limitar(this.fuera + (dentro ? -dt : dt) / (this.quieta ? 0.01 : TRANSITO), 0, 1);
-    }
+      if (!this.guiada && !dentro) {
+        const o = this.ocupado();
+        // Las preguntas cuentan minutos de verdad, no del reloj del juego: con prisa no llegan a pares.
+        this.asuntos.paso(this.marcha ? dt : 0, o.ventana || !this.mirandoDesdeFuera || !this.marcha, o.mira);
+        const noche = this.tribu.esNoche;
+        if (noche !== this.eraNoche) { this.eraNoche = noche; if (noche) this.aprende.pasa('noche'); }
+      }
+    } else if (this.preguntando && this.listo) this.alta.actualizar(dt, null);
     entrada.giroX = entrada.giroY = 0;
     entrada.zoom = 1;
 
@@ -700,7 +761,7 @@ export class Juego {
     if (dentro) this.pintarManejada(x, y, z, this.pausado ? 0 : dt);
     const pasa = this.pausado ? 0 : dt * (dentro ? 1 : this.marcha);
     this.gente.actualizar(dentro, this.entreGente, this.lente, pasa);
-    this.gente.marcar(dentro ? [] : this.elegidas, this.entreGente, performance.now() / 1000, this.alta.dist, (a, b) => this.suelo.en(a, b));
+    this.gente.marcar(dentro ? [] : this.elegidas, this.entreGente, performance.now() / 1000, this.alta.dist, (a, b) => Math.max(this.suelo.en(a, b), this.gen.agua(a, b, this.ag).nivel), dentro ? null : this.tocada);
     this.faunaR.actualizar(this.vida.fauna.vivos, this.vida.entrePasos, U.uTiempo.value, pasa);
     this.pueblos.actualizar(x, z, pasa, this.reloj.dias, this.lente);
     const l = this.vida.lugares, todos = this.pueblos.lugares.length ? new Lugares([...l.lista, ...this.pueblos.lugares], () => this.reloj.dias) : l;
@@ -824,7 +885,7 @@ export class Juego {
       juego: 'creciente', version: VERSION, epoca: this.epoca.info.id, tierra: this.tierra, semilla: this.gen.semilla, dias: this.reloj.dias,
       personaje: { ...yo.e }, camara: { yaw: k.yaw, pitch: k.pitch, zoom: k.zoom },
       inventario: yo.inv, saber: this.taller.saber, mapa: this.mapa.guardar(), cambios: this.recursos.cambios, sueltos: this.faena.sueltos,
-      cuerpo: yo.cuerpo, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g, tribu: this.tribu.guardar(), sociedad: this.sociedad.g,
+      cuerpo: yo.cuerpo, lugares: this.vida.lugares.lista, cazados: this.vida.fauna.cazados, refugio: this.vida.refugio, guia: this.consejero.g, tribu: this.tribu.guardar(), sociedad: this.sociedad.g, asuntos: this.asuntos.g, aprender: this.aprende.g,
       segundosJugados: Math.round(this.segundosJugados), guardada: new Date().toISOString(),
     };
   }

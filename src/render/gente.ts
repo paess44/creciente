@@ -13,6 +13,7 @@ export class Gente {
   private figuras = new Map<Persona, { f: Figura; lleva: string }>();
   private aros: Mesh[] = [];
   private metas: Mesh[] = [];
+  private cosas: Mesh[] = [];
   private frustum = new Frustum();
   private m = new Matrix4();
   private bola = new Sphere(new Vector3(), 1.6);
@@ -20,6 +21,8 @@ export class Gente {
   // Se ven a través de la hierba y del terreno: son información, no parte del mundo.
   private blanco = new MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, fog: false });
   private rojo = new MeshBasicMaterial({ color: '#ff9a4a', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, fog: false });
+
+  private oro = new MeshBasicMaterial({ color: '#ffc65a', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, fog: false });
 
   constructor(private personas: Persona[], private vitrina: Vitrina) {
     this.repasar();
@@ -67,11 +70,12 @@ export class Gente {
       if (!f.raiz.visible) continue;
       // Lo que lleva a cuestas se ve; si va de vacío, lo que tuviera en la mano.
       const o = p.brazos[0];
-      const lleva = o ? `${o.def}${o.piezas[0].material}` : '';
+      const lleva = o ? `${o.def}${o.piezas[0].material}` : p.mano ? `mano ${p.mano.def}${p.mano.piezas[0].material}` : '';
       if (lleva !== q.lleva) {
         q.lleva = lleva;
         f.sostener(o ? this.vitrina.de(o) : null);
-        f.empunar(null);
+        const m = o ? null : p.mano;
+        f.empunar(m && this.vitrina.de(m), m?.def === 'lanza' || m?.def === 'sedal');
       }
       const lejos = this.bola.center.distanceTo(lente.position);
       f.aumento = Gente.aumento(lejos);
@@ -93,11 +97,13 @@ export class Gente {
     m.position.set(x, y + 0.06, z);
     m.scale.setScalar(s);
   }
-  marcar(elegidas: Persona[], t: number, reloj: number, dist: number, suelo: (x: number, z: number) => number): void {
-    for (const m of [...this.aros, ...this.metas]) m.visible = false;
+  marcar(elegidas: Persona[], t: number, reloj: number, dist: number, suelo: (x: number, z: number) => number, cosa: { x: number; z: number; r: number } | null = null): void {
+    for (const m of [...this.aros, ...this.metas, ...this.cosas]) m.visible = false;
     // De lejos los aros crecen para que se sigan viendo.
     const k = Math.max(1, dist / 32);
     let n = 0;
+    // Lo que se ha tocado, con un aro de su tamaño que late.
+    if (cosa) this.poner(this.cosas, 0, this.oro, cosa.x, suelo(cosa.x, cosa.z), cosa.z, Math.max(cosa.r * 2, k * 1.1) * (1 + Math.sin(reloj * 4) * 0.04));
     elegidas.forEach((p, i) => {
       const s = Gente.sitio(p, t);
       this.poner(this.aros, i, this.blanco, s.x, s.y, s.z, k * p.def.aspecto.talla);
@@ -110,6 +116,7 @@ export class Gente {
     this.aro.dispose();
     this.blanco.dispose();
     this.rojo.dispose();
+    this.oro.dispose();
     for (const { f } of this.figuras.values()) {
       f.malla.geometry.dispose();
       f.malla.skeleton.dispose();

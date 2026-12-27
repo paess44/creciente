@@ -9,6 +9,8 @@
 5. El juego no bloquea por fecha, pero nunca permite saltarse la física, la química o la biología.
 6. Toda licencia se apunta abajo.
 
+**La tribu que pregunta (`trato.json`):** los caracteres, las frases y las situaciones son inventados para jugar, y así lo dice el propio archivo. Los problemas de fondo son los corrientes de un grupo que caza y recolecta. No está demostrado que entonces se quemaran las heridas.
+
 ## Cuánto fiarse de esto ahora mismo
 
 De 77 fuentes, **18 están comprobadas en el artículo completo**; el resto, por resúmenes y extractos de buscador, porque sus webs no eran accesibles desde aquí. En esas, algún autor, año o título está completado de memoria. Para la fase 1 (plantas, rocas y paisaje) basta. En fechas y progresión manda `CRONOLOGIA.md`. **Antes de la fase 3 hay que leer las fuentes que decidan reglas del juego.**

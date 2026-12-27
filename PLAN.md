@@ -7,19 +7,34 @@ Manda el cuarto documento del usuario: **un mundo cerrado que avanza solo**. Se 
 | 1 | **El mapa real,** guardado versión 8 y pruebas | Hecho; falta medirlo en tu móvil |
 | 2 | Motor del mundo por zonas y grupos, que se ejecuta solo, sin tocar la partida: seis tribus, unas diez técnicas, 3.000 años, 20 semillas y gráficas | Hecho y aprobado |
 | 3 | Conectar el motor a la partida: población cerrada, tribus que avanzan, desgaste | Dentro de la entrega 2 |
-| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Repartida en cinco entregas, abajo. **Espera a tu visto bueno** |
+| 3 b | **La mecánica nueva** (`VISION.md`, «Quien los guía»): la tribu pregunta, se toca la cosa y no a la persona, pedir herramientas, problemas de verdad, carácter y recuerdos | Repartida en cinco entregas, abajo. **La primera, hecha** |
 | 4 | Tres ritmos, línea del tiempo, capas del mapa y el bloque 3 (menús, tareas, construir, marcas) | |
 | 5 | Nuevo aspecto (bloque 4): tres estilos y se elige | Adelantado porque lo pediste: suelo con textura y gente nueva. **Falta que elijas estilo** |
 
 ## La mecánica nueva, en entregas que se juegan
 
-Propuesta. Cada una se prueba en el móvil antes de seguir.
+Aprobadas. Cada una se prueba en el móvil antes de seguir.
 
-1. **Mandar y que te pregunten.** Tocar la cosa y va quien mejor lo hace; cámara nueva; tres botones (Tribu, Pedir, Mapa); se deja de entrar en la gente. Preguntas urgentes con el juego en pausa, carácter, confianza y negarse. Pedir qué herramienta y con qué. Guardado versión 9: antes de pasar tu partida, aviso y copia.
+1. **Mandar y que te pregunten.** Tocar la cosa y va quien mejor lo hace; cámara nueva; tres botones (Tribu, Pedir, Mapa); se deja de entrar en la gente. Preguntas urgentes con el juego en pausa, carácter, confianza y negarse. Pedir qué herramienta y con qué. Guardado versión 9: antes de pasar tu partida, aviso y copia. **Hecha; falta que la pruebes.**
 2. **Un mundo que vive.** El motor conectado y la población cerrada; nacer, crecer y morir con aviso; saltos de tiempo que se paran si pasa algo; consejo de noche; la tribu elige quién habla por ella; al volver, un poco de tiempo ha pasado.
 3. **Familias y tratos.** Parejas, faltas y consejo, los cuatro pactos, exploraciones contadas y rumores.
 4. **Conflictos.** Agravios y señales, la pelea con tres órdenes, heridas que dejan marca, cautivos, paz, rencor y bandos.
 5. **Creencias y clanes.** Muertos, animales sagrados, fiestas y piedras; grupos hermanos; el poblado que levantan solos.
+
+## Entrega 1. Mandar y que te pregunten
+
+- **Tocar la cosa.** Sale qué es, qué se puede hacer y quién iría, con su motivo. Se puede cambiar de persona o mandar a tres o a todos. Si falta la herramienta, se pide desde ahí.
+- **Tres botones:** Tribu, Pedir y Mapa. «Casa» solo sale cuando la cámara está lejos. Fuera «Varios», «Gente», «Entrar» y la vista de antes.
+- **Pedir:** diez cosas; cinco se conocen y cinco hay que descubrirlas trayendo el material. Se elige piedra y persona, buscan lo que falte y se ve cómo la hacen.
+- **Preguntas:** el juego espera, se ve a quien habla y hay dos o tres respuestas. No contestar también es contestar.
+- **Carácter y confianza:** cada persona es de una manera, recuerda lo que decidiste y puede decir que no. Insistir funciona, pero cuesta confianza.
+- **Menús:** Tribu empieza por la gente, con una ficha de cada cual; Pausa va en cuatro pestañas.
+- **Guía:** cinco capítulos que se hacen jugando, con flecha, avisos la primera vez que pasa algo, y ayuda por temas. Se puede saltar, apagar y repetir.
+- **Guardado 9:** aviso al abrir y copia intacta de la partida anterior.
+
+Medido en las mismas condiciones que antes (mediana y p95 por fotograma, en ms): campamento 11,1 y 12,5 → 10,7 y 13,2; en rápido 10,9 y 13,8 → 11,1 y 13,1; media distancia 9,9 y 15,2 → 10,1 y 15,0; de lejos 7,5 y 10,6 → 8,8 y 11,4. **Falta medirlo en un móvil de verdad.**
+
+Sin hacer, a propósito: nadie muere todavía, no hay saltos de tiempo ni consejo de noche.
 
 ## Paso 2. El motor del mundo
 

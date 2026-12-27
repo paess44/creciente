@@ -395,10 +395,26 @@ export interface Aspecto {
 }
 /** Lo que alguien recoge más a gusto. */
 export type Afan = 'rama' | 'comida' | 'fibra' | 'piedra';
-export interface PersonaDef { id: string; nombre: string; anios: number; aspecto: Aspecto; suele: Afan; /** La persona de las partidas anteriores a la tribu. */ tu?: boolean }
+export interface PersonaDef { id: string; nombre: string; anios: number; aspecto: Aspecto; suele: Afan; /** Id de `trato.json`. Quien no lo trae apuntado recibe siempre el mismo, por su id. */ caracter?: string; /** La persona de las partidas anteriores a la tribu. */ tu?: boolean }
 export interface TribuDef { nota: string; /** Técnicas que ya se practican en el campamento sin que nadie lo pida. */ oficios: string[]; personas: PersonaDef[] }
 
+/** Cómo es alguien por dentro. `miedo` y `terco`, de 0 a 1; el miedo puede ser negativo. */
+export interface CaracterDef { id: string; nombre: string; texto: string; miedo: number; terco: number; no: string[]; manera: string[]; hola: string[] }
+export interface RespuestaDef { id: string; nombre: string; detalle: string; /** Lo que se ve después. */ luego: string; /** Lo que se recordará. */ recuerdo: string }
+/** Algo que la tribu te pregunta. Entre llaves van los nombres. */
+export interface AsuntoDef { id: string; titulo: string; urge: boolean; dice: string[]; respuestas: RespuestaDef[]; callado: string }
+/** Un paso de la guía: se cumple al hacer `que` unas cuantas veces. */
+export interface PasoAprender { id: string; haz: string; texto: string; senala?: string; que: string; n: number }
+export interface AprenderDef {
+  capitulos: { id: string; nombre: string; texto: string; pasos: PasoAprender[] }[];
+  avisos: { que: string; titulo: string; texto: string }[];
+  ayuda: { titulo: string; puntos: string[] }[];
+}
+export interface TratoDef { nota: string; caracteres: CaracterDef[]; asuntos: AsuntoDef[]; /** Lo que se puede pedir que hagan. */ pedir: { objeto: string; para: string; un: string; el: string }[] }
+
 export interface Epoca {
+  trato: TratoDef;
+  aprender: AprenderDef;
   tribu: TribuDef;
   vecinos: PueblosDef;
   guia: GuiaDef;

@@ -15,6 +15,8 @@ import { claveDe } from './sim/objetos/mochila';
 import { hashTexto } from './sim/nucleo/azar';
 import { colorDe, GUIA, iconoObjeto, MARCAS, TRAZOS, trazo, VITALES } from './ui/iconos';
 import { AltaUI } from './ui/alta';
+import { AsuntoUI } from './ui/asunto';
+import { PedirUI } from './ui/pedir';
 import { TribuUI } from './ui/tribu';
 import { MapaUI } from './ui/mapa';
 import { Medidor } from './ui/medidor';
@@ -24,6 +26,8 @@ import { guardarOpciones, leerOpciones } from './ui/opciones';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const op = leerOpciones();
+// Ya no se entra en la gente: la vista de antes queda solo para comparar, con ?vista-antes en la dirección.
+op.vista = new URLSearchParams(location.search).has('vista-antes') ? 'persona' : 'alta';
 
 // ── Almacenamiento ──────────────────────────────────────────────────────────
 const memoria = new Map<string, string>();
@@ -58,26 +62,47 @@ let empezado = false;
 let enMarcha = false;
 const entrada = new Entrada($('zona'), { zurdo: op.zurdo, radio: 62 * op.tamano }, () => juego.agacharse(), () => accionPrincipal());
 
-const alta = new AltaUI({
-  avisar: (t, ms) => avisar(t, ms),
-  suena: (q) => { if (q === 'toca') sonido.coge(); else if (q === 'va') sonido.apunta(); else if (q === 'no') sonido.falla(); else if (q === 'peligro') { sonido.duele(); navigator.vibrate?.(60); } else sonido.apunta(); },
-  encargo: () => { op.encargos++; if (op.encargos < 5) guardarOpciones(op); return op.encargos; },
-  encargos: () => op.encargos,
-});
+type Son = 'toca' | 'va' | 'no' | 'hecho' | 'peligro' | 'nuevo' | 'gran' | 'pregunta' | 'urge';
+function suena(q: Son): void {
+  if (q === 'toca') sonido.coge();
+  else if (q === 'no') sonido.falla();
+  else if (q === 'peligro') { sonido.duele(); navigator.vibrate?.(60); }
+  else if (q === 'nuevo' || q === 'gran') { sonido.descubre(); navigator.vibrate?.([20, 40, 30]); }
+  else if (q === 'urge') { sonido.aulla(); navigator.vibrate?.([60, 60, 60]); }
+  else sonido.apunta();
+}
+/** Una sola cosa abierta a la vez: abrir una cierra las demás. */
+const alta = new AltaUI({ avisar: (t, ms) => avisar(t, ms), suena, pedir: (o) => pedir.abrir(o), caceria: () => tribuUI.abrir('cazar'), ficha: (p) => tribuUI.ficha(p) });
 const tribuUI = new TribuUI({
-  avisar: (t, ms) => avisar(t, ms),
-  suena: (q) => { if (q === 'toca') sonido.coge(); else if (q === 'no') sonido.falla(); else if (q === 'gran') { sonido.descubre(); navigator.vibrate?.([20, 40, 30]); } else sonido.apunta(); },
+  avisar: (t, ms) => avisar(t, ms), suena,
   enMapa: (titulo, alElegir) => {
     abrirMapa(true);
-    mapa.elegir = (d) => { cerrarPaneles(); juego.pausado = false; alElegir(d); };
+    mapa.elegir = (d) => { cerrarPaneles(); reanudar(); alElegir(d); };
     $('pide-mapa').textContent = titulo;
     $('mapa').classList.add('elige');
   },
+  verA: (p) => alta.elegir(p, 14),
+  cuaderno: () => abrirCuaderno(),
+  alAbrir: () => { alta.cerrar(); pedir.cerrar(); },
   guardar: () => guardar(),
-  ocupado: () => !$('mapa').hidden || !$('menu').hidden || !$('dialogo').hidden || $('velo').classList.contains('ver'),
+  leyendo: () => alta.abiertaAhora,
+  ocupado: () => pregunta.abierta || pedir.abierto || ventana(),
 });
+const pedir = new PedirUI({
+  avisar: (t, ms) => avisar(t, ms), suena,
+  alAbrir: () => { alta.cerrar(); tribuUI.cerrar(); $('mandos').classList.add('tapado'); },
+  alCerrar: () => $('mandos').classList.remove('tapado'),
+});
+const pregunta = new AsuntoUI({
+  suena,
+  alAbrir: () => { alta.cerrar(); alta.entrada.soltarTodo(); tribuUI.cerrar(); pedir.cerrar(); $('mandos').classList.add('tapado'); },
+  alCerrar: () => { $('mandos').classList.remove('tapado'); reanudar(); guardar(); },
+});
+/** Hay algo a toda pantalla que manda sobre lo demás. */
+const ventana = (): boolean => ['mapa', 'menu', 'dialogo', 'bolsa'].some((id) => !$(id).hidden) || $('velo').classList.contains('ver');
+/** El juego sigue, salvo que alguien espere respuesta. */
+function reanudar(): void { juego.pausado = tribuUI.tratando || pregunta.abierta; }
 alta.alSalir = () => { entrada.soltarTodo(); cerrarOpcionesAccion(); cerrarPaneles(); };
-alta.alEntrar = () => { entrada.soltarTodo(); alta.entrada.soltarTodo(); };
 
 /** Las partidas nuevas van en el mapa real; las de antes, en el suyo. */
 let turno = 0;
@@ -104,6 +129,22 @@ async function arrancar(semilla: number, partida?: Partida): Promise<void> {
   juego.alSuceso = contar;
   alta.poner(juego);
   tribuUI.poner(juego);
+  pedir.poner(juego);
+  pregunta.poner(juego);
+  juego.ocupado = () => ({ ventana: ventana() || tribuUI.tratando || pregunta.abierta, mira: tribuUI.abierto || pedir.abierto || alta.abiertaAhora });
+  juego.alAprender = (n) => {
+    if (n.que === 'aviso') { tribuUI.noticia(n.titulo, n.texto); return; }
+    sonido.apunta();
+    apuntar(trazo(GUIA.hecho.trazo), `Hecho: ${n.paso.haz.charAt(0).toLowerCase()}${n.paso.haz.slice(1)}`);
+    if (n.que === 'capitulo') tribuUI.noticia('Capítulo terminado', `Ahora: ${n.capitulo.charAt(0).toLowerCase()}${n.capitulo.slice(1)}.`, true);
+    else if (n.que === 'fin') tribuUI.noticia('Guía terminada', 'Ya sabes llevar a la tribu. Lo demás es cosa vuestra. Puedes repasar en Menú, Guía.', true);
+  };
+  juego.alFaenar = (f, lejos) => {
+    if (lejos > 45) return;
+    if (f.que === 'cae') sonido.cae();
+    else if (f.que === 'da') sonido.hiere();
+    else if (f.blanco.elemento.modelo === 'penasco' || f.blanco.elemento.modelo === 'aguja' || f.blanco.elemento.modelo === 'canto') sonido.piedra(); else sonido.madera();
+  };
   mapa = new MapaUI(juego, $<HTMLCanvasElement>('mini'), $<HTMLCanvasElement>('plano'));
   bolsa = new MochilaUI(juego, $('bolsa'), avisar, (r) => {
     if (!r.bien) sonido.falla();
@@ -122,13 +163,25 @@ async function arrancar(semilla: number, partida?: Partida): Promise<void> {
 const semillaAlAzar = () => Math.floor(Math.random() * 1e6);
 const previa = almacen.cargar();
 void arrancar(previa?.semilla ?? 77, previa ?? undefined);
+/** Una partida de antes se abre con el juego nuevo solo después de avisar y con su copia hecha. */
+function avisarCambio(): void {
+  const v = almacen.venia;
+  if (!v) return;
+  dialogo('Tu partida es de antes', [
+    'El juego ha cambiado: ahora mandas tocando las cosas, la tribu te pregunta y ya no se entra dentro de nadie. Tu gente, tu campamento y lo guardado siguen igual. Lo que cada cual llevaba encima pasa a los cestos.',
+    v.copiada ? 'Hay una copia de cómo estaba, por si quieres volver: Menú, Partida, Otras partidas.' : 'Aquí no cabe una copia automática. Guárdala en un archivo antes de seguir.',
+  ], [
+    { texto: 'Guardar en un archivo', hacer: () => { descargar(v.texto, 'creciente-antes'); return false; } },
+    { texto: 'Seguir con ella', principal: true },
+  ]);
+}
 navigator.storage?.persist?.().catch(() => {});
 
 // ── Guardado ────────────────────────────────────────────────────────────────
 function guardar(): void {
   if (!juego || !empezado) return;
   const bien = almacen.guardar(juego.partida());
-  $('guardado').textContent = bien ? 'Guardada en este dispositivo.' : 'No se ha podido guardar aquí. Exporta la partida para no perderla.';
+  $('guardado').textContent = bien ? 'Guardada en este dispositivo.' : 'No se ha podido guardar aquí. Guarda una copia en un archivo para no perderla.';
 }
 setInterval(() => { if (juego && !juego.pausado) guardar(); }, 5000);
 document.addEventListener('visibilitychange', () => {
@@ -187,6 +240,8 @@ $('b-empezar').onclick = () => {
 };
 function abrirMenu(): void {
   tribuUI.cerrar();
+  pedir.cerrar();
+  alta.cerrar();
   juego.pausado = true;
   entrada.soltarTodo();
   cerrarOpcionesAccion();
@@ -199,19 +254,28 @@ function abrirMenu(): void {
 }
 /** Los mandos de la guía van con la partida, no con el dispositivo. */
 function pintarGuia(): void {
-  const g = juego.consejero.g;
-  $<HTMLInputElement>('g-activa').checked = g.activa;
-  $('g-saltar').textContent = g.primerDia ? 'Saltar el primer día' : 'Repetir el primer día';
+  const a = juego.aprende, p = a.paso;
+  $<HTMLInputElement>('g-activa').checked = a.g.activa;
+  $('g-voy').textContent = !a.g.activa ? 'Apagada.' : p ? `Ahora: ${p.haz.charAt(0).toLowerCase()}${p.haz.slice(1)}. ${p.texto}` : 'Terminada.';
+  $('g-saltar').hidden = !p;
+  $('g-ayuda').innerHTML = a.def.ayuda.map((q) => `<details><summary>${q.titulo}</summary><ul>${q.puntos.map((x) => `<li>${x}</li>`).join('')}</ul></details>`).join('');
 }
-$<HTMLInputElement>('g-activa').onchange = (e) => juego.consejero.activar((e.target as HTMLInputElement).checked);
-$('g-saltar').onclick = () => {
-  if (juego.consejero.g.primerDia) juego.consejero.saltar(); else juego.consejero.repetir();
-  pintarGuia();
-};
+$<HTMLInputElement>('g-activa').onchange = (e) => { juego.aprende.g.activa = (e.target as HTMLInputElement).checked; pintarGuia(); };
+$('g-saltar').onclick = () => { juego.aprende.saltar(); pintarGuia(); };
+$('g-repetir').onclick = () => { juego.aprende.repetir(); pintarGuia(); };
+$('g-ver').onclick = () => { $('b-seguir').click(); tribuUI.abrir('guia'); };
+$('g-cuaderno').onclick = () => { $('b-seguir').click(); abrirCuaderno(); };
+function verPagina(p: string): void {
+  $('menu').querySelectorAll<HTMLElement>('.pagina').forEach((x) => { x.hidden = x.dataset.p !== p; });
+  $('menu').querySelectorAll<HTMLElement>('.pestanas button').forEach((x) => x.classList.toggle('activo', x.dataset.p === p));
+  $('menu').querySelector('.hoja')!.scrollTop = 0;
+}
+$('menu').querySelectorAll<HTMLElement>('.pestanas button').forEach((b) => { b.onclick = () => verPagina(b.dataset.p!); });
+verPagina('partida');
 $('b-menu').onclick = abrirMenu;
 $('b-seguir').onclick = () => {
   $('menu').hidden = true;
-  juego.pausado = tribuUI.tratando;
+  reanudar();
   if (matchMedia('(pointer: coarse)').matches) void pantallaCompleta();
 };
 $('b-pantalla').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : void pantallaCompleta());
@@ -232,16 +296,13 @@ function aplicar(): void {
   sonido.activo = op.sonido;
   $('depuracion').hidden = !op.depuracion;
   $('taller').hidden = !op.depuracion;
-  $('o-vista').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.vista));
   alta.enAlta = op.vista === 'alta';
   document.body.classList.toggle('sin-guia', op.vista === 'alta');
   $('o-calidad').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.calidad));
   $('o-estilo').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.v === op.estilo));
 }
-for (const k of ['sensibilidad', 'tamano'] as const) {
-  $<HTMLInputElement>(`o-${k}`).oninput = (e) => { op[k] = Number((e.target as HTMLInputElement).value); aplicar(); };
-}
-for (const k of ['zurdo', 'seguir', 'invertirY', 'depuracion', 'sonido'] as const) {
+$<HTMLInputElement>('o-tamano').oninput = (e) => { op.tamano = Number((e.target as HTMLInputElement).value); aplicar(); };
+for (const k of ['zurdo', 'depuracion', 'sonido'] as const) {
   $<HTMLInputElement>(`o-${k}`).onchange = (e) => { op[k] = (e.target as HTMLInputElement).checked; aplicar(); };
 }
 $('o-calidad').onclick = (e) => {
@@ -260,16 +321,9 @@ $('o-estilo').onclick = (e) => {
   juego.revestir();
   aplicar();
 };
-$('o-vista').onclick = (e) => {
-  const v = (e.target as HTMLElement).dataset.v as typeof op.vista | undefined;
-  if (!v || v === op.vista) return;
-  op.vista = v;
-  juego.cambiarVista(v);
-  aplicar();
-};
 function pintarOpciones(): void {
-  for (const k of ['sensibilidad', 'tamano'] as const) $<HTMLInputElement>(`o-${k}`).value = String(op[k]);
-  for (const k of ['zurdo', 'seguir', 'invertirY', 'depuracion', 'sonido'] as const) $<HTMLInputElement>(`o-${k}`).checked = op[k];
+  $<HTMLInputElement>('o-tamano').value = String(op.tamano);
+  for (const k of ['zurdo', 'depuracion', 'sonido'] as const) $<HTMLInputElement>(`o-${k}`).checked = op[k];
   aplicar();
   const caja = $('d-viajes');
   caja.replaceChildren();
@@ -287,7 +341,7 @@ function pintarOpciones(): void {
   for (const [nombre, x, z] of sitios) {
     const b = document.createElement('button');
     b.textContent = nombre;
-    b.onclick = () => { juego.viajar(x, z); $('menu').hidden = true; juego.pausado = false; };
+    b.onclick = () => { juego.viajar(x, z); $('menu').hidden = true; reanudar(); };
     caja.append(b);
   }
 }
@@ -322,12 +376,12 @@ function mundoNuevo(): void {
   s.value = String(semillaAlAzar());
   s.setAttribute('aria-label', 'Semilla');
   s.autocomplete = 'off';
-  dialogo('Mundo nuevo', ['Se juega en el mapa real del Creciente Fértil. La semilla decide los detalles: árboles, rocas y animales. La partida de ahora se guarda aparte: puedes volver a ella en Menú → Otras partidas.', s], [
+  dialogo('Mundo nuevo', ['Se juega en el mapa real del Creciente Fértil. La semilla decide los detalles: árboles, rocas y animales. La partida de ahora se guarda aparte: puedes volver a ella en Menú, Partida, Otras partidas.', s], [
     { texto: 'Cancelar' },
     { texto: 'Crear mundo', principal: true, hacer: () => {
       const v = s.value.trim();
       const actual = empezado ? juego.partida() : almacen.cargar();
-      if (actual && !almacen.apartar(actual)) { avisar('No queda sitio para guardar aparte la partida de ahora. Expórtala primero.', 4200); return; }
+      if (actual && !almacen.apartar(actual)) { avisar('No queda sitio para guardar aparte la partida de ahora. Guarda antes una copia en un archivo.', 4200); return; }
       almacen.borrar();
       $('menu').hidden = true;
       void arrancar(/^\d{1,9}$/.test(v) ? Number(v) : hashTexto(v || String(semillaAlAzar())));
@@ -336,26 +390,26 @@ function mundoNuevo(): void {
 }
 $('b-nueva').onclick = $('b-nueva2').onclick = mundoNuevo;
 
+function descargar(texto: string, nombre: string): void {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  a.download = `${nombre}-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
 $('b-exportar').onclick = () => {
   const texto = aTexto(juego.partida());
   const area = document.createElement('textarea');
   area.readOnly = true;
   area.value = texto;
-  dialogo('Exportar partida', ['Guarda el archivo o copia el texto. Con cualquiera de los dos puedes recuperarla en otro dispositivo.', area], [
+  dialogo('Guardar una copia', ['Guarda el archivo o copia el texto. Con cualquiera de los dos puedes recuperarla en otro dispositivo.', area], [
     { texto: 'Cerrar' },
     { texto: 'Copiar texto', hacer: () => {
       navigator.clipboard?.writeText(texto).then(() => avisar('Copiada'), () => area.select());
       if (!navigator.clipboard) area.select();
       return false;
     } },
-    { texto: 'Guardar archivo', principal: true, hacer: () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-      a.download = `creciente-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      return false;
-    } },
+    { texto: 'Guardar archivo', principal: true, hacer: () => { descargar(texto, 'creciente'); return false; } },
   ]);
 };
 function importar(texto: string): boolean {
@@ -375,7 +429,7 @@ function importar(texto: string): boolean {
 function volverALaApartada(): boolean {
   const otra = almacen.apartada;
   if (!otra) return false;
-  if (!almacen.apartar(juego.partida())) { avisar('No queda sitio para cambiar de partida. Exporta una primero.', 4200); return false; }
+  if (!almacen.apartar(juego.partida())) { avisar('No queda sitio para cambiar de partida. Guarda antes una copia en un archivo.', 4200); return false; }
   importar(aTexto(otra));
   return false;
 }
@@ -388,7 +442,7 @@ $('b-antes').onclick = () => dialogo('Tus otras partidas', ['La que dejaste al e
 $('b-importar').onclick = () => {
   const area = document.createElement('textarea');
   area.placeholder = 'Pega aquí el texto de la partida…';
-  dialogo('Importar partida', ['Sustituye a la partida actual.', area], [
+  dialogo('Abrir una copia', ['Sustituye a la partida actual.', area], [
     { texto: 'Cancelar' },
     { texto: 'Elegir archivo', hacer: () => { $('archivo').click(); return false; } },
     { texto: 'Usar el texto', principal: true, hacer: () => { importar(area.value); return false; } },
@@ -400,6 +454,8 @@ $<HTMLInputElement>('archivo').onchange = async (e) => {
   i.value = '';
   if (f) importar(await f.text());
 };
+
+avisarCambio();
 
 // ── Botones de juego ────────────────────────────────────────────────────────
 function pulsador(id: string, alPulsar: () => void, alSoltar?: () => void): void {
@@ -506,6 +562,7 @@ function abrirBolsa(hoja?: Hoja, tecnica?: string): void {
   apartar();
 }
 function abrirMapa(lejos = false): void {
+  juego.aprende.pasa('mapa');
   entrada.soltarTodo();
   mapa.elegir = null;
   $('mapa').classList.remove('elige');
@@ -516,11 +573,16 @@ function abrirMapa(lejos = false): void {
 function cerrarPaneles(): void {
   recogido = null;
   $('bolsa').hidden = true;
+  $('bolsa').classList.remove('solo');
   $('mapa').hidden = true;
   $('mandos').classList.remove('tapado');
   juego.aparte = 0;
 }
-$('b-cerrar-mapa').onclick = () => { cerrarPaneles(); juego.pausado = false; guardar(); };
+$('b-cerrar-mapa').onclick = () => { cerrarPaneles(); reanudar(); guardar(); };
+$('a-mapa').onclick = () => { alta.cerrar(); tribuUI.cerrar(); suena('toca'); abrirMapa(); };
+$('a-pedir').onclick = () => { suena('toca'); pedir.abrir(); };
+/** Lo que se ha visto del mundo, desde la guía. */
+function abrirCuaderno(): void { alta.cerrar(); tribuUI.cerrar(); $('bolsa').classList.add('solo'); abrirBolsa('cuaderno'); }
 $('bolsa').querySelector<HTMLElement>('.cerrar')!.onclick = cerrarPaneles;
 $('bolsa').querySelectorAll<HTMLElement>('[data-hoja]').forEach((b) => { b.onclick = () => bolsa.abrir(b.dataset.hoja as Hoja); });
 $('marcas').replaceChildren(...Object.entries(MARCAS).map(([k, m]) => {
@@ -794,6 +856,7 @@ function pintarUI(t: number): void {
   if (fuego && Math.random() < 0.12) sonido.crepita(1 - Math.hypot(fuego.x - oye.x, fuego.z - oye.z) / 12);
   alta.pintar(t);
   tribuUI.pintar(t);
+  pedir.cada(t);
   if (t - estadoUI.mini > 90) {
     estadoUI.mini = t;
     mapa.pintarMini();
@@ -851,13 +914,13 @@ function pintarUI(t: number): void {
 }
 
 const medidor = new Medidor((r) => dialogo('Así va en este aparato', [
-  `${r.fps} imágenes por segundo. ${r.fps >= 50 ? 'Va muy fino.' : r.fps >= 30 ? 'Va bien.' : 'Va justo: prueba Menú → Imagen → Baja.'}`,
+  `${r.fps} imágenes por segundo. ${r.fps >= 50 ? 'Va muy fino.' : r.fps >= 30 ? 'Va bien.' : 'Va justo: prueba Menú, Imagen, Baja.'}`,
   `Los peores momentos: ${r.p95} ms por imagen (hasta 33 va bien). ${r.memoria ? `Memoria: ${r.memoria} MB.` : 'Este navegador no dice la memoria.'}`,
 ], [
   { texto: 'Copiar', hacer: () => { void navigator.clipboard?.writeText(`Creciente · ${juego.tierra === 'real' ? 'mapa real' : 'mapa de siempre'} · gráficos ${op.calidad} · ${r.fps} fps · p95 ${r.p95} ms · ${r.memoria ?? '?'} MB · ${innerWidth}×${innerHeight}@${devicePixelRatio}\n${juego.estadisticas()}`).then(() => avisar('Copiado'), () => avisar('No se ha podido copiar')); return false; } },
   { texto: 'Vale', principal: true },
 ]), (s) => { $('midiendo').hidden = s <= 0; $('midiendo').textContent = `Midiendo… ${s} s. Juega normal.`; });
-$('b-medir').onclick = () => { $('menu').hidden = true; juego.pausado = tribuUI.tratando; medidor.empezar(20); };
+$('b-medir').onclick = () => { $('menu').hidden = true; reanudar(); medidor.empezar(20); };
 let antes = performance.now();
 let t120 = 16.7;
 let saltado = false;

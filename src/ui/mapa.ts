@@ -369,9 +369,10 @@ export class MapaUI {
     c.restore();
     // Escala: 200 m.
     c.fillStyle = '#3a2417';
-    c.fillRect(14, h - 16, 200 * escala, 3);
-    c.textAlign = 'left';
+    // A la derecha: a la izquierda están las marcas.
+    c.fillRect(w - 18 - 200 * escala, h - 16, 200 * escala, 3);
+    c.textAlign = 'right';
     c.font = '600 12px system-ui';
-    c.fillText('200 m', 14, h - 22);
+    c.fillText('200 m', w - 18, h - 22);
   }
 }

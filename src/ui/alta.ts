@@ -3,8 +3,10 @@ import { EntradaAlta } from '../entrada/alta';
 import type { Juego } from '../juego';
 import { Gente } from '../render/gente';
 import type { PersonaDef } from '../sim/datos/tipos';
+import { confianza } from '../sim/tribu/caracter';
+import { cosaEn, quienVa, type Candidato } from '../sim/tribu/cosas';
 import { haciendo, type Persona, type Que } from '../sim/tribu/persona';
-import type { SucesoTribu } from '../sim/tribu/tribu';
+import type { Destino, SucesoTribu } from '../sim/tribu/tribu';
 import { MARCAS, TRAZOS, trazo } from './iconos';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -12,7 +14,9 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const OIDO = 'M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5';
 const PASOS = 'M9 4c2 0 2.500 3 2 5s-3.500 2-4 0 0-5 2-5zM7.500 12l3-.5M15 11c2 0 2.500 3 2 5s-3.500 2-4 0 0-5 2-5zM13.500 19l3-.5';
 const MANOS = 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500';
+const LANZA = 'M4 20L17 7M21 3l-2 6-4-4z';
 const ICONO: Record<Que, string> = {
+  util: TRAZOS.golpear, cazar: LANZA, pescar: TRAZOS.pesca, perderse: PASOS, buscar: TRAZOS.otear, velar: 'M12 20C4 14 3 10 4 7.500 5.500 4 10 4 12 8c2-4 6.500-4 8-.500 1 2.500 0 6.500-8 12.500z',
   ir: PASOS, coger: TRAZOS.coger, guardar: TRAZOS.guardar, agua: TRAZOS.agua, fuego: TRAZOS.fuego, oficio: MANOS, comer: TRAZOS.comer,
   descansar: TRAZOS.descansar, dormir: TRAZOS.dormir, charlar: OIDO, mirar: TRAZOS.otear, corretear: PASOS, lazos: TRAZOS.coger, obra: MANOS, fiesta: 'M9 18a2.500 2.500 0 1 1-2.500-2.500H9zM9 15.500V5l10-2v11M19 14a2.500 2.500 0 1 1-2.500-2.500H19', huir: 'M12 3v11M12 18v2',
 };
@@ -38,10 +42,29 @@ export function caraDe(def: PersonaDef): string {
   return `<svg viewBox="0 0 24 24" class="cosa" aria-hidden="true">${largo}<circle cx="12" cy="13" r="7.500" fill="${a.piel}"/>${mono}${barba}${pinta}<g fill="${a.pintura === 'antifaz' ? '#fff' : '#2a1a14'}"><circle cx="9" cy="13.200" r="1.200"/><circle cx="15" cy="13.200" r="1.200"/></g>${tocado}</svg>`;
 }
 
-interface Avisos { avisar(t: string, ms?: number): void; suena(que: 'toca' | 'va' | 'no' | 'hecho' | 'peligro'): void; encargo(): number; encargos(): number }
-interface Rotulo { caja: HTMLElement; firma: string }
+/** Tres puntos: cuánto se fía. */
+export const fe = (p: Persona): string => {
+  const c = confianza(p.fe);
+  return `<span class="fe f${c.nivel}"><i></i><i></i><i></i>${c.texto}</span>`;
+};
+const X = trazo('M6 6l12 12M18 6L6 18');
+const CAMBIA = 'M9 6a3 3 0 1 0 .01 0M3 19c0-4 2.500-6 6-6s6 2 6 6M16.500 8a2.300 2.300 0 1 0 .01 0M17 13.500c2.500 0 4 1.700 4 4.500';
+const VUELVE = 'M4 12a8 8 0 1 1 3 6M4 19v-5h5';
 
-/** Todo lo que se ve y se toca desde fuera: iconos sobre la gente, tarjeta, lista y tiempo. */
+interface Avisos {
+  avisar(t: string, ms?: number): void;
+  suena(que: 'toca' | 'va' | 'no' | 'hecho' | 'peligro' | 'nuevo'): void;
+  /** Abre Pedir con esa herramienta elegida. */
+  pedir(objeto: string): void;
+  /** Abre lo de preparar una cacería. */
+  caceria(): void;
+  /** Abre la ficha entera de alguien. */
+  ficha(p: Persona): void;
+}
+interface Rotulo { caja: HTMLElement; firma: string }
+type Tarjeta = { que: 'cosa'; otros: boolean; cuantos: number; elige: number } | { que: 'persona' } | { que: 'no'; persona: Persona; texto: string; destino: Destino };
+
+/** Todo lo que se ve y se toca desde fuera: caras sobre la gente, la tarjeta de lo tocado y la flecha de la guía. */
 export class AltaUI {
   readonly entrada: EntradaAlta;
   private juego!: Juego;
@@ -50,56 +73,58 @@ export class AltaUI {
   /** Lo que hay dibujado en pantalla, para acertar con el dedo. */
   private iconos: { x: number; y: number; r: number; quienes: Persona[] }[] = [];
   private seña: { x: number; z: number; y: number; texto: string; fin: number } | null = null;
+  private abierta: Tarjeta | null = null;
+  private van: Candidato[][] = [];
   private tarjeta = '';
-  private filas = '';
   private pintada = 0;
+  private repasada = 0;
+  private pista = { id: '', desde: 0 };
+  private flecha = { t: -1e9, x: 0, z: 0, hay: false, px: -1e4, py: -1e4 };
+  enAlta = true;
 
   constructor(private av: Avisos) {
     this.entrada = new EntradaAlta($('zona-alta'), () => this.juego.alta, {
       tocar: (x, y) => this.tocar(x, y),
-      mover: () => { this.juego.siguiendo = null; this.cerrarGente(); },
-      lazo: (fin) => this.lazo(fin),
+      doble: (x, y) => this.doble(x, y),
+      mover: () => { this.juego.siguiendo = null; },
+      fin: (que) => this.juego.aprende.pasa(que),
     });
-    $('a-campamento').onclick = () => { this.juego.alCampamento(); this.cerrarGente(); av.suena('toca'); };
-    $('a-gente').onclick = () => { const g = $('gente'); g.hidden = !g.hidden; this.filas = ''; this.pintarGente(); av.suena('toca'); };
-    $('a-varios').onclick = () => { this.rodear(!this.entrada.rodeando); av.suena('toca'); };
+    $('a-casa').onclick = () => { this.juego.alCampamento(); this.cerrar(); av.suena('toca'); };
     $('b-salir').onclick = () => { this.alSalir(); this.juego.salir(); };
     $('tiempo').onclick = (e) => {
       const v = (e.target as HTMLElement).closest('button')?.dataset.v;
       if (v) this.juego.marcha = Number(v);
     };
-    $('gente').onclick = (e) => {
-      const id = (e.target as HTMLElement).closest('button')?.dataset.id;
-      const p = this.juego.tribu.personas.find((q) => q.def.id === id);
-      if (!p) return;
-      this.juego.elegidas = [p];
-      this.juego.verA(p);
-      this.cerrarGente();
-      av.suena('toca');
+    $('tarjeta').onclick = (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (b?.dataset.a) this.pulsar(b.dataset.a);
     };
-    $('tarjeta').onclick = (e) => this.pulsar((e.target as HTMLElement).closest('button')?.dataset.a);
   }
   /** Lo que haya que cerrar antes de salir de alguien. */
   alSalir: () => void = () => {};
-  alEntrar: () => void = () => {};
 
   poner(j: Juego): void {
     this.juego = j;
     this.rotulos.clear();
     $('rotulos').replaceChildren();
-    this.tarjeta = this.filas = '';
-    this.rodear(false);
-    this.cerrarGente();
+    this.tarjeta = this.pista.id = '';
+    this.flecha.t = -1e9;
+    this.cerrar();
     j.alTribu = (s) => this.contar(s);
   }
 
-  private cerrarGente(): void {
-    $('gente').hidden = true;
+  get abiertaAhora(): boolean { return !!this.abierta; }
+  cerrar(): void {
+    this.abierta = null;
+    if (this.juego) { this.juego.tocada = null; this.juego.elegidas = []; this.pintarTarjeta(); }
   }
-  private rodear(si: boolean): void {
-    this.entrada.rodeando = si;
-    $('a-varios').classList.toggle('activo', si);
-    $('trazo').setAttribute('d', '');
+  /** Elige a alguien y lo enseña, desde una lista o una noticia. */
+  elegir(p: Persona, dist = 13): void {
+    this.juego.tocada = null;
+    this.juego.elegidas = [p];
+    this.abierta = { que: 'persona' };
+    this.juego.verA(p, dist);
+    this.pintarTarjeta();
   }
 
   // ── Tocar ──
@@ -111,77 +136,131 @@ export class AltaUI {
     }
     return mejor;
   }
+  /** Dos toques: acercarse a ese sitio. */
+  private doble(x: number, y: number): void {
+    const j = this.juego, s = j.mirandoDesdeFuera ? j.alta.tocar(x, y) : null;
+    if (!s) return;
+    this.cerrar();
+    j.siguiendo = null;
+    j.alta.volar(s.x, s.z, Math.max(8, j.alta.dist * 0.45));
+    j.aprende.pasa('zoom');
+  }
 
   private tocar(x: number, y: number): void {
     const j = this.juego;
     if (!j.mirandoDesdeFuera) return;
-    if (!$('gente').hidden) { this.cerrarGente(); return; }
-    const q = this.bajo(x, y);
+    // Lo que señala la guía gana a quien esté al lado: se ha pedido tocar justo eso.
+    const guia = !this.abierta && j.aprende.paso?.senala === 'cosa' && Math.abs(this.flecha.px - x) < 34 && y > this.flecha.py - 62 && y < this.flecha.py + 34;
+    const q = guia ? null : this.bajo(x, y);
     if (q) {
       const [p] = q.quienes;
-      if (q.quienes.length > 1 && !this.entrada.rodeando) {
+      j.tocada = null;
+      if (q.quienes.length > 1) {
         // Un montón de gente: acercarse hasta poder distinguirla.
         const cx = q.quienes.reduce((s, o) => s + o.e.x, 0) / q.quienes.length, cz = q.quienes.reduce((s, o) => s + o.e.z, 0) / q.quienes.length;
         j.siguiendo = null;
         j.alta.volar(cx, cz, Math.max(12, Math.min(22, j.alta.dist / 2)));
-      } else if (this.entrada.rodeando) {
-        for (const o of q.quienes) j.elegidas = j.elegidas.includes(o) ? j.elegidas.filter((r) => r !== o) : [...j.elegidas, o];
-      } else if (j.elegidas.length === 1 && j.elegidas[0] === p) j.verA(p, 8);
-      else j.elegidas = [p];
+      } else {
+        j.elegidas = [p];
+        this.abierta = { que: 'persona' };
+        j.aprende.pasa('persona');
+        this.pintarTarjeta();
+      }
       this.av.suena('toca');
       return;
     }
     const s = j.alta.tocar(x, y);
     if (!s) return;
-    if (!j.elegidas.length) {
-      if (this.av.encargos() < 3) this.av.avisar('Primero toca a alguien. Después, el sitio adonde quieres que vaya.', 3200);
-      return;
-    }
-    const d = j.tribu.interpretar(s.x, s.z, Math.min(8, j.alta.metros(s.hondo) * 15));
-    const van = j.elegidas.filter((p, i) => j.tribu.encargar(p, d, i, j.elegidas.length));
-    this.seña = { x: d.x, z: d.z, y: s.y, texto: van.length ? d.verbo : '', fin: performance.now() + 1700 };
-    if (van.length) { this.av.encargo(); this.av.suena('va'); }
-    this.rodear(false);
-  }
-
-  private lazo(fin: boolean): void {
-    if (!this.juego) return;
-    const l = this.entrada.lazo;
-    $('trazo').setAttribute('d', l.length > 2 ? `M${l.map((p) => `${p.x.toFixed(0)} ${p.y.toFixed(0)}`).join('L')}Z` : '');
-    if (!fin || l.length < 6 || !this.juego.mirandoDesdeFuera) return;
-    const dentro = (x: number, y: number) => {
-      let si = false;
-      for (let i = 0, k = l.length - 1; i < l.length; k = i++) if (l[i].y > y !== l[k].y > y && x < ((l[k].x - l[i].x) * (y - l[i].y)) / (l[k].y - l[i].y) + l[i].x) si = !si;
-      return si;
-    };
-    const van = this.iconos.filter((i) => dentro(i.x, i.y)).flatMap((i) => i.quienes);
-    $('trazo').setAttribute('d', '');
-    if (!van.length) { this.av.avisar('Ahí no había nadie. Rodea a la gente con el dedo.'); return; }
-    this.juego.elegidas = van;
+    const margen = Math.min(7, j.alta.metros(s.hondo) * 17);
+    const c = guia ? cosaEn(j.tribu, this.flecha.x, this.flecha.z, 1) : cosaEn(j.tribu, s.x, s.z, margen);
+    // Tocar el suelo con algo abierto es la manera natural de cerrarlo, salvo que se le esté diciendo a alguien adónde ir.
+    if (c.tipo === 'suelo' && this.abierta && this.abierta.que !== 'persona') { this.cerrar(); return; }
+    j.tocada = c;
+    j.aprende.pasa('cosa');
+    this.abierta = { que: 'cosa', otros: false, cuantos: 1, elige: Math.max(0, c.opciones.findIndex((o) => !o.falta)) };
+    this.calcular();
+    this.pintarTarjeta();
+    this.despejar(x, y);
     this.av.suena('toca');
-    this.rodear(false);
   }
-
-  private pulsar(a: string | undefined): void {
+  /** Si la tarjeta tapa lo que se ha tocado, la cámara se corre lo justo. */
+  private despejar(x: number, y: number): void {
+    const r = $('tarjeta').getBoundingClientRect(), a = this.juego.alta;
+    if (x < r.left - 30 || x > r.right + 30 || y < r.top - 30) return;
+    const s = a.tocar(x, y), hacia = document.body.classList.contains('zurdo') ? r.right + 70 : r.left - 70, q = a.tocar(hacia, y);
+    if (s && q) a.volar(a.fx + s.x - q.x, a.fz + s.z - q.z);
+  }
+  /** Quién iría a cada cosa. Si se había elegido a alguien, va esa persona. */
+  private calcular(): void {
+    const j = this.juego, c = j.tocada, p = j.elegidas[0];
+    this.van = (c?.opciones ?? []).map((d) => {
+      if (d.falta) return [];
+      const l = quienVa(j.tribu, d), i = p ? l.findIndex((q) => q.p === p) : -1;
+      return i < 0 ? l : [{ p, porque: 'se lo pides tú' }, ...l.filter((_, k) => k !== i)];
+    });
+  }
+  private mandar(d: Destino, quienes: Persona[]): void {
     const j = this.juego;
-    const p = j.elegidas[0];
-    if (!a || !p) return;
-    if (a === 'cerrar') { j.elegidas = []; j.siguiendo = null; }
-    else if (a === 'seguir') { if (j.siguiendo === p) j.siguiendo = null; else j.verA(p, 20); }
-    else if (a === 'entrar') { this.rodear(false); this.cerrarGente(); this.alEntrar(); j.entrar(p); }
-    else if (a === 'vuelve') { const s = j.sociedad.g.salidas.find((q) => q.quienes.includes(p.def.id)); if (s) { j.sociedad.volver(s); this.av.avisar('Dan la vuelta y vuelven a casa.'); } }
-    else if (a === 'suelta') for (const q of j.elegidas) j.tribu.liberar(q);
+    const van = quienes.filter((p, i) => j.tribu.encargar(p, d, i, quienes.length));
+    if (!van.length) return;
+    const y = j.solido.apoyo(d.x, d.z, 1e4);
+    this.seña = { x: d.x, z: d.z, y, texto: `${d.verbo}: ${van.length > 2 ? `van ${van.length}` : van.map((p) => p.def.nombre).join(' y ')}`, fin: performance.now() + 2400 };
+    this.av.suena('va');
+    j.aprende.pasa('mandar');
+    if (d.que === 'util') j.aprende.pasa('util');
+    if (d.que === 'cazar') j.aprende.pasa('caza');
+    // Si no, taparía la negativa que acaba de salir.
+    if (this.abierta?.que !== 'no') this.cerrar();
+  }
+
+  private pulsar(a: string): void {
+    const j = this.juego, t = this.abierta, [que, x] = a.split(':'), p = j.elegidas[0];
     this.av.suena('toca');
+    if (que === 'cerrar') { j.siguiendo = null; this.cerrar(); return; }
+    if (t?.que === 'cosa' && j.tocada) {
+      const d = j.tocada.opciones[Number(x)];
+      if (que === 'hacer') {
+        if (d.falta) { if (d.pide) { this.cerrar(); this.av.pedir(d.pide); j.aprende.pasa('falta'); } else if (d.que === 'cazar') { this.cerrar(); this.av.caceria(); } else this.av.avisar(`${d.falta}.`); return; }
+        const l = this.van[Number(x)];
+        if (l.length) this.mandar(d, l.slice(0, t.cuantos).map((q) => q.p));
+        else this.av.avisar('Ahora no puede ir nadie. Espera a que acaben o a que descansen.');
+        return;
+      }
+      if (que === 'otros') { t.otros = !t.otros; t.elige = Number(x); }
+      else if (que === 'cuantos') t.cuantos = Number(x);
+      else if (que === 'va') { const q = j.tribu.personas.find((o) => o.def.id === x); if (q) this.mandar(j.tocada.opciones[t.elige], [q, ...this.van[t.elige].map((o) => o.p).filter((o) => o !== q)].slice(0, t.cuantos)); return; }
+    } else if (t?.que === 'no') {
+      if (que === 'insiste') { this.abierta = null; if (j.tribu.encargar(t.persona, t.destino, 0, 1, 'insiste')) { this.av.suena('va'); this.av.avisar(`${t.persona.def.nombre} va, pero le ha sentado mal.`, 3200); } j.aprende.pasa('insiste'); }
+      else if (que === 'otra') { this.abierta = null; const q = quienVa(j.tribu, t.destino).find((o) => o.p !== t.persona); if (q) this.mandar(t.destino, [q.p]); else this.av.avisar('Ahora no puede ir nadie más.'); }
+      if (!this.abierta) this.cerrar();
+    } else if (p) {
+      if (que === 'seguir') { if (j.siguiendo === p) j.siguiendo = null; else j.verA(p, 20); }
+      else if (que === 'ficha') { this.cerrar(); this.av.ficha(p); return; }
+      else if (que === 'vuelve') { const s = j.sociedad.g.salidas.find((q) => q.quienes.includes(p.def.id)); if (s) { j.sociedad.volver(s); this.av.avisar('Dan la vuelta y vuelven a casa.'); } }
+      else if (que === 'suelta') j.tribu.liberar(p);
+    }
     this.pintarTarjeta();
   }
 
   private contar(s: SucesoTribu): void {
     const j = this.juego;
-    if (s.que === 'obra') { this.av.avisar(s.texto); this.av.suena('hecho'); return; }
+    if (s.que === 'no' && s.insistir) {
+      this.av.suena('no');
+      // Con una sola persona se puede insistir; si iban varias, las demás van igual.
+      if (!this.abierta || this.abierta.que === 'cosa' && this.abierta.cuantos === 1 || this.abierta.que === 'no') {
+        j.tocada = null;
+        j.elegidas = [s.persona];
+        this.abierta = { que: 'no', persona: s.persona, texto: s.texto, destino: s.insistir };
+        this.pintarTarjeta();
+      }
+      return;
+    }
+    if (s.que === 'nuevo') { this.av.suena('nuevo'); this.av.avisar(s.texto, 4600); return; }
+    if (s.que === 'obra' || s.que === 'pedido') { this.av.avisar(s.texto, 4200); this.av.suena('hecho'); return; }
     if (s.que === 'hecho') { if (!j.elegidas.includes(s.persona)) this.av.avisar(s.texto); this.av.suena('hecho'); return; }
     this.av.suena(s.que === 'peligro' || s.que === 'herida' ? 'peligro' : 'no');
     // Si se le tiene delante ya se lee en su bocadillo.
-    if (s.que === 'herida' || s.que === 'peligro' || !this.iconos.some((i) => i.quienes.length === 1 && i.quienes[0] === s.persona)) this.av.avisar(s.texto, 4200);
+    if (s.que === 'herida' || s.que === 'peligro' || s.que === 'rompe' || s.que === 'sinPedido' || !this.iconos.some((i) => i.quienes.length === 1 && i.quienes[0] === s.persona)) this.av.avisar(s.texto, 4200);
   }
 
   // ── Pintar ──
@@ -211,18 +290,55 @@ export class AltaUI {
     $('mandos').classList.toggle('metido', !fuera && this.enAlta);
     this.usados.clear();
     this.iconos = [];
-    if (fuera && j.mirandoDesdeFuera) { this.pintarSitios(); this.pintarPersonas(t); }
+    if (fuera && j.mirandoDesdeFuera) { this.pintarSitios(); this.pintarPersonas(t); this.pintarFlecha(t); }
     for (const [k, r] of this.rotulos) if (!this.usados.has(k) && !r.caja.hidden) r.caja.hidden = true;
     if (t - this.pintada < 120) return;
     this.pintada = t;
     if (!fuera) return;
+    this.repasar(t);
     this.pintarTarjeta();
-    this.pintarGente();
-    this.pintarPista();
+    this.pintarPista(t);
+    const c = j.tribu.campamento;
+    $('a-casa').hidden = Math.hypot(j.alta.fx - c.x, j.alta.fz - c.z) < 38 && j.alta.dist < 75;
     for (const b of $('tiempo').querySelectorAll('button')) b.classList.toggle('activo', Number(b.dataset.v) === j.marcha);
     $('mandos').classList.toggle('parado', j.marcha === 0);
   }
-  enAlta = true;
+  /** Lo tocado puede moverse, gastarse o desaparecer mientras se decide. */
+  private repasar(t: number): void {
+    const j = this.juego, c = j.tocada;
+    if (!c || this.abierta?.que !== 'cosa') return;
+    if (c.tipo === 'animal') {
+      const a = j.vida.fauna.vivos.find((q) => q.id === c.opciones[0]?.animal);
+      if (!a) { this.cerrar(); return; }
+      c.x = a.x; c.z = a.z;
+      for (const o of c.opciones) { o.x = a.x; o.z = a.z; }
+    }
+    if (t - this.repasada < 900) return;
+    this.repasada = t;
+    const n = cosaEn(j.tribu, c.x, c.z, 0.6);
+    // Se quedan los mismos botones en el mismo sitio: que no cambien bajo el dedo.
+    if (n.nombre === c.nombre && n.opciones.length === c.opciones.length) j.tocada = n;
+    if (!this.abierta.otros) this.calcular();
+  }
+
+  /** La guía señala en el mundo lo que hay que tocar. */
+  private pintarFlecha(t: number): void {
+    this.flecha.px = -1e4;
+    const j = this.juego, s = j.aprende.paso?.senala;
+    if (this.abierta || (s !== 'cosa' && s !== 'gente')) return;
+    if (t - this.flecha.t > 2500) {
+      const c = j.tribu.campamento, f = s === 'cosa' ? j.tribu.fuente(c.x, c.z, 45, j.tribu.queSirve('rama'), c) : j.tribu.personas.filter((p) => !p.viaje && !p.dormida).sort((a, b) => Math.hypot(a.e.x - j.alta.fx, a.e.z - j.alta.fz) - Math.hypot(b.e.x - j.alta.fx, b.e.z - j.alta.fz))[0]?.e;
+      this.flecha = { t, x: f?.x ?? 0, z: f?.z ?? 0, hay: !!f, px: -1e4, py: -1e4 };
+    }
+    if (!this.flecha.hay) return;
+    const { x, z } = this.flecha, p = j.alta.proyectar(x, j.solido.apoyo(x, z, 1e4) + 1, z);
+    if (!p) return;
+    // Si queda fuera de la pantalla, se pega al borde y dice hacia dónde está.
+    const qx = Math.max(60, Math.min(innerWidth - 60, p.x)), qy = Math.max(120, Math.min(innerHeight - 125, p.y));
+    const fuera = Math.abs(qx - p.x) > 30 || Math.abs(qy - p.y) > 50;
+    if (!fuera) { this.flecha.px = qx; this.flecha.py = qy; }
+    this.rotulo('flecha', 'flecha', `<i style="transform:rotate(${fuera ? Math.round((Math.atan2(p.y - qy, p.x - qx) * 180) / Math.PI - 90) : 0}deg)">${trazo('M12 3v15M5 12l7 7 7-7')}</i>`, qx, qy);
+  }
 
   private dentroDePantalla = (p: { x: number; y: number } | null): p is { x: number; y: number; hondo: number } =>
     !!p && p.x > -40 && p.y > -40 && p.x < innerWidth + 40 && p.y < innerHeight + 40;
@@ -292,51 +408,60 @@ export class AltaUI {
   }
 
   private pintarTarjeta(): void {
-    const j = this.juego;
-    const caja = $('tarjeta');
-    const e = j.elegidas;
-    let html = '';
-    if (e.length === 1) {
-      const p = e[0];
-      const como = p.cuerpo.salud < 45 ? 'Con heridas' : p.cuerpo.comida < 15 ? 'Con hambre' : p.cansancio > 72 ? 'Con cansancio' : p.cansancio > 45 ? 'Algo de cansancio' : 'En forma';
-      html = `<i>${cara(p)}</i><div><b>${p.def.nombre}</b> <small>${p.def.anios} años · ${como}</small><p>${haciendo(p)}</p><small>${p.tarea ? `${p.tarea.porque}.` : ''}</small></div>
-        <button data-a="seguir" class="${j.siguiendo === p ? 'activo' : ''}">${trazo(TRAZOS.otear)}Seguir</button><button data-a="entrar" class="principal">${trazo('M12 6a3 3 0 1 0 .01 0M6 20c0-5 3-7 6-7s6 2 6 7')}Ser ${p.def.nombre}</button>`;
-    } else if (e.length) {
-      html = `<div><b>${e.length} personas</b><p>${e.map((p) => p.def.nombre).join(', ')}</p><small>Toca adónde van.</small></div>`;
+    const j = this.juego, t = this.abierta, caja = $('tarjeta');
+    const c = j.tocada, p = j.elegidas[0];
+    let html = '', clase = '';
+    if (t?.que === 'cosa' && c) { clase = 'cosa'; html = t.otros ? this.htmlOtros(t) : this.htmlCosa(t); }
+    else if (t?.que === 'no') {
+      clase = 'cosa';
+      const des = t.persona.fe < 45 ? 'No se fía mucho de ti.' : `${t.persona.caracter.nombre}. ${t.persona.caracter.texto}`;
+      html = `<header><i>${cara(t.persona)}</i><div><b>${t.persona.def.nombre} dice que no</b><small>${des}</small></div><button data-a="cerrar" class="cerrar" aria-label="Dejarlo">${X}</button></header>
+        <p class="dicho">«${t.texto.replace(`${t.persona.def.nombre}: `, '')}»</p><div class="dos"><button data-a="otra">Que vaya otra persona</button><button data-a="insiste" class="principal"><span><b>Insistir</b><small>Irá, pero se fiará menos</small></span></button></div>`;
+    } else if (t && p) {
+      clase = 'cosa';
+      const como = p.cuerpo.salud < 45 ? 'Con heridas' : p.cuerpo.comida < 15 ? 'Con hambre' : p.cansancio > 72 ? 'Con mucho cansancio' : p.cansancio > 45 ? 'Algo de cansancio' : 'En forma';
+      const viaje = j.sociedad.g.salidas.find((s) => s.fase === 'va' && s.que !== 'mudarse' && s.quienes.includes(p.def.id));
+      html = `<header><i>${cara(p)}</i><div><b>${p.def.nombre}</b><small>${p.def.anios} años · ${p.caracter.nombre} · ${como}</small></div><button data-a="cerrar" class="cerrar" aria-label="Soltar">${X}</button></header>
+        <p><b>${haciendo(p)}.</b>${p.tarea && !p.viaje ? ` <small>${p.tarea.porque}.</small>` : ''}</p><p>${fe(p)}</p>
+        <div class="dos"><button data-a="seguir" class="${j.siguiendo === p ? 'activo' : ''}">${trazo(TRAZOS.otear)}Seguir</button>${viaje ? `<button data-a="vuelve">${trazo(VUELVE)}Que vuelva</button>` : p.tarea?.pedida ? `<button data-a="suelta">${trazo(VUELVE)}A lo suyo</button>` : ''}<button data-a="ficha">Cómo es</button></div>
+        <small class="nota">${j.tribu.disponible(p) ? `Toca cualquier cosa y se lo pides a ${p.def.nombre}.` : 'Ahora no puede atender recados.'}</small>`;
     }
-    const viaje = e.length ? j.sociedad.g.salidas.find((s) => s.fase === 'va' && s.que !== 'mudarse' && s.quienes.includes(e[0].def.id)) : undefined;
-    if (html) html += `${viaje ? `<button data-a="vuelve">${trazo('M4 12a8 8 0 1 1 3 6M4 19v-5h5')}Volver</button>` : ''}${e.some((p) => p.tarea?.pedida) ? `<button data-a="suelta">${trazo('M4 12a8 8 0 1 1 3 6M4 19v-5h5')}A lo suyo</button>` : ''}<button data-a="cerrar" class="cerrar" aria-label="Soltar">${trazo('M6 6l12 12M18 6L6 18')}</button>`;
     if (html === this.tarjeta) return;
     this.tarjeta = html;
     caja.hidden = !html;
+    caja.className = clase;
     caja.innerHTML = html;
+    $('mandos').classList.toggle('contarjeta', !!html);
+  }
+  private htmlCosa(t: Extract<Tarjeta, { que: 'cosa' }>): string {
+    const c = this.juego.tocada!;
+    const uno = (d: Destino, i: number) => {
+      if (d.falta) return `<button data-a="hacer:${i}" class="falta"><span><b>${d.verbo}</b><small>${d.falta}</small></span>${d.pide ? '<em>Pedir</em>' : d.que === 'cazar' ? '<em>Ir</em>' : ''}</button>`;
+      const l = this.van[i] ?? [], q = l[0];
+      const quien = !q ? 'Ahora no puede ir nadie' : t.cuantos > 1 ? `Van ${Math.min(l.length, t.cuantos)}: ${l.slice(0, Math.min(3, t.cuantos)).map((o) => o.p.def.nombre).join(', ')}${t.cuantos > 3 && l.length > 3 ? '…' : ''}` : `Va ${q.p.def.nombre}: ${q.porque}`;
+      const grande = i === t.elige;
+      return grande ? `<div class="va"><button data-a="hacer:${i}" class="principal"><i>${q ? cara(q.p) : ''}</i><span><b>${d.verbo}</b><small>${quien}</small></span></button>${q ? `<button data-a="otros:${i}" aria-label="Otra persona o más gente">${trazo(CAMBIA)}<small>Cambiar</small></button>` : ''}</div>`
+        : `<button data-a="hacer:${i}"><span><b>${d.verbo}</b><small>${quien}</small></span></button>`;
+    };
+    // Lo que más se usa, entero; lo demás, a dos por fila para que quepa en pantallas bajas.
+    const resto = c.opciones.map((d, i) => ({ d, i })).filter((q) => q.i !== t.elige).slice(0, 4);
+    return `<header><div><b>${c.nombre}</b><small>${c.da}</small></div><button data-a="cerrar" class="cerrar" aria-label="Cerrar">${X}</button></header>${c.opciones[t.elige] ? uno(c.opciones[t.elige], t.elige) : ''}${resto.length ? `<div class="dos">${resto.map((q) => uno(q.d, q.i)).join('')}</div>` : ''}`;
+  }
+  private htmlOtros(t: Extract<Tarjeta, { que: 'cosa' }>): string {
+    const d = this.juego.tocada!.opciones[t.elige], l = this.van[t.elige];
+    return `<header><button data-a="otros:${t.elige}" class="cerrar" aria-label="Atrás">${trazo('M14 5l-7 7 7 7')}</button><div><b>${d.verbo}</b><small>${t.cuantos > 1 ? 'Toca a quien manda el grupo' : 'Toca a quien quieras que vaya'}</small></div><div class="cuantos" role="group" aria-label="Cuánta gente">${([[1, '1'], [3, '3'], [99, 'Todos']] as const).map(([n, x]) => `<button data-a="cuantos:${n}" class="${t.cuantos === n ? 'activo' : ''}">${x}</button>`).join('')}</div></header>
+      <div class="otros">${l.map((q) => `<button data-a="va:${q.p.def.id}"><i>${cara(q.p)}</i><span><b>${q.p.def.nombre}</b><small>${q.porque.charAt(0).toUpperCase()}${q.porque.slice(1)}</small></span></button>`).join('')}</div>`;
   }
 
-  private pintarGente(): void {
-    const caja = $('gente');
-    if (caja.hidden) return;
-    const j = this.juego;
-    const firma = j.tribu.personas.map((p) => p.def.id + haciendo(p) + j.elegidas.includes(p)).join();
-    if (firma === this.filas) return;
-    // Solo cambian los textos: así un toque a medias no se pierde.
-    const nueva = !this.filas || caja.children.length !== j.tribu.personas.length || j.tribu.personas.some((p, i) => (caja.children[i] as HTMLElement).dataset.id !== p.def.id);
-    this.filas = firma;
-    if (nueva) caja.innerHTML = j.tribu.personas.map((p) => `<button data-id="${p.def.id}"><i>${cara(p)}</i><span><b>${p.def.nombre}</b><small></small></span></button>`).join('');
-    j.tribu.personas.forEach((p, i) => {
-      const b = caja.children[i];
-      b.querySelector('small')!.textContent = haciendo(p);
-      b.classList.toggle('activo', j.elegidas.includes(p));
-    });
-  }
-
-  /** Las primeras veces, una frase con lo siguiente que se puede hacer. */
-  private pintarPista(): void {
-    const j = this.juego;
-    const n = this.av.encargos();
-    const texto = this.entrada.rodeando ? 'Rodea con el dedo a quien quieras' : j.marcha === 0 ? 'En pausa. Puedes mirar y encargar igual'
-      : n >= 3 ? '' : j.elegidas.length ? 'Ahora toca un sitio, una planta o el fuego' : 'Toca a alguien de tu tribu';
-    if ($('pista').textContent !== texto) $('pista').textContent = texto;
-    $('pista').hidden = !texto;
-    $('pista').classList.toggle('arriba', !$('tarjeta').hidden);
+  /** El paso de la guía que toca, unos segundos cada vez que cambia. Luego se queda arriba, recogido. */
+  private pintarPista(t: number): void {
+    const j = this.juego, p = j.aprende.paso;
+    if (p && p.id !== this.pista.id) this.pista = { id: p.id, desde: t };
+    const primera = p?.que === 'mueve' || p?.que === 'zoom' || p?.que === 'cosa';
+    const html = j.marcha === 0 ? '<b>En pausa</b><span>Puedes mirar y mandar igual</span>' : p && (primera || t - this.pista.desde < 11000) ? `<b>${p.haz}</b><span>${p.texto}</span>` : '';
+    const ver = !!html && !this.abierta;
+    if (ver && $('pista').innerHTML !== html) $('pista').innerHTML = html;
+    $('pista').hidden = !ver;
+    $('mandos').dataset.toca = !this.abierta && p?.senala?.startsWith('a-') ? p.senala : '';
   }
 }

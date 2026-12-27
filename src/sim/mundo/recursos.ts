@@ -19,7 +19,7 @@ const claveCelda = (capa: Capa, cx: number, cz: number) => `${capa}:${cx}:${cz}`
 /** Se identifica por el sitio, no por el orden: sobrevive a cambios en el generador. */
 const claveSitio = (x: number, z: number) => `${Math.round(x * 10)},${Math.round(z * 10)}`;
 
-const radioDe = (e: ElementoMundo, escala: number) =>
+export const radioDe = (e: ElementoMundo, escala: number) =>
   e.modelo === 'penasco' ? Math.max(0, 1.12 * escala - 0.2) : e.modelo === 'aguja' ? 1.05 * escala : (e.tronco ?? 0) * escala;
 
 /** Plantas y rocas como fuente de cosas: qué hay a mano, qué se ha cogido y cuándo vuelve. */
